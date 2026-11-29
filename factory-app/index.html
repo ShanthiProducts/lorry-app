@@ -119,7 +119,7 @@ textarea{min-height:150px;font:13px ui-monospace,monospace}
 .irow label{display:flex;flex-direction:column;font-size:11px;color:#64748b;gap:2px}.irow input,.irow select{width:76px;padding:9px;font-size:17px;border:1px solid #cbd5e1;border-radius:10px}
 .irow .x{margin-left:auto;background:#fee2e2;color:#b91c1c;border:0;border-radius:10px;padding:10px 14px;font-size:16px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.seg button{flex:1 1 40%;padding:12px 8px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-weight:700}.seg button.on{background:#e51b23;color:#fff;border-color:#e51b23}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.totbox{background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2.r1f>.btn:only-child{grid-column:1/-1}.isk-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}.isk-h>strong{white-space:nowrap}.totbox{background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px}
 .btn.big{padding:16px;font-size:18px}.card.late{border:2px solid #f59e0b}.warn{color:#b45309}.bad{color:#b91c1c}
 details.card summary{cursor:pointer;padding:4px 0}
 .field select,.field input:not([type=checkbox]):not([type=file]){width:100%;box-sizing:border-box;padding:12px;font-size:17px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;font-family:inherit}
@@ -339,7 +339,7 @@ function custPicker(k,allowNew){
     return `<div class="card"><div class="row"><div class="grow"><strong>${d.staff?'👷 ':''}${esc(custName(d))}</strong>${c?`<div class="small muted">${d.staff?'සේවකයා':esc(c[2]||'Route නැහැ')}${c[7]?' · 📞 '+esc(c[7]):''} · ණය ${money(c[3])}${c[4]>0&&c[3]>c[4]?' <span class="bad">⚠️ සීමාව '+money(c[4])+' පැනලා</span>':''}</div>`:newName?`<div class="small warn">🆕 අලුත් ${d.staff?'සේවක නමක්':'නමක්'} — PC එකේදී බලනවා</div>`:''}</div><button class="btn sm light" onclick="D('${k}').c='';D('${k}').cn='';D('${k}').staff=0;save();render()">වෙනස් කරන්න</button></div>
      ${newName&&!d.staff?`<div class="row2"><div class="field"><label>🛣️ Route</label><select onchange="D('${k}').cr=this.value;save()"><option value="">— Route එකක් නැහැ / කම්හලට එන කෙනෙක් —</option>${((S.cfg&&S.cfg.r)||[]).map(r=>`<option value="${esc(r[0])}" ${d.cr===r[0]?'selected':''}>${esc(r[1])}</option>`).join('')}</select></div><div class="field"><label>📞 දුරකථන</label><input type="tel" inputmode="tel" maxlength="20" value="${esc(d.cph)}" placeholder="ඕනේ නම්" onchange="D('${k}').cph=this.value.trim();save()"></div></div>${S.cfg&&S.cfg.vo?`<div class="field"><label>🏘️ ගම${S.cfg.vr?' *':''}</label><input list="vl_${k}" maxlength="40" value="${esc(d.cv||'')}" placeholder="ගම (උදා: මාවතුපොළ)" onchange="D('${k}').cv=this.value.trim();save()"><datalist id="vl_${k}">${vilOpts(d.cr)}</datalist><div class="small muted">එකම නමින් කඩ කිහිපයක් තියෙන නිසා — “නම – ගම”</div></div>`:''}`:''}
      ${k==='bill'&&!d.it.length?sameAsLastBtn(d):''}</div>`;}
-  return `<div class="card"><div class="field"><label>👤 කඩය / පාරිභෝගිකයා</label><input type="search" id="cq" placeholder="නම / 📞 අංකය / Route" oninput="custList('${k}',${allowNew?1:0})" autocomplete="off"></div><div id="cl">${custListHtml(k,allowNew,'')}</div>${k==='bill'?`<div class="row2"><button class="btn light" onclick="D('bill').c='';D('bill').cn='__walk';D('bill').staff=0;D('bill').pay.m='cash';save();render()">🚶 නම නැති කෙනෙක් (Cash)</button><button class="btn light" onclick="staffPick()">👷 සේවකයෙක්</button></div>`:''}</div>`;
+  return `<div class="card"><div class="field"><label>👤 කඩය / පාරිභෝගිකයා</label><input type="search" id="cq" placeholder="නම / 📞 අංකය / Route" oninput="custList('${k}',${allowNew?1:0})" autocomplete="off"></div><div id="cl">${custListHtml(k,allowNew,'')}</div>${k==='bill'?`<div class="row2 r1f"><button class="btn light" onclick="D('bill').c='';D('bill').cn='__walk';D('bill').staff=0;D('bill').pay.m='cash';save();render()">🚶 නම නැති කෙනෙක් (Cash)</button><button class="btn light" onclick="staffPick()">👷 සේවකයෙක්</button></div>`:''}</div>`;
 }
 function custRow(k,c){return `<button class="pick" onclick="setCust('${k}','${esc(c[0])}')"><span>${c[11]?'👷 ':''}${esc(c[1])}<small>${esc(c[11]?'සේවකයා':(c[2]||'Route නැහැ'))}${c[7]?' · 📞 '+esc(c[7]):''}</small></span>${c[3]>0?`<b>${money(c[3])}</b>`:''}</button>`;}
 function custListHtml(k,allowNew,raw){
@@ -1085,7 +1085,7 @@ async function prUndo(id){const x=((S.cfg&&S.cfg.ph)||[]).find(h=>h[0]===id);if(
 const ISK={slip:'📝 කොළේ total',lorry:'📦 ලොරියේ අඩු / වැඩි',load:'📥 පටවද්දී',price:'🏷️ මිල',other:'✍️ වෙනත්'};
 const ISH={shop:'🏪 කඩෙන් ගත්තා / කඩේ ණයට',writer:'👤 ලියපු / ලොරි කෙනාගෙන් ගත්තා',told:'💬 කිව්වා (ආයෙ වෙන්නේ නැහැ)',ok:'✅ ප්‍රශ්නයක් නැහැ / අත්හැරියා',back:'↩️ කඩේට ආපහු දුන්නා',other:'✍️ වෙනත්'};
 function issList(){const done=new Set((S.isDone||[]).map(x=>x.id));return ((S.cfg&&S.cfg.is)||[]).filter(x=>!done.has(x[0]));}
-function renderIss(){const l=issList();$('issBody').innerHTML=l.length?l.map(x=>`<div class="card"><div class="row2"><strong>${ISK[x[1]]||esc(x[1])}</strong><span class="small muted">${esc(x[2])}</span></div><div><b>${esc(x[6])}</b>${x[7]?' · '+money(x[7]):''}</div><div class="small">${esc(x[3]||'')}${x[4]?' · 📒 '+esc(x[4]):''}${x[5]?' · 👤 '+esc(x[5]):''}</div>${x[9]?`<div class="small muted">${esc(x[9])}</div>`:''}<div class="small warn">⏳ ${esc(x[8]||'')}</div><button class="btn sm primary" style="margin-top:6px" onclick="issFixAsk('${esc(x[0])}')">✅ විසඳුවා</button></div>`).join(''):'<div class="card okbox">🎉 විසඳන්න තියෙන වැරදි නැහැ</div>';}
+function renderIss(){const l=issList();$('issBody').innerHTML=l.length?l.map(x=>`<div class="card"><div class="isk-h"><strong>${ISK[x[1]]||esc(x[1])}</strong><span class="small muted">${esc(x[2])}</span></div><div><b>${esc(x[6])}</b>${x[7]?' · '+money(x[7]):''}</div><div class="small">${esc(x[3]||'')}${x[4]?' · 📒 '+esc(x[4]):''}${x[5]?' · 👤 '+esc(x[5]):''}</div>${x[9]?`<div class="small muted">${esc(x[9])}</div>`:''}<div class="small warn">⏳ ${esc(x[8]||'')}</div><button class="btn sm primary" style="margin-top:6px" onclick="issFixAsk('${esc(x[0])}')">✅ විසඳුවා</button></div>`).join(''):'<div class="card okbox">🎉 විසඳන්න තියෙන වැරදි නැහැ</div>';}
 function issFixAsk(id){const x=issList().find(i=>i[0]===id);if(!x)return;const def=x[1]==='lorry'||x[1]==='load'?'told':'shop';
   sheet(`<h3>✅ විසඳුවා</h3><p><b>${esc(x[6])}</b>${x[3]?' — '+esc(x[3]):''}</p>${Object.entries(ISH).map(([k,t])=>`<label class="check"><input type="radio" name="ish" value="${k}" ${k===def?'checked':''}> ${t}</label>`).join('')}<div class="field"><label>සටහන</label><input id="ishN" maxlength="200" placeholder="උදා: කඩෙන් 350 ගත්තා"></div><button class="btn primary block" onclick="issFixSend('${esc(id)}')">✅ PC එකට යවන්න</button><button class="btn ghost block" onclick="sheet()">අවලංගු</button>`);}
 async function issFixSend(id){const how=(document.querySelector('input[name=ish]:checked')||{}).value||'ok',note=($('ishN').value||'').trim();sheet();
@@ -1259,7 +1259,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='5.52';
+const FA_VER='5.56';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -1914,8 +1914,8 @@ function fxSpay(d){const B=fxBills(),tot=B.reduce((t,b)=>t+num(b[3]),0);return `
 function fxPick(id,on){const d=fxD();d.pick=d.pick.filter(x=>x!==id);if(on)d.pick.push(id);save();}
 function fxSpaySend(){const d=fxD(),a=r2(num(d.amt));if(!d.sup){toast('සැපයුම්කරු තෝරන්න','err');return;}if(!(a>0)){toast('මුදල දාන්න','err');return;}if(d.m==='chq'&&(!d.no||!d.cd)){toast('චෙක් අංකය / දිනය දාන්න','err');return;}let left=a;const B=fxBills().filter(b=>d.al!=='pick'||d.pick.includes(b[0])).sort((x,y)=>String(x[1]).localeCompare(String(y[1]))),al=[];B.forEach(b=>{const t=r2(Math.min(left,num(b[3])));if(t>0){al.push([b[0],t]);left=r2(left-t);}});const sp=((S.cfg&&S.cfg.sp)||[]).find(s=>s[0]===d.sup);if(left>0.004&&!confirm(`රු. ${left} බිල් වලට වැඩියි — advance එකක් විදිහට යවන්නද?`))return;fxSend('fspay',{d:d.d,sup:d.sup,amt:a,m:d.m==='credit'?'cash':d.m,no:d.m==='chq'?d.no:'',cd:d.m==='chq'?d.cd:'',al,nt:String(d.nt||'').trim()},`🏪 ${sp?sp[1]:''} ${a}`);}
 function fxAtt(d){const em=(S.cfg&&S.cfg.em)||[];if(!em.length)return '<div class="card empty">සේවක ලැයිස්තුව PC එකෙන් තවම ආවේ නැහැ (Owner login එකෙන් PC එක on කරලා විනාඩි 2ක්).</div>';const cell=(n,i,ph)=>`<input ${FX_NUM} placeholder="${ph}" style="width:100%" value="${esc(((d.rows[n]||[])[i])??'')}" onchange="fxRow(${esc(JSON.stringify(n))},${i},this.value)">`;
-  return `<div class="card">${fxIn('mo','📅 මාසය','type="month"')}<div class="small muted">පොතේ මාසික එකතු දාන්න. පඩි ගණන් වෙන්නේ PC එකේ විතරයි.</div></div>${em.map(n=>`<div class="card"><strong>👷 ${esc(n)}</strong><div class="row2" style="margin-top:6px">${cell(n,0,'වැඩ කළ දින')}${cell(n,1,'OT පැය')}</div><div class="row2" style="margin-top:6px">${cell(n,2,'නොආපු දින')}${cell(n,3,'ගත්ත බඩු රු.')}</div><div style="margin-top:6px">${cell(n,4,'Advance රු.')}</div></div>`).join('')}<div class="card"><div class="field"><label>Advance දුන්නේ</label>${fxChips('m',fxPmL().filter(x=>x[0]==='cash'||x[0]==='home'||x[0]==='bank'))}</div></div><button class="btn primary block big" onclick="fxAttSend()">📤 මාසික පත්‍රය PC එකට</button>
-   <div class="card" style="margin-top:12px"><h3>💵 අද Advance එකක්</h3>${fxDate()}<div class="field"><label>සේවකයා</label><select onchange="fxD().emp=this.value;save()"><option value="">— තෝරන්න —</option>${em.map(n=>`<option ${d.emp===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>${fxIn('amt','මුදල (රු.)',FX_NUM)}<button class="btn light block" onclick="fxAdvSend()">📤 Advance යවන්න</button></div>`;}
+  return `<div class="card">${fxIn('mo','📅 මාසය','type="month"')}<div class="small muted">පොතේ මාසික එකතු දාන්න. පඩි ගණන් වෙන්නේ PC එකේ විතරයි.</div></div>${em.map(n=>`<div class="card"><strong>👷 ${esc(n)}</strong><div class="row2" style="margin-top:6px">${cell(n,0,'වැඩ කළ දින')}${cell(n,1,'OT පැය')}</div><div class="row2" style="margin-top:6px">${cell(n,2,'නොආපු දින')}${cell(n,3,'ගත්ත බඩු රු.')}</div><div style="margin-top:6px">${cell(n,4,'අත්තිකාරම් රු.')}</div></div>`).join('')}<div class="card"><div class="field"><label>අත්තිකාරම් දුන්නේ</label>${fxChips('m',fxPmL().filter(x=>x[0]==='cash'||x[0]==='home'||x[0]==='bank'))}</div></div><button class="btn primary block big" onclick="fxAttSend()">📤 මාසික පත්‍රය PC එකට</button>
+   <div class="card" style="margin-top:12px"><h3>💵 අද අත්තිකාරමක්</h3>${fxDate()}<div class="field"><label>සේවකයා</label><select onchange="fxD().emp=this.value;save()"><option value="">— තෝරන්න —</option>${em.map(n=>`<option ${d.emp===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>${fxIn('amt','මුදල (රු.)',FX_NUM)}<button class="btn light block" onclick="fxAdvSend()">📤 අත්තිකාරම යවන්න</button></div>`;}
 function fxRow(n,i,v){const d=fxD();(d.rows[n]=d.rows[n]||['','','','',''])[i]=v;save();}
 function fxAttSend(){const d=fxD();if(!/^\d{4}-\d{2}$/.test(d.mo||'')){toast('මාසය තෝරන්න','err');return;}const rows=Object.entries(d.rows).filter(([,r])=>r[0]!==''&&r[0]!==undefined).map(([n,r])=>[n,num(r[0]),num(r[1]),r[2]===''?null:num(r[2]),num(r[3]),num(r[4])]);if(!rows.length){toast('වැඩ කළ දින දාන්න','err');return;}if(!confirm(`${d.mo} — සේවකයන් ${rows.length}ක පත්‍රය යවන්නද?`))return;fxSend('fatt',{d:workDay(),mo:d.mo,rows,m:d.m==='home'||d.m==='bank'?d.m:'cash'},`👷 ${d.mo} · ${rows.length}ක්`);}
 function fxAdvSend(){const d=fxD(),a=r2(num(d.amt));if(!d.emp){toast('සේවකයා තෝරන්න','err');return;}if(!(a>0)){toast('මුදල දාන්න','err');return;}fxSend('fadv',{d:d.d,emp:d.emp,amt:a,m:d.m==='home'||d.m==='bank'?d.m:'cash',nt:''},`💵 ${d.emp} ${a}`);}
@@ -1953,17 +1953,18 @@ function ftMk(oc,ic,t,s){const x=document.createElement('button');x.className='t
 function ftWords(b){const k=v455Key(b);return (b.textContent+' '+FT_WORDS.filter(([re])=>re.test(k)).map(x=>x[1]).join(' ')).toLowerCase();}
 function ftFind(q){q=String(q||'').trim().toLowerCase();const box=$('homeBody');if(!box)return;const T=S.fTab||'today';box.querySelectorAll('.ftGrid button.tile').forEach(b=>{const k=b.dataset.ft;b.style.display=q?(ftWords(b).includes(q)?'':'none'):(k===T||(T==='today'&&b.dataset.q==='1')?'':'none');});}
 (function(){const _h=renderHome0;renderHome0=function(){const r=_h.apply(this,arguments);try{const box=$('homeBody'),wrap=box&&box.querySelector('.v455home');if(wrap&&S.cfg){const H=v455HC(),T=S.fTab||'today',tiles=[...wrap.querySelectorAll('button.tile')].filter(b=>v455Key(b)!=="go('fx2')");
-    [["fxGo('exp')",'💸','වියදම්','විදුලි · ගෑස් · නඩත්තු'],["fxGo('spay')",'🏪','සැපයුම්කරුට ගෙවීම','ණය බිල් අනුව'],["fxGo('att')",'👷','පැමිණීම / advance','මාසික එකතු'],["fxGo('asset')",'🏗️','වත්කම්','අලුත් යන්ත්‍ර'],["fxGo('cmp')",'📢','පැමිණිලි','කඩ / batch'],["fxGo('add')",'➕','අලුත් සැපයුම්කරු','අමු ද්‍රව්‍ය'],["go('setup')",'⚙️','සැකසුම්','නම · link']].forEach(a=>tiles.push(ftMk(...a)));
+    [["fxGo('exp')",'💸','වියදම්','විදුලි · ගෑස් · නඩත්තු'],["fxGo('spay')",'🏪','සැපයුම්කරුට ගෙවීම','ණය බිල් අනුව'],["fxGo('att')",'👷','පැමිණීම / අත්තිකාරම්','මාසික එකතු'],["fxGo('asset')",'🏗️','වත්කම්','අලුත් යන්ත්‍ර'],["fxGo('cmp')",'📢','පැමිණිලි','කඩ / batch'],["fxGo('add')",'➕','අලුත් සැපයුම්කරු','අමු ද්‍රව්‍ය'],["go('setup')",'⚙️','සැකසුම්','නම · link']].forEach(a=>tiles.push(ftMk(...a)));
     const quick=H.big.length?H.big:["v455Bill('shop')","newDraft('pay');go('pay')","go('batches')","buyNew();go('buy')","fxGo('exp')","go('history')"],g=document.createElement('div');g.className='grid2 ftGrid';tiles.forEach(b=>{const k=v455Key(b),t=ftTab(k);b.classList.remove('big');b.dataset.ft=t;b.dataset.q=quick.includes(k)?'1':'0';b.style.display=t===T||(T==='today'&&b.dataset.q==='1')?'':'none';g.appendChild(b);});
     const set=wrap.querySelector('.btn.ghost.block.small');wrap.replaceChildren(Object.assign(document.createElement('input'),{type:'search',placeholder:'🔎 සොයන්න (ණය / naya / batch)',className:'ftQ',oninput(e){ftFind(e.target.value);}}),g);if(set&&T==='today')wrap.appendChild(set);const hd=FT_TABS.find(x=>x[0]===T);
     if(T!=='today'){[...box.children].forEach(c=>{if(c!==wrap&&!c.classList.contains('cloudline'))c.style.display='none';});wrap.insertAdjacentHTML('afterbegin',`<div class="ftHead">${hd[1]} ${hd[2]}</div>`);}else{const od=(S.cfg.o||[]).length;if(od)wrap.insertAdjacentHTML('afterbegin',`<button class="btn light block" onclick="go('orders')">📋 දෙන්න තියෙන ඇණවුම් ${od}ක්</button>`);}}}catch(e){console.warn('tabs',e);}return r;};
   const _rd=render;render=function(){const x=_rd.apply(this,arguments);try{ftNavDraw();}catch(e){h14E(e,72)}return x;};
   /* Android back: inner screen → home, never out of the app from an inner screen */
   /* 5.49 (049): a sheet (🥣 / 🏭 / 🥡 …) gets its own Back step · going to another screen closes it */
-  let pushed=false,shP=false,ign=0;const _g=go,_sh=sheet,shOn=()=>{const e=$('sheetX');return !!(e&&e.classList.contains('show'));};
-  sheet=function(html){const was=shOn(),r=_sh.apply(this,arguments);try{const now=shOn();if(now&&!was&&!shP){history.pushState({fa:1,sh:1},'','#sheet');shP=true;}else if(!now&&was&&shP){shP=false;ign++;history.back();}}catch(e){h14E(e,73)}return r;};
-  go=function(n){try{if(shOn()){shP=false;_sh();}}catch(e){h14E(e,73)}const r=_g.apply(this,arguments);try{if(n!=='home'&&!pushed){history.pushState({fa:1},'','#'+n);pushed=true;}}catch(e){h14E(e,73)}return r;};
-  window.addEventListener('popstate',()=>{if(ign>0){ign--;return;}if(shOn()){shP=false;_sh();return;}pushed=false;if(screen!=='home')_g('home');});})();
+  /* 5.56 (055): a sheet closed and another opened in the same tap (sheet();rceOpen() …) — the Back step of the first one was still on its way, so the new sheet's step was eaten and the next close went one screen too far back. Now the new step is added only after the old one has really gone (shW). */
+  let pushed=false,shP=false,ign=0,shW=false;const _g=go,_sh=sheet,shOn=()=>{const e=$('sheetX');return !!(e&&e.classList.contains('show'));};
+  sheet=function(html){const was=shOn(),r=_sh.apply(this,arguments);try{const now=shOn();if(now&&!was&&!shP){if(ign>0)shW=true;else{history.pushState({fa:1,sh:1},'','#sheet');shP=true;}}else if(!now&&was){if(shW)shW=false;else if(shP){shP=false;ign++;history.back();}}}catch(e){h14E(e,73)}return r;};
+  go=function(n){try{if(shOn()){shP=false;shW=false;_sh();}}catch(e){h14E(e,73)}const r=_g.apply(this,arguments);try{if(n!=='home'&&!pushed){history.pushState({fa:1},'','#'+n);pushed=true;}}catch(e){h14E(e,73)}return r;};
+  window.addEventListener('popstate',()=>{if(ign>0){ign--;try{if(!ign&&shW){shW=false;if(shOn()&&!shP){history.pushState({fa:1,sh:1},'','#sheet');shP=true;}}}catch(e){h14E(e,73)}return;}if(shOn()){shP=false;shW=false;_sh();return;}pushed=false;if(screen!=='home')_g('home');});})();
 
 
 /* EAN — EAN-13 barcodes: check digit · draw (PNG / SVG, print quality) · read from a camera frame (pure JavaScript; BarcodeDetector is used first when the phone has it). */
@@ -2555,7 +2556,7 @@ function a3Head(){try{const h=document.querySelector('header');if(!h)return;let 
 document.head.insertAdjacentHTML('beforeend',`<style>
 #a3c{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;white-space:nowrap}#a3c.wait{background:#fef3c7;color:#92400e}#a3c.bad{background:#fff;color:#b91c1c}
 .a3big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}.a3big button{min-height:84px;border:1px solid #e5e7eb;border-radius:16px;background:#fff;font-size:18px;font-weight:800;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.a3big button span{font-size:30px;line-height:1}.a3big button:active{background:#f3f4f6}
-.a3todo{padding:8px 10px}.a3th{font-weight:800;margin:2px 2px 4px}.a3r{display:flex;align-items:stretch;border-top:1px solid #f1f5f9}.a3r:first-of-type{border-top:0}.a3go{flex:1;text-align:left;background:none;border:0;padding:10px 4px;font-size:15px;color:#111;display:flex;justify-content:space-between;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}.a3go span{color:#9ca3af}.a3r.hot .a3go{font-weight:700;color:#b91c1c}
+.a3todo{padding:8px 10px}.a3th{font-weight:800;margin:2px 2px 4px}.a3r{display:flex;align-items:stretch;border-top:1px solid #f1f5f9}.a3r:first-of-type{border-top:0}.a3go{flex:1;text-align:left;background:none;border:0;padding:10px 4px;font-size:15px;color:#111;display:flex;justify-content:space-between;gap:8px;min-width:0;white-space:normal;overflow:hidden;line-height:1.35}.a3go>span{flex:none;align-self:center}.a3go span{color:#9ca3af}.a3r.hot .a3go{font-weight:700;color:#b91c1c}
 .a3x{background:none;border:0;color:#9ca3af;font-size:15px;padding:0 6px 0 10px}.a3more{background:none;border:0;color:#2563eb;font-weight:700;padding:8px 4px;width:100%;text-align:left}
 .a3rep{display:flex;justify-content:space-between;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 10px;color:#111;white-space:nowrap;overflow:hidden}.a3rep span{color:#9ca3af}
 .a3sub{font-weight:800;color:#6b7280;margin:6px 2px}
@@ -2620,12 +2621,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    📒 වියදම් පොත: PC එකේ අන්තිම දවස් 45 (PC v5.4.7 එකෙන් — ලොරි වියදම් 🚚 ලකුණ එක්ක) + මේ phone එකේ PC එකට තවම යන්න තියෙන ඒවා; මාසේ එකතුව · වර්ගය filter · සුළු වියදම් (☕ 🧹).
    PC එකට යන්නේ කලින් වගේම 'fexp' (kd = el / gas / water / mnt / other + trn / tea / cln PC v5.4.7 වලින් පස්සේ). Old PC → trn / tea / cln "වෙනත්" ලෙස, සටහනේ නම එක්ක. */
 (function(){
-  const XT=[['el','⚡','විදුලිය'],['gas','🔥','Gas'],['water','💧','වතුර'],['mnt','🔧','Repairs'],['trn','🚚','ප්‍රවාහන'],['tea','☕','තේ / කෑම'],['cln','🧹','පිරිසිදු / පොඩි බඩු'],['other','➕','වෙනත්']],SMALL=['tea','cln'];
+  const XT=[['el','⚡','විදුලිය'],['gas','🔥','ගෑස්','Gas'],['water','💧','වතුර'],['mnt','🔧','නඩත්තු','Repairs'],['trn','🚚','ප්‍රවාහන'],['tea','☕','තේ / කෑම'],['cln','🧹','පිරිසිදු / පොඩි බඩු'],['other','➕','වෙනත්']],SMALL=['tea','cln'];
   const mk=()=>({kd:'',amt:'',d:'',nt:'',f:'all',lo:'all'});let X=mk();
   TITLES.xp='💸 වියදමක්';
   if(!$('s-xp')){const s=document.createElement('section');s.className='screen';s.id='s-xp';s.innerHTML='<div id="xpBody"></div>';const a=$('s-iss')||document.querySelector('.screen:last-of-type');a.parentNode.insertBefore(s,a.nextSibling);}
   const lab=k=>{const t=XT.find(x=>x[0]===k);return t?t[1]+' '+t[2]:k;};
-  const kdOfLabel=l=>{const t=XT.find(x=>String(l||'').includes(x[2])&&x[0]!=='other');return t?t[0]:'other';};
+  const kdOfLabel=l=>{const t=XT.find(x=>(String(l||'').includes(x[2])||(x[3]&&String(l||'').includes(x[3])))&&x[0]!=='other');return t?t[0]:'other';};const xtShow=l=>{let r=String(l||'');XT.forEach(x=>{if(x[3]&&r.indexOf(x[1]+' '+x[3])===0)r=x[1]+' '+x[2]+r.slice((x[1]+' '+x[3]).length);});return r;};
   const book=()=>{const B=((S.cfg&&S.cfg.xb)||[]).map(x=>({id:x[0],d:x[1],l:x[2],cc:x[3],a:num(x[4]),n:x[5],fx:x[6],kd:kdOfLabel(x[2])})),fx=new Set(B.map(x=>x.fx).filter(Boolean));
     const L=(S.sent||[]).filter(s=>s&&s.k==='fexp'&&!s.void&&s.rec&&!fx.has(s.uid)).map(s=>({id:s.uid,d:s.rec.d,l:lab(s.rec.kd),cc:s.rec.cc,a:num(s.rec.amt),n:s.rec.nt||'',kd:s.rec.kd,local:1}));
     return L.concat(B).sort((a,b)=>String(b.d).localeCompare(String(a.d)));};
@@ -2644,7 +2645,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
     const days=[...new Set(R.map(x=>x.d))].slice(0,30);
     box.innerHTML=`<div class="card"><h3>① මොකටද</h3><div class="chips">${order().map(([k,ic,t])=>`<button class="chip ${X.kd===k?'ok':''}" onclick="xpKd('${k}')">${ic} ${esc(t)}</button>`).join('')}</div>
      <div class="field" style="margin-top:8px"><label>② ගාණ (රු.)</label><input type="number" inputmode="decimal" min="0" step="any" value="${esc(X.amt)}" oninput="X_amt(this.value)"></div>
-     <button class="btn primary block big" onclick="xpSave()">③ ✅ Save</button>
+     <button class="btn primary block big" onclick="xpSave()">③ ✅ සුරකින්න</button>
      <details style="margin-top:8px" ${X.nt||X.d||X.kd==='other'?'open':''}><summary class="small" style="cursor:pointer;font-weight:700">➕ තව <span class="muted">— දිනය · ${X.kd==='other'?'මොකක්ද (අනිවාර්යයි)':'සටහන'}</span></summary>
       <div class="field"><label>📅 දිනය</label><input type="date" max="${today()}" value="${esc(X.d||workDay())}" onchange="xpSet('d',this.value)"></div>
       <div class="field"><label>${X.kd==='other'?'මොකක්ද *':'සටහන'}</label><input maxlength="120" value="${esc(X.nt)}" oninput="X_nt(this.value)"></div></details>
@@ -2654,7 +2655,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
      <div class="chips" style="margin:8px 0">${[['all','සියල්ල'],['small','🧾 සුළු'],...XT.map(x=>[x[0],x[1]+' '+x[2]])].map(([k,t])=>`<button class="chip ${X.f===k?'ok':''}" onclick="xpFilter('${k}')">${esc(t)}</button>`).join('')}</div>
      <div class="chips" style="margin-bottom:6px">${[['all','🏭+🚚'],['fac','🏭 කම්හල'],['lorry','🚚 ලොරිය']].map(([k,t])=>`<button class="chip ${X.lo===k?'ok':''}" onclick="xpWho('${k}')">${t}</button>`).join('')}</div>
      ${S.cfg&&S.cfg.xb?'':'<div class="small muted">ℹ️ PC එක v5.4.7 වලට update කළාම PC එකේ වියදම් මෙතන පේනවා (දැනට මේ phone එකෙන් යැවූ ඒවා විතරයි).</div>'}
-     ${days.length?days.map(d=>`<div class="small muted" style="margin:8px 0 2px;font-weight:700">${dmy(d).slice(0,5)}${dayName&&dayName(d)?' · '+esc(dayName(d)):''}</div>${R.filter(x=>x.d===d).map(x=>`<div class="hist"><div class="grow">${esc(x.l)}${x.cc==='lorry'?' · 🚚 ලොරිය':''}${x.n?`<div class="small muted">${esc(x.n)}</div>`:''}</div><div style="text-align:right"><strong>${money(x.a)}</strong>${x.local?'<div class="small warn">⏳ PC එකට</div>':''}</div></div>`).join('')}`).join(''):'<div class="small muted">වියදම් නැහැ</div>'}
+     ${days.length?days.map(d=>`<div class="small muted" style="margin:8px 0 2px;font-weight:700">${dmy(d).slice(0,5)}${dayName&&dayName(d)?' · '+esc(dayName(d)):''}</div>${R.filter(x=>x.d===d).map(x=>`<div class="hist"><div class="grow">${esc(xtShow(x.l))}${x.cc==='lorry'?' · 🚚 ලොරිය':''}${x.n?`<div class="small muted">${esc(x.n)}</div>`:''}</div><div style="text-align:right"><strong>${money(x.a)}</strong>${x.local?'<div class="small warn">⏳ PC එකට</div>':''}</div></div>`).join('')}`).join(''):'<div class="small muted">වියදම් නැහැ</div>'}
      <div class="small muted" style="margin-top:8px">✏️ / 🗑 වෙනස් කරන්නේ PC එකේ.</div></div>`;}
   window.X_amt=function(v){X.amt=v;};window.X_nt=function(v){X.nt=v;};
   const _fx=fxGo;fxGo=function(t){if(t==='exp'){X=mk();go('xp');return;}return _fx.apply(this,arguments);};
@@ -3925,7 +3926,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   /* ---------- G-5 T2 🌅 ---------- */
   function amOn(){if(S.g5off||!S.cfg||!S.cloud)return false;const h=+lkParts().hour;return h>=4&&h<12&&QQ().am!==today();}
   function amLines(){const out=[],rs=n=>'රු. '+Math.round(n).toLocaleString('en-US');let R=[];try{R=a3Rows();}catch(e){h14E(e,0,'g5rows')}
-    ['cqb','cqr','cqm'].forEach(k=>{const r=R.find(x=>x.k===k);if(r)out.push({t:a3Short(r.t,34),go:r.go,hot:1});});
+    ['cqb','cqr','cqm'].forEach(k=>{const r=R.find(x=>x.k===k);if(r)out.push({t:r.t,go:r.go,hot:1});/* 5.53: full text (was cut at 34 letters → “රු. 67,…”) */});
     const B=buyList();if(B.length)out.push({t:`🛒 ගන්න ඕනේ ${B.length}`,go:'g2BuyOpen()'});
     const M=mkList();if(M.L.length)out.push({t:`🏭 ${M.when} හදන්න ${M.L.length}`,go:'g2MkOpen()'});
     const d=d30();if(d.n)out.push({t:`📒 දින 30+ ණය — කඩ ${d.n} · ${rs(d.t)}`,go:'g3DebtOpen()'});
@@ -3945,7 +3946,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     .g2h{margin:10px 0 2px;font-size:15px}.g2r{border-top:1px solid #eee;padding:8px 0;overflow-wrap:anywhere}.g2a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.g2a b{white-space:nowrap;font-size:15px}.g2z{color:#b91c1c}.g2l{color:#92400e}
     .g2b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.g2b .btn{flex:1;min-width:110px;text-align:center}
     .g5c{border:2px solid #f59e0b;background:#fffbeb;padding:8px 10px}.g5t{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;color:#92400e}.g5x{background:none;border:0;font-size:18px;color:#92400e;padding:2px 6px}
-    .g5l{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #fde68a;padding:9px 2px;font-size:15px;color:#111;white-space:nowrap;overflow:hidden}.g5l span{color:#9ca3af}.g5l.hot{font-weight:700;color:#b91c1c}</style>`);
+    .g5l{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #fde68a;padding:7px 2px;font-size:15px;color:#111;white-space:normal;overflow:hidden;line-height:1.35}.g5l>span{flex:none;align-self:center}.g5l span{color:#9ca3af}.g5l.hot{font-weight:700;color:#b91c1c}</style>`);
 })();
 
 /* ======================= 5.19 (PC v5.5.28) · 🏷️ Batch වැරදි — phone කොටස (owner 16 Nov 21:21 “Batch වැරදි ඔක්කොම”) =======================
@@ -5288,7 +5289,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
    · 📦: 🧂 / 🛍️ tiles → inside 📦 තොගය (🌶️ / 📦 tabs + 🔢 අද ගණන් කරන්න) · 💰: 👤 / 👷 / 📦 → one “📤 සල්ලි නැතුව ගිය බඩු”
    · a tile opens a screen with the same name (no “➕ තව දත්ත” row of 6 forms) · Back closes a sheet · long debt lists: 15 + “තව” */
 (function(){
-  const FXT={exp:'💸 වියදම',spay:'🏪 සැපයුම්කරුට ගෙවීම',att:'👷 පැමිණීම / advance',asset:'🏗️ වත්කම්',add:'➕ අලුත් සැපයුම්කරු / ද්‍රව්‍ය',cmp:'📢 පැමිණිලි'};
+  const FXT={exp:'💸 වියදම',spay:'🏪 සැපයුම්කරුට ගෙවීම',att:'👷 පැමිණීම / අත්තිකාරම්',asset:'🏗️ වත්කම්',add:'➕ අලුත් සැපයුම්කරු / ද්‍රව්‍ය',cmp:'📢 පැමිණිලි'};
   try{Object.assign(TITLES,{fx2:'➕ තව දත්ත'});}catch(e){}
   {const _f=renderFx2;renderFx2=function(){const r=_f.apply(this,arguments);try{const b=$('fx2Body'),c=b&&b.firstElementChild;if(c&&c.classList.contains('card')&&c.querySelector(':scope > .chips')&&c.children.length===1)c.remove();const h=document.querySelector('header h1');if(h&&FXT[fxTab])h.textContent=FXT[fxTab];}catch(e){h14E(e,390)}return r;};}
   {const _r=render;render=function(){const x=_r.apply(this,arguments);try{
@@ -5505,6 +5506,45 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   /* 💰 tile: say it is there */
   {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(screen==='home'&&DW().length)document.querySelectorAll('#homeBody button.tile').forEach(b=>{if(/fxGo\('att'\)/.test(b.getAttribute('onclick')||'')){const s=b.querySelector('small');if(s&&!/📅/.test(s.textContent))s.textContent='📅 අද ආවා · මාසික එකතු';}});}catch(e){h14E(e,521)}return x;};}
   try{FT_WORDS.push([/fxGo\('att'\)/,'dawase padi davase padi ada awa gewwa day wage']);}catch(e){}
+})();
+/* ================= app 5.53 (055 💯) =================
+   🩺 ඇත්ත phone එකේ වැරදි log එකෙන් (27 Nov · “null is not an object (evaluating 'bd.d=this.value')” · තිරය bnew):
+   batch එකක් save කළාම draft එක (bd) හිස් වෙනවා, ඒත් පරණ ෆෝරමය තිරයේ ඉතුරු වෙනවා (QR sheet එක එළියෙන් ඔබලා වැහුවම /
+   🍳 හැදීමක් save කළාම sheet එකක් එන්නෙම නැති නිසා) → ඒකේ කොටු ඔබද්දී කිසිවක් වෙන්නේ නැහැ.
+   දැන්: එහෙම ඉතුරු වුණොත් (තිරය bnew · draft නැහැ · sheet නැහැ) තිරය ආයේ අඳිනවා → අලුත් හිස් ෆෝරමය (renderBNew කලින් ඉඳන්ම කරන දේ).
+   තිර මාරුවක් / history වෙනසක් නැහැ. දත්ත / ගණන් කිසිවක් වෙනස් නැහැ. */
+(function(){
+  const dead=()=>{try{if(screen==='bnew'&&!bd){const sh=document.getElementById('sheetX');if(!(sh&&sh.classList.contains('show')))render();}}catch(e){try{h14E(e,553)}catch(x){}}};
+  const later=()=>setTimeout(dead,0);
+  try{const _s=sheet;sheet=function(html){const r=_s.apply(this,arguments);if(!html)later();return r;};}catch(e){}
+  try{const _b=bSave;bSave=function(){const r=_b.apply(this,arguments);try{if(r&&typeof r.then==='function')r.then(later,later);else later();}catch(e){}return r;};}catch(e){}
+})();
+/* ================= app 5.55 (055 💯 · 👁️-1 පටු phone 320 px — පෙනුම විතරයි) =================
+   1 📒 ණය වයස කොටු 4 (කඩ ණය · ණය ගෙවීම · කඩේ card): ගණන “536,0 / 60” වගේ පේළි 2කට කැඩුණා → ගණන එක පේළියේ (අකුරු තිරයට ගැළපෙනවා) · 345 px ට අඩු තිරයක කොටු 2 × 2
+   2 📒 කඩ ණය: 🔎 සොයන කොටුව icon එකක් විතරක් වෙලා තිබ්බා (Route තේරීම ඉඩ ගත්තා) → දෙකම සමාන පළල
+   3 🏷️ මිල: 345 px ට අඩු තිරයක මිල කොටු දෙක පටු → දැන් මිල “රු. 92.50 · MRP රු. 110.00” පේළි 4කට කැඩෙන්නේ නැහැ
+   4 👤 තාත්තාගේ ගිණුම (සහ එකම පේළි හැඩය තියෙන තැන්): 345 px ට අඩු තිරයක ගණන වෙනම පේළියක (දකුණට) → විස්තරය වචනෙන් වචනෙට කැඩෙන්නේ නැහැ
+   5 🟠 “දින 89” ලේබලය මැදින් කැඩෙන්නේ නැහැ
+   CSS විතරයි — තිර / බොත්තම් / ගණන් / යවන දේවල් කිසිවක් වෙනස් නැහැ. 360 px+ (iPhone) තිර වල වෙනස 1 · 2 · 5 විතරයි. */
+try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
+.v463ag b{display:block;white-space:nowrap;font-size:clamp(12px,3.9vw,16px)}
+.row2>input,.row2>select{min-width:0}
+.v463d .badge,.cdr .badge{white-space:nowrap}
+@media(max-width:345px){
+.v463ag{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prow{grid-template-columns:minmax(0,1fr) 80px 62px}.prow input{padding:8px 3px}
+.dgr{grid-template-columns:26px minmax(0,1fr)}.dgr .v{grid-column:1/-1;margin-top:-4px}
+}
+</style>`);}catch(e){}
+
+/* ================= app 5.56 (055 💯 · tests හොයාගත්ත ප්‍රශ්න 2) =================
+   1 🏠 “📋 අද කරන්න”: රතු “🚚 අද ලොරි පැටවීම දාලා නැහැ” / “🏭 ලොරියෙන් බාපු ගණන දාලා නැහැ” පේළි දැන් හැමවෙලේම 📝 ට පස්සේ උඩින්ම.
+     (පස්සේ එකතු කරපු පේළි — 🏛️ EPF · 🔍 PC පරීක්ෂාව · 🌶️ මිල … — ඒවට උඩින් වැටිලා, ලැයිස්තුව දිග දවසක මේ පේළිය “තව N ›” යට හැංගුණා.)
+   2 Sheet එකක් වහලා ඒ click එකෙන්ම තව sheet එකක් ඇරියම (උදා: 📖 recipe → ✏️ වෙනස් කරන්න යවන්න) ඊළඟ “වසන්න” එක තිරයක් වැඩියෙන් ආපස්සට ගියා → හැදුවා (උඩ sheet= කොටසේ shW).
+   (“⚠️ තොගය ඍණ” බොරු පේළිය හැදුවේ PC v5.5.95 එකෙන් — app එකේ වෙනසක් ඕනේ නැහැ.)   ගණන් / යවන දේවල් කිසිවක් වෙනස් නැහැ. */
+(function(){
+  const _a=a3Rows;a3Rows=function(){const R=_a.apply(this,arguments);try{if(!Array.isArray(R))return R;const L=R.filter(r=>r&&(r.k==='h14l'||r.k==='h14u'));if(!L.length)return R;
+      const rest=R.filter(r=>!L.includes(r));let i=0;while(i<rest.length&&rest[i]&&rest[i].keep)i++;rest.splice(i,0,...L);return rest;}catch(e){h14E(e,556,'556rows');}return R;};
 })();
 </script>
 
