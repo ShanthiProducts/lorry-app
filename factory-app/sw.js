@@ -1,6 +1,9 @@
-/* 549v1 (049): new page version only · offline cache for the factory app (only its own old caches are removed — the factory app lives on the same site)
+/* 552v1 (052 🗜️ zip · 053 ණය දවස් 5): new page version only
+   551v1 (050 ①c): new page version only
+   550v1 (051): new page version only
+   549v1 (049): new page version only · offline cache for the factory app (only its own old caches are removed — the factory app lives on the same site)
    546v1: a GitHub error page / a redirect is never saved as the offline page (the saved page opens instead) · the save finishes even if the phone closes the app */
-const CACHE='factory-app-549v1';
+const CACHE='factory-app-552v1';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x.startsWith('factory-app-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});

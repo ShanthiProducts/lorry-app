@@ -242,6 +242,9 @@ function unb64(s){const bin=atob(s);const u=new Uint8Array(bin.length);for(let i
 function urlKey(k){k=String(k).replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';return unb64(k);}
 async function getKey(){if(ckey)return ckey;if(!S.cloud||!S.cloud.k)throw new Error('no key');ckey=await crypto.subtle.importKey('raw',urlKey(S.cloud.k),'AES-GCM',false,['encrypt','decrypt']);return ckey;}
 async function seal(type,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await getKey(),new TextEncoder().encode(JSON.stringify(obj))));const b=b64(new TextEncoder().encode(JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)})));return `SBP1:${type}:${b}:${fnv(type+':'+b)}`;}
+/* 5.52 · 052 🗜️ the PC's zipped list (fcfg field z): AES-GCM → gunzip → JSON · any problem → null (the old “code” is used) */
+async function unsealZ(z){try{if(typeof DecompressionStream!=='function')return null;const m=/^SBP1:fcz:([A-Za-z0-9+/=]+):([0-9a-f]{8})$/.exec(String(z||'').replace(/\s+/g,''));if(!m||fnv('fcz:'+m[1])!==m[2])return null;const all=unb64(m[1]);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},await getKey(),all.slice(12));const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter(),wp=(async()=>{await w.write(new Uint8Array(pt));await w.close();})().catch(()=>{});const t=await new Response(ds.readable).text();await wp;return JSON.parse(t);}catch(e){try{h14E(e,551)}catch(x){}return null;}}
 async function unseal(code,type){const m=/SBP1:([a-z]+):([A-Za-z0-9+/=\s]+):([0-9a-f]{8})/.exec(code||'');if(!m||m[1]!==type)throw new Error('bad');const b=m[2].replace(/\s+/g,'');if(fnv(type+':'+b)!==m[3])throw new Error('checksum');const box=JSON.parse(new TextDecoder().decode(unb64(b)));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},await getKey(),unb64(box.ct));return JSON.parse(new TextDecoder().decode(pt));}
 /* ---------- link: #f=project~box~key (opened from the link, or pasted inside the app) ---------- */
 (function(){if(applyFLink(location.hash)){try{history.replaceState(null,'','#home');}catch(e){h14E(e,2)}}})();
@@ -254,12 +257,21 @@ async function pasteLink(){try{const t=await navigator.clipboard.readText();$('l
 
 function fsBase(){return `${FS}${S.cloud.p}/databases/(default)/documents/boxes/${S.cloud.b}`;}
 function cloudErrText(st,j){const s=((j||{}).error||{}).status||'';if(st===429||s==='RESOURCE_EXHAUSTED')return 'Firebase අද සීමාව ඉවරයි — හෙට ඉබේම යනවා (බිල් phone එකේ ආරක්ෂිතයි)';if(st===403||s==='PERMISSION_DENIED')return 'Firebase Rules හරි නැහැ';if(st===404)return 'Firebase project / mailbox හමු වුණේ නැහැ';return 'Firebase දෝෂය '+st;}
+/* 5.52 · 052 🗜️ the list doc: unchanged `at` → a few bytes only · changed → z + at (zipped, ≈ 5 × smaller) · no z (old PC) / no DecompressionStream → code + at
+   (masked URLs — the K5 fetch guard below only looks at the plain URL, so a cold start gets the same savings) */
+async function fcfgFetch(){const u=`${fsBase()}/out/fcfg`,o={cache:'no-store'},J=(at)=>new Response(JSON.stringify({fields:{at:{stringValue:at}}}),{status:200,headers:{'Content-Type':'application/json'}});
+  const have=S.cfg&&S.cfg.pushAt;if(have){const r=await fetch(u+'?mask.fieldPaths=at',o);if(!r.ok)return [400].includes(r.status)?fetch(u,o):r;let j=null;try{j=await r.clone().json();}catch(e){h14E(e,554)}const at=j&&j.fields&&j.fields.at&&j.fields.at.stringValue;if(at&&at===have)return J(at);}
+  /* an old PC (no z) → don't ask for z again for 6 hours (no extra reads) */
+  if(typeof DecompressionStream==='function'&&!(S.noZ&&Date.now()-S.noZ<6*3600e3)){const r=await fetch(u+'?mask.fieldPaths=z&mask.fieldPaths=at',o);if(!r.ok)return [400].includes(r.status)?fetch(u,o):r;let j=null;try{j=await r.clone().json();}catch(e){h14E(e,555)}if(j&&j.fields&&j.fields.z&&j.fields.z.stringValue){if(S.noZ){S.noZ=0;}return r;}S.noZ=Date.now();if(j&&j.fields&&j.fields.code)return r;}
+  return fetch(u+'?mask.fieldPaths=code&mask.fieldPaths=at',o);}
 async function pull(){
-  if(!S.cloud)return;let r;try{r=await fetch(`${fsBase()}/out/fcfg`,{cache:'no-store'});}catch(e){S.cloudErr='Internet නැහැ';save();return;}
+  if(!S.cloud)return;let r;try{r=await fcfgFetch();}catch(e){S.cloudErr='Internet නැහැ';save();return;}
   if(r.status===404){S.cloudErr=S.cfg?'⚠️ මේ phone එකේ link එක පරණයි (PC එකෙන් අලුත් යතුරක් හැදුවා). PC එකෙන් අලුත් link එක අරන් open කරන්න. තවම නොගිය බිල් phone එකේ ආරක්ෂිතයි.':'PC එකෙන් තවම ලැයිස්තුව ආවේ නැහැ (PC එකේ “🏭 කම්හල් App” පිටුව එක පාරක් open කරන්න)';save();return;}
   if(!r.ok){let j={};try{j=await r.json();}catch(e){h14E(e,3)}S.cloudErr=cloudErrText(r.status,j);save();return;}
-  let j;try{j=await r.json();}catch(e){S.cloudErr='Internet එකෙන් හරි උත්තරයක් ආවේ නැහැ (Wi-Fi login පිටුවක්ද?)';save();return;}const f=j.fields||{},at=(f.at||{}).stringValue||'',code=(f.code||{}).stringValue||'';
-  if(code&&(!S.cfg||S.cfg.pushAt!==at)){try{const c=await unseal(code,'fcfg');c.pushAt=at;S.cfg=c;famMig();try{if(S.pkx&&typeof S.pkx==='object'){const lv=new Set((c.mt||[]).map(x=>x[0])),dn=new Set(Array.isArray(c.pkx)?c.pkx:[]);Object.keys(S.pkx).forEach(k=>{const x=S.pkx[k];if(!lv.has(k)||(x&&x.uid&&dn.has(x.uid)))delete S.pkx[k];});}}catch(e){}/* 5.18 */Object.entries(c.bl||{}).forEach(([k,v])=>{if(!S.bookLast[k]||S.bookLast[k].d<v.d||(S.bookLast[k].d===v.d&&S.bookLast[k].n<v.n))S.bookLast[k]=v;});}catch(e){S.cloudErr='PC එකෙන් ආපු ලැයිස්තුව කියවන්න බැහැ — link එක පරණද? (PC එකෙන් අලුත් link එක ගන්න)';save();return;}}
+  let j;try{j=await r.json();}catch(e){S.cloudErr='Internet එකෙන් හරි උත්තරයක් ආවේ නැහැ (Wi-Fi login පිටුවක්ද?)';save();return;}const f=j.fields||{},at=(f.at||{}).stringValue||'',zc=(f.z||{}).stringValue||'';let code=(f.code||{}).stringValue||'';
+  /* 5.52 · 052: the zipped copy first; it failed / is missing and the masked reply had no code → one full fetch for the old code */
+  let zc0=null;if(zc&&(!S.cfg||S.cfg.pushAt!==at)){zc0=await unsealZ(zc);if(!zc0&&!code){try{const r2=await fetch(`${fsBase()}/out/fcfg?mask.fieldPaths=code&mask.fieldPaths=at`,{cache:'no-store'});if(r2.ok){const j2=await r2.json();code=((j2.fields||{}).code||{}).stringValue||'';}}catch(e){h14E(e,552)}}}
+  if((zc0||code)&&(!S.cfg||S.cfg.pushAt!==at)){try{const c=zc0||await unseal(code,'fcfg');c.pushAt=at;S.cfg=c;famMig();try{if(S.pkx&&typeof S.pkx==='object'){const lv=new Set((c.mt||[]).map(x=>x[0])),dn=new Set(Array.isArray(c.pkx)?c.pkx:[]);Object.keys(S.pkx).forEach(k=>{const x=S.pkx[k];if(!lv.has(k)||(x&&x.uid&&dn.has(x.uid)))delete S.pkx[k];});}}catch(e){}/* 5.18 */Object.entries(c.bl||{}).forEach(([k,v])=>{if(!S.bookLast[k]||S.bookLast[k].d<v.d||(S.bookLast[k].d===v.d&&S.bookLast[k].n<v.n))S.bookLast[k]=v;});}catch(e){S.cloudErr='PC එකෙන් ආපු ලැයිස්තුව කියවන්න බැහැ — link එක පරණද? (PC එකෙන් අලුත් link එක ගන්න)';save();return;}}
   S.cloudErr='';S.cloudOk=new Date().toISOString();S.pulledAt=new Date().toISOString();save();
   try{await pullBatches();}catch(e){console.warn('batches',e);}
 }
@@ -1247,7 +1259,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='5.49';
+const FA_VER='5.52';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -1363,7 +1375,7 @@ setTimeout(()=>{obSpill().catch(()=>{});},1500);
   if(T.length)b1+='<div class="rp-st">එකතුව</div>'+rpTable(['වටිනාකම','Return','වට්ටම්','අද ලැබුණු මුදල','චෙක් වලින් ලැබීම්'],[[`<b>${N(sum(4))}</b>`,N(sum(5)),N(sum(6)),`<b>${N(sum(9))}</b>`,`<b>${N(sum(10))}</b>`]],[0,1,2,3,4]);
   /* 2 · each shop's credit, bill by bill */
   const P=Array.isArray(r.pc)?r.pc:[],H2=['දිනය','B.No','වටිනාකම','Return','වට්ටම්','පැරණි හිඟ','මුළු මුදල','මුදල් ලැබීම්','චෙක් ලැබීම්','හිඟ මුදල'];
-  let b2='';P.forEach(x=>{b2+=`<div class="rp-rt">🏪 ${esc(x.s)}${x.v?' — '+esc(x.v):''} <small>${esc(x.r)} · ඉතිරි ණය <b>${N(x.c)}</b>${x.more?` · කලින් පේළි ${x.more}ක් තව`:''}</small></div>`+rpTable(H2,x.rows.map(y=>[esc(y[0]),esc(y[1]),N(y[2]),N(y[3]),N(y[4]),N(y[5]),N(y[6]),N(y[7]),N(y[8]),`<b>${N(y[9])}</b>`]),[2,3,4,5,6,7,8,9]);});
+  let b2='';P.forEach(x=>{b2+=`<div class="rp-rt">🏪 ${esc(x.s)}${x.v?' — '+esc(x.v):''} <small>${esc(x.r)} · ඉතිරි ණය <b>${N(x.c)}</b>${x.md?` · කලින් දවස් ${x.md}ක් තව`:x.more?` · කලින් පේළි ${x.more}ක් තව`:''}</small></div>`+rpTable(H2,x.rows.map(y=>[esc(y[0]),esc(y[1]),N(y[2]),N(y[3]),N(y[4]),N(y[5]),N(y[6]),N(y[7]),N(y[8]),`<b>${N(y[9])}</b>`]),[2,3,4,5,6,7,8,9]);});
   const add=rpSec('t1','🧾','දවසේ විකුණුම් + ලැබුණු ණය',T.length,b1,true)+rpSec('pc','📒','එක් එක් කෙනාගේ ණය',P.length,b2,true);
   const i=base.indexOf('<details class="rp-sec"');return i<0?base+add:base.slice(0,i)+add+base.slice(i);};})();
 /* keep phone storage small: the per-shop tables only for the newest 7 reports */
@@ -3603,7 +3615,9 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       if(m&&String(opt&&opt.method||'GET').toUpperCase()==='GET'&&S&&S.cloud){const have=m[1]==='fcfg'?(S.cfg&&S.cfg.pushAt):S.fbatAt;
         if(have){const r=await _f(s+'?mask.fieldPaths=at',opt);if(!r.ok){if([403,404,429].includes(r.status))return r;/* anything else (e.g. 400) → the normal full fetch below */}
           else{let j=null;try{j=await r.clone().json();}catch(e){h14E(e,154)}const at=j&&j.fields&&j.fields.at&&j.fields.at.stringValue;
-          if(at&&at===have)return new Response(JSON.stringify({name:j.name||'',fields:{at:{stringValue:at}}}),{status:200,headers:{'Content-Type':'application/json'}});}}}}catch(e){if(e&&e.name==='TypeError')throw e;}
+          if(at&&at===have)return new Response(JSON.stringify({name:j.name||'',fields:{at:{stringValue:at}}}),{status:200,headers:{'Content-Type':'application/json'}});}}
+        /* 5.52 · 052 🗜️ changed / first time → z + at only (≈ 5 × smaller); no z (old PC) → the normal full fetch */
+        if(m[1]==='fcfg'&&typeof DecompressionStream==='function'){const r=await _f(s+'?mask.fieldPaths=z&mask.fieldPaths=at',opt);if(r.ok){let j=null;try{j=await r.clone().json();}catch(e){h14E(e,553)}if(j&&j.fields&&j.fields.z&&j.fields.z.stringValue)return r;}}}}catch(e){if(e&&e.name==='TypeError')throw e;}
     return _f.apply(this,arguments);};}
   window.k5Tick=tick;
   /* checked every 10 s (no Firebase use) → a pull ≈ every 58–68 s whatever else pulled in between */
@@ -5288,5 +5302,211 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   try{FT_WORDS.push([/'stp'/,'ansha anshaya kotas ava giya kg s4 section']);FT_WORDS.push([/g47Go\('dad'\)/,'salli nathuva giya badu thaththa sevaka sewaka wenath venath free']);}catch(e){}
 })();
 </script>
+<script>
+/* ================= app 5.50 (PC v5.5.82) · 051 — 🏭 අද හදනවා: අංශයෙන් අංශයට · batch අංකය පැක් කරද්දී (owner 28 Nov 16:18 · tap 16:2x · “hadamu”) =================
+   · PC cfg stp.v ≥ 3 + stp.nb (v5.5.82) නැත්නම් මේ කිසිවක් නැහැ — 039 තිරය කලින් වගේම.
+   · “🍳 හැදීම” = batch record එකමයි (st 'making', nb:1) — අමු ද්‍රව්‍ය / 🛍️ මලු / 🍳 වට / kg කලින් batch form එකෙන්මයි (හදන දවසේ තොගයෙන් අඩු).
+     අංකයක් පේන්නේ නැහැ (ඇතුළෙන් තාවකාලික අංකයක් — “🍳 28.11”). 📦 පළමු පාර පැක් කරද්දී batch අංකය = පැක් කරපු දවසේ අංකය (MR-AK30) · MFD = ඒ දවස (5.32 නීතිය — PC sl.f).
+   · අංශ: එක tap “✅ ඉවරයි” (kg නැත්නම් ≈) → ඊළඟ අංශයට ⏳ · ⚖️ = kg එක්ක (039 කොළයමයි).
+   · 📦: ⏳ පැක් කරන්න තියෙන → 📦 පැක් කළා (පැකට් ගණන් විතරයි) · 🟢 ➕ තව පැක් කළා (එකම අංකය) · 🍗 සෝයා (🥡 sachet → 🍗 පැක්) · 🟡 තොගයේ (පැක් නොකළ).
+   · ➕ ලැයිස්තුවෙන් හංගපු recipe (PC stp.h) “▾ හංගපු” ඇතුළේ. */
+(function(){
+  const SN={K:['🍳','කුස්සිය'],G:['⚙️','ඇඹරුම්'],P:['🥞','පපඩම්'],X:['📦','පැක්']},XD=/^\d{4}-\d{2}-\d{2}$/,RT=/^W[KGP]{0,2}X$/;
+  const X3=()=>{try{const x=S.cfg&&S.cfg.stp;return x&&typeof x==='object'&&num(x.v)>=3&&x.nb&&typeof window.stpOn==='function'&&window.stpOn()?x:null;}catch(e){return null;}};
+  window.mk51On=()=>!!X3();
+  const nm=k=>{const n=(S.cfg&&S.cfg.sn&&typeof S.cfg.sn==='object')?S.cfg.sn:{};return SN[k][0]+' '+esc(String(n[k]||SN[k][1]));};
+  const R3=x=>Math.round(num(x)*1000)/1000,kg=x=>R3(x).toLocaleString('en-LK',{maximumFractionDigits:3})+' kg',dd=d=>XD.test(String(d||''))?String(d).slice(8,10)+'.'+String(d).slice(5,7):'';
+  const pkd=b=>!!(b&&(b.sz||[]).some(x=>num(x[1])>0));
+  const oldPkd=bid=>false;/* a new making has no earlier copy */
+  const isMk=b=>!!(b&&b.nb&&b.st!=='void'&&!pkd(b));/* a making that has no batch number yet */
+  const XL=()=>{if(!S.mk51x||typeof S.mk51x!=='object'||Array.isArray(S.mk51x))S.mk51x={};return S.mk51x;};
+  function famRt(fam){try{const m=S.cfg&&S.cfg.sr;if(!m||typeof m!=='object')return '';const r=m[fam]||m[famNow(fam)];return typeof r==='string'&&RT.test(r)?r:'';}catch(e){return '';}}
+  function rtOfRc(fam,rid){try{const R=(S.cfg.stp&&S.cfg.stp.r)||{},r=rid&&R[rid];if(typeof r==='string'&&RT.test(r))return r;}catch(e){}return famRt(fam);}
+  const T_=b=>{try{return window.stpOf(b);}catch(e){return null;}};
+  /* the label of a making (no number): 🍳 28.11 (#2 when the same product was started twice that day) */
+  function lbl(b){if(!b)return '';const sq=x=>num(String(x.bid||'').split('-').pop()),same=myB().filter(x=>isMk(x)&&x.fam===b.fam&&x.d===b.d).sort((a,c)=>sq(a)-sq(c));const i=same.findIndex(x=>x.bid===b.bid);
+    const T=T_(b),ic=T&&T.proc&&T.proc.length?SN[T.proc[0]][0]:'🍳';return `${ic} ${dd(b.d)}${same.length>1&&i>=0?' #'+(i+1):''}`;}
+  window.mk51Lbl=lbl;window.mk51Is=isMk;
+  function hidKeys(){const h=(X3()||{}).h;return new Set(Array.isArray(h)?h.map(String):[]);}
+  function rtTxt(rt){return rt.split('').map(k=>k==='W'?'🏬':SN[k][0]).join(' → ');}
+
+  /* ---------- lists of one section ---------- */
+  function live(){const d30=addDays(workDay(),-30),SP=S.sp||{};return myB().filter(b=>b&&b.st!=='void'&&b.st!=='done'&&(String(b.d)>=d30||SP[b.bid]));}
+  function lists(k){const R={on:[],wait:[],done:[],pk:[],more:[]},d3=addDays(workDay(),-3),d14=addDays(workDay(),-14),X=XL();
+    live().forEach(b=>{const T=T_(b);if(!T)return;const p=pkd(b);
+      if(k==='X'){if(b.st==='making'&&!T.cur&&!p&&!X[b.bid])R.pk.push({b,T});else if(b.st!=='making'&&p&&!((bxOf(b.bid)||{}).pd)&&String(b.d)>=d14)R.more.push({b,T});return;}
+      if(b.st==='making'&&T.cur&&T.cur.k===k)R[T.cur.st==='on'?'on':'wait'].push({b,T,o:T.cur});
+      const o=T.L.find(x=>x.k===k);if(o&&o.st==='done'&&o.has&&!o.sk&&o.o>0&&String(o.e||'')>=d3)R.done.push({b,T,o});});
+    const by=(a,c)=>String(a.b.d).localeCompare(String(c.b.d))||String(a.b.at).localeCompare(String(c.b.at));R.on.sort(by);R.wait.sort(by);R.pk.sort(by);R.done.sort((a,c)=>String(c.o.e).localeCompare(String(a.o.e)));R.more.sort((a,c)=>String(c.b.d).localeCompare(String(a.b.d)));R.more=R.more.slice(0,8);return R;}
+  function secs(){const u=new Set();try{BF().forEach(f=>{const r=famRt(f[0]);if(r)r.slice(1,-1).split('').forEach(k=>u.add(k));});const R=(S.cfg.stp&&S.cfg.stp.r)||{};Object.keys(R).forEach(id=>{const r=R[id];if(typeof r==='string'&&RT.test(r))r.slice(1,-1).split('').forEach(k=>u.add(k));});}catch(e){h14E(e,400)}return ['K','G','P'].filter(k=>u.has(k)).concat(['X']);}
+  function counts(){const c={};secs().forEach(k=>{const L=lists(k);c[k]=k==='X'?L.pk.length:L.on.length+L.wait.length;});return c;}
+  window.mk51Counts=counts;
+  /* ➕ chips: products (and special recipes) whose route starts in this section */
+  function chips(k){const L=[],H=[],hid=hidKeys(),soy=soyFam();
+    BF().forEach(f=>{const r=famRt(f[0]);if(!r||!f[1])return;const first=r.length>2?r[1]:'X';if(first!==k)return;if(k==='X'&&f[0]===soy)return;
+      (hid.has('F:'+f[0])?H:L).push(`<button class="chip" onclick="mk51New(${esc(JSON.stringify(f[0]))},'')">${esc(f[0])}</button>`);});
+    try{const R=(S.cfg.stp&&S.cfg.stp.r)||{};RC().forEach(x=>{const r=R[x.i];if(typeof r!=='string'||!RT.test(r)||!bfOf(x.f))return;const first=r.length>2?r[1]:'X';if(first!==k)return;
+      (hid.has('R:'+x.i)?H:L).push(`<button class="chip" onclick="mk51New(${esc(JSON.stringify(x.f))},'${esc(x.i)}')">${esc(x.n)}</button>`);});}catch(e){h14E(e,401)}
+    return {L,H};}
+  function soyFam(){try{const f=BF().find(f=>f[1]==='SC')||BF().find(f=>/සෝයා/.test(f[0]));return f?f[0]:'';}catch(e){return '';}}
+  /* 🟡 made but not packed yet: the PC's number (kl) when it has one, else what this phone knows */
+  function left(){const out=[],X=XL();live().forEach(b=>{if(X[b.bid])return;const T=T_(b);if(!T||!T.proc.length)return;const t=BT.get(b.no);let g=t&&num(t.kl)>0?num(t.kl):0,est=0;
+      if(!g&&!pkd(b)&&b.st==='making'&&!T.cur){const l=T.L[T.L.length-1];g=num(b.ok)>0?num(b.ok)*1000:(l&&l.o>0?l.o*1000:num(b.kg)*1000);est=!(num(b.ok)>0)&&!(l&&l.o>0&&l.w);}
+      if(g>0)out.push({b,g,est,mk:isMk(b)});});
+    const m=new Map();out.forEach(x=>{const y=m.get(x.b.fam)||{fam:x.b.fam,g:0,est:0,old:x.b.d,n:0};y.g+=x.g;y.est=y.est||x.est;y.n++;if(String(x.b.d)<String(y.old))y.old=x.b.d;m.set(x.b.fam,y);});return [...m.values()];}
+
+  /* 🍳 first step of a part-kitchen recipe (AT): only the ✔️ part goes in (PC stp.k — 039 P2) */
+  function kFr(b){try{const x=S.cfg.stp;if(!x||!x.k||typeof x.k!=='object')return 1;const rc=(bxOf(b.bid)||{}).rc||((rcFor(b.fam)[0]||{}).i)||'';const f=num(x.k[rc]);return f>0&&f<1?f:1;}catch(e){return 1;}}
+  function inTxt(b,o){if(o.k==='K'&&o.ix===0&&o.imp){const f=kFr(b);if(f<1)return 'දාපු ≈ '+kg(num(b.kg)*f)+' (🍳 ට යන කොටස)';}return o.i>0?kg(o.i):'';}
+  function noteTxt(b,k){try{const s=((S.sp||{})[b.bid]||{})[k],L=s&&Array.isArray(s.lg)?s.lg:[];return L.slice(-2).map(x=>'📝 '+esc(String(x[1]||''))).join(' · ');}catch(e){return '';}}
+  function row(b,info,btns){return `<div class="hist stp-r mk51r" data-bid="${esc(b.bid)}"><div class="grow"><strong>${esc(isMk(b)?lbl(b):b.no)}</strong> ${esc(b.fam)}${b.st==='hold'?' 🔴':''}<div class="small muted">${info}</div></div><div class="mk51b">${btns}</div></div>`;}
+  function oneTap(b,k,o){return `<button class="btn sm primary" onclick="mk51Done('${esc(b.bid)}','${k}')">✅ ඉවරයි</button><button class="btn sm light" title="kg එක්ක" onclick="stpOpen('${esc(b.bid)}','${k}')">⚖️</button>`;}
+  function renderMk(){const box=$('stpBody');if(!box)return;const X=X3();if(!X)return;
+    const K=secs(),k=K.includes(S.stpSec)?S.stpSec:K[0],C=counts(),L=lists(k),out=(S.outbox||[]).length;
+    let h=`<div class="chips mk51tabs" style="margin-bottom:8px">${K.map(x=>`<button class="chip ${x===k?'ok':''}" onclick="stpSec('${x}')">${nm(x)}${C[x]?` <b>${C[x]}</b>`:''}</button>`).join('')}</div>`;
+    if(out)h+=`<div class="card small">📤 PC එකට තවම නොගිය දේවල් ${out}</div>`;
+    if(k!=='X'){
+      const W=L.wait.concat(L.on);
+      h+=`<div class="card"><h3>⏳ ${nm(k)} — ඔයාට එන්න තියෙන</h3>${W.length?W.map(x=>{const p=x.T.L[x.o.ix-1],came=p?`${nm(p.k)} ${p.o>0&&!p.sk?(p.w?'':'≈ ')+kg(p.o)+(p.e?' · '+dd(p.e):''):'⏭️'}`:(x.o.i>0?'දාපු '+kg(x.o.i):'⚠️ kg නැහැ');
+          const nt=noteTxt(x.b,k),it=inTxt(x.b,x.o);return row(x.b,`${x.T.L[0]===x.o?'🟡 '+(x.o.st==='on'?'පටන් ගත්තා ':'')+dd(x.o.sd||x.b.d)+(it?' · '+it:''):came}${x.o.n?' · '+esc(x.o.n):''}${nt?' · '+nt:''} · ${rtTxt(x.T.rt)}`,oneTap(x.b,k,x.o)+(x.o.st==='on'?`<button class="btn sm light" title="සටහනක්" onclick="st2NoteOpen&&st2NoteOpen('${esc(x.b.bid)}','${k}')">📝</button>`:''));}).join(''):'<div class="small muted">දැන් නැහැ</div>'}</div>`;
+      const c=chips(k);
+      h+=`<div class="card"><h3>➕ අලුත් — ${nm(k)} එකෙන් පටන් ගන්න</h3>${c.L.length?`<div class="chips">${c.L.join('')}</div>`:'<div class="small muted">මේ අංශයෙන් පටන් ගන්න භාණ්ඩ නැහැ</div>'}${c.H.length?`<details class="mk51hid"><summary class="small muted">▾ හංගපු recipe (${c.H.length})</summary><div class="chips">${c.H.join('')}</div></details>`:''}<div class="small muted" style="margin-top:6px">tap → recipe එකෙන් ද්‍රව්‍ය ගණන් පිරෙනවා → වැරදි එක හදලා 💾. Batch අංකය 📦 පැක් කරද්දී.</div></div>`;
+      if(L.done.length)h+=`<div class="card"><h3>✅ මෑතදී ඉවර කළා <span class="small muted">(දින 3 · ✏️ හදන්න)</span></h3>${L.done.map(x=>row(x.b,`${kg(x.o.i)} → ${x.o.w?'⚖️':'≈'} ${kg(x.o.o)} · ${dd(x.o.e)}${x.o.n?' · '+esc(x.o.n):''}`,`<button class="btn sm light" onclick="stpMore&&stpMore('${esc(x.b.bid)}','${k}')">➕ තව</button><button class="btn sm light" onclick="stpOpen('${esc(x.b.bid)}','${k}')">✏️</button>`)).join('')}</div>`;}
+    else{
+      h+=`<div class="card"><h3>⏳ පැක් කරන්න තියෙන</h3>${L.pk.length?L.pk.map(x=>{const l=x.T.L[x.T.L.length-1];return row(x.b,`🍳 ${dd(x.b.d)} · ${l&&l.o>0?(l.w?'⚖️ ':'≈ ')+kg(l.o)+(l.e?' · '+dd(l.e):''):(num(x.b.kg)>0?'දාපු '+kg(x.b.kg):'')} · ${rtTxt(x.T.rt)}`,`<button class="btn sm primary" onclick="mk51Pack('${esc(x.b.bid)}')">📦 පැක් කළා</button><button class="btn sm light" title="පැක් කරන්න දෙයක් නැහැ" onclick="mk51SkipAsk('${esc(x.b.bid)}')">✕</button>`);}).join(''):'<div class="small muted">නැහැ</div>'}<div class="small muted" style="margin-top:6px">📦 පැක් කළා → පැකට් ගණන් → 💾 → batch අංකය + MFD (අද) එතනම.</div></div>`;
+      if(L.more.length)h+=`<div class="card"><h3>🟢 තව පැක් කරන්න පුළුවන් <span class="small muted">(එකම batch අංකය · දින 14)</span></h3>${L.more.map(x=>row(x.b,`${dd(x.b.d)} · පැකට් ${x.b.sz.reduce((s,y)=>s+num(y[1]),0)}${x.b.pk?' · MFD '+dd(x.b.pk):''}`,`<button class="btn sm light" onclick="bMore('${esc(x.b.bid)}')">➕ තව පැක් කළා</button>`)).join('')}</div>`;
+      const sf=soyFam();if(sf)h+=`<div class="card"><h3>🍗 සෝයා</h3><div class="small muted" style="margin-bottom:6px">① 🍳 මස් කරි (🍳 කුස්සිය ➕) → ② 🥡 කරි sachet → ③ සෝයා පැක් + batch</div><div class="grid2"><button class="btn light" onclick="mk51Sach()">🥡 කරි sachet හැදුවා</button><button class="btn primary" onclick="mk51New(${esc(JSON.stringify(sf))},'')">🍗 සෝයා පැක් කළා</button></div></div>`;
+      const c=chips('X');if(c.L.length||c.H.length)h+=`<div class="card"><h3>➕ අලුත් — 📦 එකෙන්ම (පිරිසිදු කරලා / ගෙනාපු)</h3><div class="chips">${c.L.join('')}</div>${c.H.length?`<details class="mk51hid"><summary class="small muted">▾ හංගපු recipe (${c.H.length})</summary><div class="chips">${c.H.join('')}</div></details>`:''}<div class="small muted" style="margin-top:6px">ද්‍රව්‍ය + පැකට් එකම කොළයේ → batch අංකය එතනම.</div></div>`;}
+    const lf=left();if(lf.length)h+=`<div class="card"><h3>🟡 තොගයේ — පැක් නොකළ</h3>${lf.map(y=>`<div class="hist"><div class="grow"><strong>${esc(y.fam)}</strong> ${y.est?'≈ ':''}${kg(y.g/1000)}<div class="small muted">${y.n>1?'හැදීම් '+y.n+' · ':''}පරණම ${dd(y.old)}${daysTo(y.old)!==null?(daysTo(y.old)===0?' (අද)':' ('+(-daysTo(y.old))+' දවසක්)'):''}</div></div></div>`).join('')}<div class="small muted">කුඩු වෙන භාණ්ඩයකට (චිලි පේස්ට් · sachet) ගද්දී පරණම එක ඉබේම.</div></div>`;
+    h+=`<button id="g49s4" class="btn light block" style="margin-top:6px" onclick="s4Open&&s4Open()">⚖️ අංශ — ආවා · ගියා kg ›</button>`;
+    box.innerHTML=h;}
+
+  /* ---------- actions ---------- */
+  window.mk51New=function(fam,rid){try{const rt=rtOfRc(fam,rid);sheet();stpNew(fam,rid);if(bd&&rt&&rt.length>2){bd.nb=1;bd.h2No=1;save();render();}}catch(e){h14E(e,402)}};
+  window.mk51Pack=function(bid){try{sheet();bEdit(bid);}catch(e){h14E(e,403)}};
+  window.mk51Sach=function(){try{if(typeof s7Open==='function')s7Open();else toast('කරි sachet විස්තර PC එකෙන් තවම ඇවිත් නැහැ','warn');}catch(e){h14E(e,404)}};
+  window.mk51SkipAsk=function(bid){const b=myB().find(x=>x.bid===bid);if(!b)return;sheet(`<h3>✕ ${esc(lbl(b))} ${esc(b.fam)}</h3><p>මේ හැදීමෙන් <b>පැක් කරන්න දෙයක් නැහැ</b> (ඔක්කොම චිලි පේස්ට් / sachet වගේ වෙන දේකට ගියා · නැත්නම් ඉවරයි)? — ලැයිස්තුවෙන් අයින් වෙනවා (මේ phone එකේ විතරයි · PC ගණන් වෙනස් නැහැ).</p><button class="btn primary block" onclick="mk51Skip('${esc(bid)}')">✕ ඔව් — ලැයිස්තුවෙන් අයින් කරන්න</button><button class="btn light block" onclick="sheet()">↩️ ආපහු</button>`);};
+  window.mk51Skip=function(bid){XL()[bid]=new Date().toISOString().slice(0,10);const keep=new Set(myB().map(x=>x.bid));Object.keys(XL()).forEach(id=>{if(!keep.has(id))delete S.mk51x[id];});save();sheet();render();toast('✕ ලැයිස්තුවෙන් අයින් කළා');};
+  /* one tap: the section is done (no kg typed = ≈ what went in) */
+  window.mk51Done=async function(bid,k){try{const b=myB().find(x=>x.bid===bid);if(!b)return;window.stpOpen(bid,k);const i=$('stpI'),o=$('stpO'),w=$('stpW');
+      if(!i||!(num(i.value)>0)){const m=$('stpMsg');if(m)m.textContent='දාපු kg දාන්න (පස්සේ ✅)';return;}
+      if(o&&!(num(o.value)>0)){let v=R3(i.value);try{const T=T_(b),y=S.cfg.stp&&S.cfg.stp.y,m=y&&T&&y[b.fam+'|'+T.rt],u=m&&m[k];if(Array.isArray(u)&&num(u[1])>=2&&num(u[0])>0&&num(u[0])<=100)v=R3(num(i.value)*num(u[0])/100);}catch(e){}o.value=String(v);if(w)w.checked=false;}
+      try{if(window._st2)window._st2.yok=bid+k+R3(i.value)+'|'+R3(o.value);}catch(e){}
+      await window.stpSave(bid,k,1);}catch(e){h14E(e,405)}};
+
+  /* ---------- the batch form: 🍳 making (no number) · 📦 packing (number at save) ---------- */
+  const pktsBd=()=>bd&&bd.fam?sizeLines(bd.fam).reduce((t,s)=>t+Math.max(0,Math.floor(num(bd.sz[s[3]]))),0):0;
+  const oldOf=()=>bd&&bd.bid?myB().find(x=>x.bid===bd.bid)||null:null;
+  function mode(){if(!X3()||!bd||!bd.fam)return '';const o=oldOf();if(!o)return bd.nb?'mk':'';if(!o.nb||pkd(o))return '';return bd._mk51e?'mk':'pk';}
+  function slowKey(){try{const s=S.cfg&&S.cfg.sl;if(!s||!Array.isArray(s.s))return null;if(s.s.includes(bd.fam)||s.s.includes(famNow(bd.fam)))return true;const r=faCurRc();return !!(r&&Array.isArray(s.r)&&s.r.includes(r.i));}catch(e){return null;}}
+  function freeNo(fam,d,self){const f=bfOf(fam),pre=(f?f[1]:'XX')+'-'+bYMD(d),me=String(self||'').toUpperCase();if(me&&(me===pre||new RegExp('^'+pre+'-\\d+$').test(me)))return self;const t=[];knownNos().forEach(no=>{if(no!==self)t.push(no);});BT.forEach((x,no)=>{if(no!==self)t.push(no);});return bNextFree(f?f[1]:'XX',d,t);}
+  const defPk=()=>{let d=workDay();const t=today();if(d>t)d=t;if(XD.test(bd.d||'')&&d<bd.d)d=bd.d;return d;};
+  function hide(el,on){if(el)el.style.display=on?'none':'';}
+  function cardOf(box,test){return [...box.children].find(c=>{try{return test(c);}catch(e){return false;}})||null;}
+  function paint(){const box=$('bnewBody');if(!box||!bd)return;const M=mode();box.classList.toggle('mk51mk',M==='mk');box.classList.toggle('mk51pk',M==='pk');
+    let hd=$('mk51h');if(!M){if(hd)hd.remove();return;}
+    const first=box.firstElementChild&&box.firstElementChild.querySelector('.bno')?box.firstElementChild:null,sizes=cardOf(box,c=>c.classList.contains('card')&&c.querySelector('input[oninput^="bd.sz["]')),
+      rcp=cardOf(box,c=>c.classList.contains('card')&&/^📖/.test((c.querySelector('h3')||{}).textContent||'')),pdc=cardOf(box,c=>c.querySelector('input[onchange^="bd.pd"]')),btn=box.querySelector(':scope > button.btn.primary.block.big'),more=$('v476more');
+    const rt=rtOfRc(bd.fam,bd.rc||'');
+    if(!hd){hd=document.createElement('div');hd.id='mk51h';hd.className='card mk51h';box.insertBefore(hd,first?first.nextSibling:box.firstChild);}
+    if(M==='mk'){
+      if(first){const n=first.querySelector('.bno');if(n)n.style.display='none';if(!first.querySelector('.mk51badge'))first.querySelector('.row2,div')?.insertAdjacentHTML('beforeend','<span class="mk51badge small">🍳 හැදීම</span>');
+        const lb=[...first.querySelectorAll('div.small.muted,label')].find(x=>/දිනය/.test(x.textContent));if(lb&&!slowKey())lb.textContent='📅 හැදුව දිනය (ද්‍රව්‍ය තොගයෙන් අඩු වෙන්නේ මේ දවසේ)';}
+      const last=myB().filter(x=>x.fam===bd.fam&&num(x.kg)>0&&x.bid!==bd.bid).sort((a,c)=>String(c.at).localeCompare(String(a.at))),sug=[...new Set(last.map(x=>R3(x.kg)))].slice(0,3);
+      hd.innerHTML=`<b>🍳 ${esc(bd.fam)} — හදනවා</b>${rt?` <span class="small muted">🗺️ ${rtTxt(rt)}</span>`:''}<div class="small muted">ද්‍රව්‍ය ගණන් recipe එකෙන් · වැරදි එක ඔබලා හදන්න · <b>batch අංකය 📦 පැක් කරද්දී</b> (MFD = පැක් කරපු දවස).</div>${sug.length?`<div class="chips" style="margin-top:6px"><span class="small muted">කලින් පාර:</span>${sug.map(v=>`<button class="chip" onclick="mk51Kg(${v})">${esc(kg(v))}</button>`).join('')}</div>`:''}`;
+      const w=$('v471w');if(w&&more&&more.contains(w))box.insertBefore(w,rcp?rcp.nextSibling:hd.nextSibling);
+      [sizes,$('b5pk'),$('v476sum'),$('h2hm'),$('c5row'),pdc,$('b2qc'),$('d4Box')].forEach(e=>hide(e,1));
+      const ex=$('bdExp');if(ex)hide(ex.closest('.field'),1);const pk=$('bdPk');if(pk)hide(pk.closest('.field'),1);
+      if(btn)btn.textContent=bd.bid?'💾 සුරකින්න — PC එකට':'💾 හැදුවා — PC එකට';}
+    else{
+      const o=oldOf(),T=T_(o),l=T&&T.L.length?T.L[T.L.length-1]:null,made=num(o&&o.ok)>0?'⚖️ '+kg(o.ok):(l&&l.o>0?(l.w?'⚖️ ':'≈ ')+kg(l.o):(num(bd.kg)>0?'දාපු '+kg(bd.kg):''));
+      hd.innerHTML=`<b>📦 ${esc(bd.fam)} — පැක් කළා</b><div class="small muted">🍳 හැදුවේ ${dd(bd.d)}${made?' · 🥣 '+made:''}${rt?' · 🗺️ '+rtTxt(rt):''}</div><div class="small">🏷️ Batch අංකය 💾 කළාම හැදෙනවා — <b>පැක් කරපු දවසෙන්</b> · MFD = ඒ දවස.</div><a href="#" class="small" onclick="bd._mk51e=1;render();return false">✏️ ද්‍රව්‍ය / kg හදන්න</a>`;
+      [first,rcp,$('v471w'),$('m1c'),$('h2hm'),$('c5row'),$('v476sum'),more,$('b2sp')].forEach(e=>hide(e,1));
+      if(btn)btn.textContent='📦 පැක් කළා — batch අංකය ගන්න';}
+    /* 5.32 text was written for 🕒 slow products — every product now packs with MFD = pack day */
+    try{if(slowKey()===false){const tx=$('d4Txt');if(tx&&/දවස් ගණනක් යන භාණ්ඩයක්/.test(tx.innerHTML))tx.innerHTML='📅 Stamp එකේ <b>MFD / EXP</b> = <b>පැක් කරපු දවස</b> (පැකට් ගණන දාද්දී).';
+      if(first){const lb=[...first.querySelectorAll('div.small.muted,label')].find(x=>/පිටි \/ පදම් දාපු දවස/.test(x.textContent));if(lb)lb.textContent=M==='mk'?'📅 හැදුව දිනය (ද්‍රව්‍ය තොගයෙන් අඩු වෙන්නේ මේ දවසේ)':'📅 හැදුව / ඇඹරුම් දිනය';}}}catch(e){h14E(e,406)}}
+  window.mk51Kg=function(v){try{bd.kg=String(v);save();const i=$('bdKg');if(i){i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));}render();}catch(e){h14E(e,407)}};
+  function oldRule(fn,t,a){let keep=null;try{const o=oldOf(),s=S.cfg&&S.cfg.sl;if(X3()&&o&&!o.nb&&!pkd(o)&&String(o.d)<'2026-11-28'&&s&&Array.isArray(s.s)&&Array.isArray(s.f)&&slowKey()===false){keep=s.f;s.f=s.s.slice();}}catch(e){}
+    const back=()=>{if(keep&&S.cfg&&S.cfg.sl)S.cfg.sl.f=keep;keep=null;};let r;try{r=fn.apply(t,a);}catch(e){back();throw e;}if(r&&typeof r.then==='function')return r.finally(back);back();return r;}
+  {const _rn=renderBNew;renderBNew=function(){const r=oldRule(_rn,this,arguments);try{paint();}catch(e){h14E(e,408)}return r;};}
+  {const _fp=faPaint;faPaint=function(){const r=oldRule(_fp,this,arguments);try{paint();}catch(e){h14E(e,409)}return r;};}
+  {const _ne=bNew;bNew=function(){const r=_ne.apply(this,arguments);try{if(bd){delete bd.nb;delete bd._mk51e;}}catch(e){}return r;};}
+  /* the message says “new style” (PC: nb) */
+  {const _sd=send;send=async function(k,body){try{const X=window._mk51S;if(k==='batch'&&body&&X&&body.fam===X.fam&&(!X.bid||X.bid===body.bid)){body.nb=1;if(X.pno)body.pno=X.pno;X.bid=body.bid;}}catch(e){h14E(e,410)}return _sd.apply(this,arguments);};}
+  {const _bs=bSave;bSave=async function(){let X=null,ren=null,first=null,isNew=false,n0=0;const ids0=new Set(myB().map(x=>x.bid));
+    try{if(X3()&&bd&&bd.fam){const o=oldOf(),n=pktsBd();isNew=!o;n0=myB().length;
+        if(!o&&bd.nb&&n>0)delete bd.nb;/* packets typed at once → an ordinary batch (number now, as before) */
+        if(!o&&bd.nb&&!bd.rc){try{const rc=faCurRc();if(rc&&rc.i)bd.rc=rc.i;}catch(e){}}/* the recipe the amounts were filled from stays (packet sizes later must not pick another one) */
+        if((!o&&bd.nb)||(o&&o.nb))X={fam:bd.fam,bid:o?o.bid:''};
+        if(o&&o.nb&&!pkd(o)&&n>0){first=o.bid;/* 📦 first packing of a making → the number of the pack day */
+          const pi=$('bdPk');let p=pi&&XD.test(pi.value)?pi.value:(XD.test(bd.pk||'')?bd.pk:defPk());if(p>today())p=today();if(p<String(bd.d||''))p=bd.d;
+          const no=freeNo(bd.fam,p,o.no);if(no&&no!==o.no){ren={bid:o.bid,from:o.no,to:no};bd.no=no;if(X)X.pno=o.no;}}}}catch(e){h14E(e,411)}
+    window._mk51S=X;let r;try{r=await oldRule(_bs,this,arguments);}finally{window._mk51S=null;}
+    try{if(X&&X.bid){const b=myB().find(x=>x.bid===X.bid);if(b&&!b.nb){b.nb=1;save();if(screen!=='bnew')render();}}
+      const fb=first&&myB().find(x=>x.bid===first);
+      if(ren&&!(fb&&fb.no===ren.to)){if(bd&&bd.no===ren.to)bd.no=ren.from;}/* not sent — the provisional number stays */
+      else if(fb&&pkd(fb)){if(ren){fb.pno=ren.from;try{const t=BT.get(ren.from);if(t&&t.f===fb.fam&&!(t.sz||[]).some(x=>num(x[2])>0)){BT.delete(ren.from);idbPut([{n:ren.from,s:'void'}]);}}catch(e){}}save();sheet();go('stp');bShow(fb.bid);toast('🏷️ '+fb.no+' — packet වලට මේ අංකය');}
+      else if(isNew&&X&&X.bid){const b=myB().find(x=>x.bid===X.bid);if(b&&isMk(b)&&!ids0.has(X.bid)){sheet();go('stp');toast('🍳 '+b.fam+' — හැදුවා ✅ (PC එකට)');}}}catch(e){h14E(e,412)}
+    return r;};}
+  /* a renamed making: its old provisional tuple may still come in a PC list sent before the rename → never kept */
+  function prune(){try{let ch=0;BT.forEach(t=>{if(!t||!t.pv||!t.fx)return;const b=myB().find(x=>isMk(x)&&x.bid===t.fx&&x.no===t.pv);if(!b)return;b.pno=t.pv;b.no=t.n;b.sz=(t.sz||[]).filter(x=>num(x[2])>0).map(x=>[x[0],num(x[2]),x[5]==='B'?'B':'A']);if(t.s&&t.s!=='making')b.st=t.s;if(XD.test(t.pk||''))b.pk=t.pk;ch=1;});if(ch)save();
+    const P=new Set(myB().map(b=>b&&b.pno).filter(Boolean));if(!P.size)return;const gone=[];P.forEach(no=>{if(BT.has(no)&&!myB().some(b=>b.no===no)){BT.delete(no);gone.push({n:no,s:'void'});}});if(gone.length)idbPut(gone);}catch(e){h14E(e,416)}}
+  {const _pb=pullBatches;pullBatches=async function(){const r=await _pb.apply(this,arguments);prune();return r;};}
+  setTimeout(prune,3000);
+  /* a making waits days for packing — not a “packets not entered yet” reminder */
+  {const _m=bMaking;bMaking=function(){const L=_m.apply(this,arguments);try{if(X3()&&Array.isArray(L))return L.filter(b=>!isMk(b));}catch(e){}return L;};}
+  /* no number to show / stamp for a making */
+  {const _sh=bShow;bShow=function(bid){try{const b=myB().find(x=>x.bid===bid),S5=window._mk51S;if(X3()&&(isMk(b)||(S5&&S5.bid===bid&&b&&!pkd(b)&&!oldPkd(bid)))){toast('🍳 හැදීමක් — batch අංකය 📦 පැක් කරද්දී','warn');return;}}catch(e){}return _sh.apply(this,arguments);};}
+  {const _wt=bWaText;bWaText=function(list){try{if(X3()&&Array.isArray(list))arguments[0]=list.filter(b=>!isMk(b));}catch(e){}return _wt.apply(this,arguments);};}
+  {const _wa=bWaAll;bWaAll=function(){try{if(X3()){const l=myB().filter(b=>b.d===workDay()&&!isMk(b));if(!l.length){toast('අද batch අංක නැහැ (🍳 හැදීම් වලට අංකය පැක් කරද්දී)','warn');return;}window.open('https://wa.me/?text='+encodeURIComponent(bWaText(l)),'_blank');return;}}catch(e){h14E(e,413)}return _wa.apply(this,arguments);};}
+  /* the provisional number never shows: 🍳 28.11 in its place (lists, cards) */
+  function mask(root){if(!root)return;const L=myB().filter(isMk);if(!L.length&&!myB().some(b=>b&&b.pno))return;const map=new Map();L.forEach(b=>{if(b.no)map.set(String(b.no),lbl(b));});myB().forEach(b=>{if(b&&b.pno&&b.pno!==b.no&&!myB().some(x=>x.no===b.pno))map.set(String(b.pno),'🍳 '+dd(b.d));});if(!map.size)return;
+    const src='(?<![A-Z0-9-])('+[...map.keys()].map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![-\\d])',re=new RegExp(src,'g'),re1=new RegExp(src);
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))return NodeFilter.FILTER_REJECT;return re1.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;}});
+    const nodes=[];let n;while((n=w.nextNode()))nodes.push(n);nodes.forEach(t=>{t.nodeValue=t.nodeValue.replace(re,m=>map.get(m)||m);});}
+  window.mk51Mask=mask;
+  {const _s=sheet;sheet=function(){const r=_s.apply(this,arguments);try{if(X3()&&arguments[0])mask($('sheetX'));}catch(e){}return r;};}
+  function maskTxt(t){const L=myB().filter(isMk);if(!L.length||typeof t!=='string')return t;let o=t;L.forEach(b=>{if(b.no)o=o.replace(new RegExp(String(b.no).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![-\\d])','g'),lbl(b));});return o;}
+  {const _t=toast;toast=function(t,c){try{if(X3())arguments[0]=maskTxt(t);}catch(e){}return _t.apply(this,arguments);};}
+  /* screen · tile */
+  {const _r=render;render=function(){if(screen==='stp'&&X3()){const r=_r.apply(this,arguments);try{TITLES.stp='🏭 අද හදනවා';const h=document.querySelector('header h1');if(h)h.textContent='🏭 අද හදනවා';renderMk();}catch(e){h14E(e,414)}return r;}
+      const r=_r.apply(this,arguments);try{if(X3()){if(screen==='home'){const C=counts(),n=Object.values(C).reduce((a,x)=>a+x,0);document.querySelectorAll('#homeBody button.tile').forEach(b=>{if(/go\('stp'\)/.test(b.getAttribute('onclick')||''))b.innerHTML=`<span>🏭</span>අද හදනවා<small>${n?secs().filter(k=>C[k]).map(k=>SN[k][0]+' '+C[k]).join(' · '):'🍳 · ⚙️ · 🥞 · 📦'}</small>`;});}
+        if(screen==='batches'){myB().filter(isMk).forEach(b=>{document.querySelectorAll(`#batchesBody button[onclick="bShow('${b.bid}')"],#batchesBody button[onclick="bWa('${b.bid}')"]`).forEach(x=>x.style.display='none');});}
+        if(screen!=='stp')mask(document.querySelector('main'));}}catch(e){h14E(e,415)}return r;};}
+  try{FT_WORDS.push([/go\('stp'\)/,'ada hadanawa hadanava ada hadanva batch pack packet kussiya ambarum']);}catch(e){}
+  if(!$('mk51css'))document.head.insertAdjacentHTML('beforeend',`<style id="mk51css">.mk51r{align-items:center}.mk51b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.mk51h{border-left:4px solid #f59e0b}.mk51badge{background:#fef3c7;color:#92400e;border-radius:8px;padding:2px 8px;margin-left:6px}.mk51hid summary{cursor:pointer;margin-top:6px}</style>`);
+})();
+</script>
+<script>
+/* ================= app 5.51 (PC v5.5.85) · 050 ①c — 📅 දවසේ පඩි: “✅ අද ආවා + ගෙව්වා” (එක tap) =================
+   S.cfg.dwk = [[name, Rs a day, section, label]] — only 📅 workers (Owner / Manager PC). 👷 පැමිණීම screen → 📅 card on top →
+   'fdw' {d, emp, amt, s} → PC ⏳ අනුමත කරන්න → the day (att) + 📒 (👤 තාත්තා දුන්නා — not the night count / lorry cash).
+   S.cfg.em keeps the 📅 names (👷 කවුද කළේ chips) — the monthly sheet / 💵 advance leave them out. 🧾 EPF-only names never come. */
+(function(){
+  const DW=()=>(S.cfg&&Array.isArray(S.cfg.dwk))?S.cfg.dwk.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0].trim()).slice(0,30):[];
+  /* a message cancelled here (❌ මකන්න) or rejected on the PC does not count */
+  const sentOf=(n,d)=>{let rj;try{rj=rjMap();}catch(e){rj=new Map();}return (S.sent||[]).find(s=>s&&s.k==='fdw'&&!s.gone&&!rj.has(s.uid)&&s.rec&&s.rec.emp===n&&s.d===d);};
+  /* the card's own date: today every time the screen is opened (never an old draft date) */
+  const C52P={d:null},dayOf=()=>C52P.d&&C52P.d<=today()?C52P.d:workDay();
+  {const _c=fxClr;fxClr=function(){C52P.d=null;return _c.apply(this,arguments);};}
+  window.c52Day=function(v){C52P.d=v&&v<=today()?v:null;save();render();};
+  const dmy=d=>String(d||'').slice(8,10)+'.'+String(d||'').slice(5,7);
+  window.c52Card=function(){const L=DW();if(!L.length)return '';const day=dayOf();
+    return `<div class="card" id="c52dw"><h3 style="margin:0 0 6px">📅 දවසේ පඩි — ආවා + ගෙව්වා</h3><div class="field"><label>📅 දිනය${day!==workDay()?' <b style="color:#b45309">(අද නෙවෙයි)</b>':''}</label><input type="date" id="c52d" max="${today()}" value="${esc(day)}" onchange="c52Day(this.value)"></div>${L.map((x,i)=>{const s=sentOf(x[0],day);
+      return `<div class="c52r" style="border-top:1px solid #eee;padding:8px 0"><div><strong>👷 ${esc(x[0])}</strong> <span class="small muted">${esc(x[3]||'')}</span></div>${s?`<div class="small" style="color:#15803d;margin-top:4px">✅ ${esc(dmy(day))} ${esc(money(s.rec.amt))} යැව්වා — PC එකේ අනුමත කළාම ඇතුළු වෙනවා</div>`:
+        `<div class="row2" style="margin-top:6px;align-items:center"><input ${FX_NUM} id="c52a${i}" data-n="${esc(x[0])}" style="width:100%" value="${esc(num(x[1])>0?num(x[1]):'')}" placeholder="රු."><button class="btn primary" style="width:100%" data-n="${esc(x[0])}" onclick="c52Send(this.dataset.n,${i})">✅ ආවා + ගෙව්වා</button></div>`}</div>`;}).join('')}
+      <div class="small muted" style="margin-top:4px">💡 සල්ලි දුන්නේ තාත්තා — රෑ ගණනට / ලොරි සල්ලි වලට යන්නේ නැහැ. මාසේ පඩි කොළේ “දැනටමත් ගෙව්වා”.</div></div>`;};
+  window.c52Send=v47Busy(async function(n,i){const x=DW().find(y=>y[0]===n);if(!x){toast('සේවකයා ලැයිස්තුවේ නැහැ — 🔄','err');return;}const day=dayOf();if(sentOf(x[0],day)){toast('ඒ දවසට දැනටමත් යැව්වා','err');return;}
+    const inp=$('c52a'+i),a=r2(num(inp&&inp.dataset.n===n?inp.value:x[1]));if(!(a>0)){toast('මුදල දාන්න','err');return;}
+    if(await send('fdw',{d:day,emp:x[0],amt:a,s:String(x[2]||'G')},`📅 ${x[0]} ${a}`)){toast('✅ යැව්වා — PC එකේ අනුමත කළාම ඇතුළු වෙනවා');render();}});
+  const _a=fxAtt;fxAtt=function(d){const L=DW();if(!L.length)return _a.apply(this,arguments);const names=new Set(L.map(x=>x[0])),cf=S.cfg,em=cf.em;let h='';
+    const rest=Array.isArray(em)?em.filter(n=>!names.has(n)):[];try{cf.em=rest;h=rest.length?_a.apply(this,arguments):'';}catch(e){h14E(e,520);}finally{cf.em=em;}return c52Card()+h;};
+  /* 💰 tile: say it is there */
+  {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(screen==='home'&&DW().length)document.querySelectorAll('#homeBody button.tile').forEach(b=>{if(/fxGo\('att'\)/.test(b.getAttribute('onclick')||'')){const s=b.querySelector('small');if(s&&!/📅/.test(s.textContent))s.textContent='📅 අද ආවා · මාසික එකතු';}});}catch(e){h14E(e,521)}return x;};}
+  try{FT_WORDS.push([/fxGo\('att'\)/,'dawase padi davase padi ada awa gewwa day wage']);}catch(e){}
+})();
+</script>
+
 </body>
 </html>
