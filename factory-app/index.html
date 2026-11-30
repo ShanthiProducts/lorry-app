@@ -244,7 +244,7 @@ async function getKey(){if(ckey)return ckey;if(!S.cloud||!S.cloud.k)throw new Er
 async function seal(type,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await getKey(),new TextEncoder().encode(JSON.stringify(obj))));const b=b64(new TextEncoder().encode(JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)})));return `SBP1:${type}:${b}:${fnv(type+':'+b)}`;}
 /* 5.52 · 052 🗜️ the PC's zipped list (fcfg field z): AES-GCM → gunzip → JSON · any problem → null (the old “code” is used) */
 async function unsealZ(z){try{if(typeof DecompressionStream!=='function')return null;const m=/^SBP1:fcz:([A-Za-z0-9+/=]+):([0-9a-f]{8})$/.exec(String(z||'').replace(/\s+/g,''));if(!m||fnv('fcz:'+m[1])!==m[2])return null;const all=unb64(m[1]);
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},await getKey(),all.slice(12));const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter(),wp=(async()=>{await w.write(new Uint8Array(pt));await w.close();})().catch(()=>{});const t=await new Response(ds.readable).text();await wp;return JSON.parse(t);}catch(e){try{h14E(e,551)}catch(x){}return null;}}
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},await getKey(),all.slice(12));const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter(),wp=(async()=>{await w.write(new Uint8Array(pt));await w.close();})().catch(()=>{});const t=await new Response(ds.readable).text();await wp;return JSON.parse(t);}catch(e){try{h14E(e,551)}catch(x){/* 🩺 logger එකම නැත්නම් කරන්න දෙයක් නැහැ */}return null;}}
 async function unseal(code,type){const m=/SBP1:([a-z]+):([A-Za-z0-9+/=\s]+):([0-9a-f]{8})/.exec(code||'');if(!m||m[1]!==type)throw new Error('bad');const b=m[2].replace(/\s+/g,'');if(fnv(type+':'+b)!==m[3])throw new Error('checksum');const box=JSON.parse(new TextDecoder().decode(unb64(b)));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},await getKey(),unb64(box.ct));return JSON.parse(new TextDecoder().decode(pt));}
 /* ---------- link: #f=project~box~key (opened from the link, or pasted inside the app) ---------- */
 (function(){if(applyFLink(location.hash)){try{history.replaceState(null,'','#home');}catch(e){h14E(e,2)}}})();
@@ -271,7 +271,7 @@ async function pull(){
   let j;try{j=await r.json();}catch(e){S.cloudErr='Internet එකෙන් හරි උත්තරයක් ආවේ නැහැ (Wi-Fi login පිටුවක්ද?)';save();return;}const f=j.fields||{},at=(f.at||{}).stringValue||'',zc=(f.z||{}).stringValue||'';let code=(f.code||{}).stringValue||'';
   /* 5.52 · 052: the zipped copy first; it failed / is missing and the masked reply had no code → one full fetch for the old code */
   let zc0=null;if(zc&&(!S.cfg||S.cfg.pushAt!==at)){zc0=await unsealZ(zc);if(!zc0&&!code){try{const r2=await fetch(`${fsBase()}/out/fcfg?mask.fieldPaths=code&mask.fieldPaths=at`,{cache:'no-store'});if(r2.ok){const j2=await r2.json();code=((j2.fields||{}).code||{}).stringValue||'';}}catch(e){h14E(e,552)}}}
-  if((zc0||code)&&(!S.cfg||S.cfg.pushAt!==at)){try{const c=zc0||await unseal(code,'fcfg');c.pushAt=at;S.cfg=c;famMig();try{if(S.pkx&&typeof S.pkx==='object'){const lv=new Set((c.mt||[]).map(x=>x[0])),dn=new Set(Array.isArray(c.pkx)?c.pkx:[]);Object.keys(S.pkx).forEach(k=>{const x=S.pkx[k];if(!lv.has(k)||(x&&x.uid&&dn.has(x.uid)))delete S.pkx[k];});}}catch(e){}/* 5.18 */Object.entries(c.bl||{}).forEach(([k,v])=>{if(!S.bookLast[k]||S.bookLast[k].d<v.d||(S.bookLast[k].d===v.d&&S.bookLast[k].n<v.n))S.bookLast[k]=v;});}catch(e){S.cloudErr='PC එකෙන් ආපු ලැයිස්තුව කියවන්න බැහැ — link එක පරණද? (PC එකෙන් අලුත් link එක ගන්න)';save();return;}}
+  if((zc0||code)&&(!S.cfg||S.cfg.pushAt!==at)){try{const c=zc0||await unseal(code,'fcfg');c.pushAt=at;S.cfg=c;famMig();try{if(S.pkx&&typeof S.pkx==='object'){const lv=new Set((c.mt||[]).map(x=>x[0])),dn=new Set(Array.isArray(c.pkx)?c.pkx:[]);Object.keys(S.pkx).forEach(k=>{const x=S.pkx[k];if(!lv.has(k)||(x&&x.uid&&dn.has(x.uid)))delete S.pkx[k];});}}catch(e){h14E(e,557)}/* 5.18 */Object.entries(c.bl||{}).forEach(([k,v])=>{if(!S.bookLast[k]||S.bookLast[k].d<v.d||(S.bookLast[k].d===v.d&&S.bookLast[k].n<v.n))S.bookLast[k]=v;});}catch(e){S.cloudErr='PC එකෙන් ආපු ලැයිස්තුව කියවන්න බැහැ — link එක පරණද? (PC එකෙන් අලුත් link එක ගන්න)';save();return;}}
   S.cloudErr='';S.cloudOk=new Date().toISOString();S.pulledAt=new Date().toISOString();save();
   try{await pullBatches();}catch(e){console.warn('batches',e);}
 }
@@ -873,7 +873,7 @@ function BF(){return (S.cfg&&S.cfg.bf)||[];}/* [fam, code, en, expMonths, [[size
 function bfOf(fam){return BF().find(f=>f[0]===fam)||(fam&&famNow(fam)!==fam?BF().find(f=>f[0]===famNow(fam)):null)||null;}
 /* 5.23 · 035 L1: the PC renamed a family → old name still finds it (S.cfg.fal = {old:new}) */
 function famNow(f){const m=(S.cfg&&S.cfg.fal)||{};if(!f)return f;const k=String(f).trim().replace(/\s+/g,' ').toLocaleLowerCase();return m[f]||m[k]||f;}
-function famMig(){try{const m=(S.cfg&&S.cfg.fal);if(!m)return;let ch=0;myB().forEach(b=>{if(b&&b.fam&&!BF().some(f=>f[0]===b.fam)){const n=famNow(b.fam);if(n!==b.fam&&BF().some(f=>f[0]===n)){b.fam=n;ch=1;}}});if(typeof bd!=='undefined'&&bd&&bd.fam&&!BF().some(f=>f[0]===bd.fam)){const n=famNow(bd.fam);if(n!==bd.fam&&BF().some(f=>f[0]===n)){bd.fam=n;ch=1;}}if(ch)save();}catch(e){}}
+function famMig(){try{const m=(S.cfg&&S.cfg.fal);if(!m)return;let ch=0;myB().forEach(b=>{if(b&&b.fam&&!BF().some(f=>f[0]===b.fam)){const n=famNow(b.fam);if(n!==b.fam&&BF().some(f=>f[0]===n)){b.fam=n;ch=1;}}});if(typeof bd!=='undefined'&&bd&&bd.fam&&!BF().some(f=>f[0]===bd.fam)){const n=famNow(bd.fam);if(n!==bd.fam&&BF().some(f=>f[0]===n)){bd.fam=n;ch=1;}}if(ch)save();}catch(e){h14E(e,558)}}
 function bfPkd(fam){const f=bfOf(fam);return !!(f&&f[5]);}/* ⚙️ PKD (packed date) separate for this product */
 function dmy(d){return d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';}
 function addMonths(d,m){const y=+d.slice(0,4),mo=+d.slice(5,7)-1+Math.round(num(m)),dd=+d.slice(8,10),t=new Date(Date.UTC(y,mo,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(dd,last));return t.toISOString().slice(0,10);}
@@ -1259,7 +1259,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='5.56';
+const FA_VER='6.0';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -1587,7 +1587,7 @@ function RC(){return (S.cfg&&S.cfg.rc)||[];}
 function QCL(){return (S.cfg&&S.cfg.qc)||[];}
 function mtByName(n){const k=norm(n);return MT().find(m=>norm(m[1])===k||(m[8]||[]).some(a=>norm(a)===k))||null;}
 /* 5.24 · 035 L2: a material's name as it is TODAY (renamed on the PC → the old name is only an alias, used to find it) · data stays as written · keeps a recipe line's “(…)” note */
-function l2Nm(n){const s=String(n==null?'':n);if(!s.trim())return s;let m=null;try{m=mtByName(s);}catch(e){}if(!m||!m[1]||norm(m[1])===norm(s))return s;const p=/\s*(\([^()]*\))\s*$/.exec(s);return p&&!/\(/.test(m[1])?m[1]+' '+p[1]:m[1];}
+function l2Nm(n){const s=String(n==null?'':n);if(!s.trim())return s;let m=null;try{m=mtByName(s);}catch(e){h14E(e,559)}if(!m||!m[1]||norm(m[1])===norm(s))return s;const p=/\s*(\([^()]*\))\s*$/.exec(s);return p&&!/\(/.test(m[1])?m[1]+' '+p[1]:m[1];}
 function l2Id(n){try{const m=mtByName(n);return m?m[0]:'';}catch(e){return '';}}
 function gTxt(g){g=num(g);return Math.abs(g)>=1000?(Math.round(g)/1000).toLocaleString('en-LK',{maximumFractionDigits:3})+' kg':(Math.round(g*10)/10).toLocaleString('en-LK')+' g';}
 function v47Busy(f){let b=false;return async function(){if(b){toast('යවමින්…','warn');return;}b=true;try{return await f.apply(this,arguments);}finally{b=false;}};}
@@ -1961,10 +1961,11 @@ function ftFind(q){q=String(q||'').trim().toLowerCase();const box=$('homeBody');
   /* Android back: inner screen → home, never out of the app from an inner screen */
   /* 5.49 (049): a sheet (🥣 / 🏭 / 🥡 …) gets its own Back step · going to another screen closes it */
   /* 5.56 (055): a sheet closed and another opened in the same tap (sheet();rceOpen() …) — the Back step of the first one was still on its way, so the new sheet's step was eaten and the next close went one screen too far back. Now the new step is added only after the old one has really gone (shW). */
-  let pushed=false,shP=false,ign=0,shW=false;const _g=go,_sh=sheet,shOn=()=>{const e=$('sheetX');return !!(e&&e.classList.contains('show'));};
+  /* 5.58 (055 ❓9): the same for a SCREEN — sheet();go('x') in one tap: the new screen's Back step was added while the sheet's own step was still on its way back, so the app ended on its first history entry with a screen open and the next Back left the app. Now that step is added only after the old one has gone (goW). */
+  let pushed=false,shP=false,ign=0,shW=false,goW=false;const _g=go,_sh=sheet,shOn=()=>{const e=$('sheetX');return !!(e&&e.classList.contains('show'));};
   sheet=function(html){const was=shOn(),r=_sh.apply(this,arguments);try{const now=shOn();if(now&&!was&&!shP){if(ign>0)shW=true;else{history.pushState({fa:1,sh:1},'','#sheet');shP=true;}}else if(!now&&was){if(shW)shW=false;else if(shP){shP=false;ign++;history.back();}}}catch(e){h14E(e,73)}return r;};
-  go=function(n){try{if(shOn()){shP=false;shW=false;_sh();}}catch(e){h14E(e,73)}const r=_g.apply(this,arguments);try{if(n!=='home'&&!pushed){history.pushState({fa:1},'','#'+n);pushed=true;}}catch(e){h14E(e,73)}return r;};
-  window.addEventListener('popstate',()=>{if(ign>0){ign--;try{if(!ign&&shW){shW=false;if(shOn()&&!shP){history.pushState({fa:1,sh:1},'','#sheet');shP=true;}}}catch(e){h14E(e,73)}return;}if(shOn()){shP=false;shW=false;_sh();return;}pushed=false;if(screen!=='home')_g('home');});})();
+  go=function(n){try{if(shOn()){shP=false;shW=false;_sh();}}catch(e){h14E(e,73)}const r=_g.apply(this,arguments);try{if(n!=='home'&&!pushed){if(ign>0)goW=true;else{history.pushState({fa:1},'','#'+n);pushed=true;}}else if(n==='home')goW=false;}catch(e){h14E(e,73)}return r;};
+  window.addEventListener('popstate',()=>{if(ign>0){ign--;try{if(!ign&&goW){goW=false;if(screen!=='home'&&!pushed){history.pushState({fa:1},'','#'+screen);pushed=true;}}if(!ign&&shW){shW=false;if(shOn()&&!shP){history.pushState({fa:1,sh:1},'','#sheet');shP=true;}}}catch(e){h14E(e,73)}return;}if(shOn()){shP=false;shW=false;_sh();return;}pushed=false;if(screen!=='home')_g('home');});})();
 
 
 /* EAN — EAN-13 barcodes: check digit · draw (PNG / SVG, print quality) · read from a camera frame (pure JavaScript; BarcodeDetector is used first when the phone has it). */
@@ -3968,7 +3969,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       (r.p||[]).forEach(([n,g,fam])=>{if(!fam&&/සියඹලා/.test(n)&&num(g)>0&&num(pk)>0)out.push({n,g:num(g)*num(pk),t:''});});}catch(e){h14E(e,177)}return out;};
   /* C8 */
   {const _rt=rcTable;rcTable=function(r,kg,pk){let r2=r;try{if(r&&(r.x||[]).length){const N=new Set();(r.l||[]).forEach(l=>N.add(norm(l[0])));(r.p||[]).forEach(l=>N.add(norm(l[0])));if(r.x.some(x=>N.has(norm(x[0]))))r2=Object.assign({},r,{x:r.x.filter(x=>!N.has(norm(x[0])))});}}catch(e){h14E(e,178)}
-    let h=_rt.call(this,r2,kg,pk);try{h=String(h).split('🏭 අපේ අපේ ').join('🏭 අපේ ');}catch(e){}return h;};}
+    let h=_rt.call(this,r2,kg,pk);try{h=String(h).split('🏭 අපේ අපේ ').join('🏭 අපේ ');}catch(e){h14E(e,560)}return h;};}
 })();
 /* ================= app 5.21 (PC v5.5.30) · 035 P · 📦 Batch එකෙන් අඩු වෙන දේවල් (owner 16 Nov 22:50 · 17 Nov) =================
    P1 ඇසුරුම් ගණන් සම්පූර්ණ ගණනට (N කට 1 = උඩට · බණ්ඩල පොලිතීන් = පහළට) — b5Pack එකේ · PC එකට pa.w යනවා (අලුත් batch වලට විතරයි).
@@ -3977,7 +3978,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
 (function(){
   document.head.insertAdjacentHTML('beforeend','<style>#bnewBody .chip[data-lot]{max-width:100%;white-space:normal;text-align:left}</style>');/* a long lot chip (supplier name) never pushes the screen sideways */
   window.p3Zero=function(){try{const L=window.b5MissH();bd.pa=bd.pa||{};bd.pa.h=bd.pa.h||{};L.forEach(x=>{bd.pa.h[x.mid]=0;});save();}catch(e){h14E(e,180)}sheet();bSave();};
-  window.p3Type=function(){sheet();try{window.b5Draw();const el=document.querySelector('#b5pk');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}};
+  window.p3Type=function(){sheet();try{window.b5Draw();const el=document.querySelector('#b5pk');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){h14E(e,561)}};
   const _bs=bSave;bSave=async function(){try{if(bd&&bd.fam&&window.b5MissH){const L=window.b5MissH();
         if(L.length){sheet(`<h3>✍️ ${esc(L.map(x=>x.name).join(', '))} — ගණන ගහලා නැහැ</h3><div class="small muted" style="margin-bottom:8px">“අතින්” ඇසුරුම් වල ගණන ගහන්නේ batch එකේ. ගහලා නැත්නම් කිසිවක් අඩු වෙන්නේ නැහැ.</div>
           <button class="btn primary block" onclick="p3Type()">✍️ ගණන ගහන්න</button><button class="btn light block" onclick="p3Zero()">0 — පාවිච්චි කළේ නැහැ (යවන්න)</button><button class="btn light block" onclick="sheet()">අවලංගු කරන්න</button>`);return;}}}catch(e){h14E(e,181)}
@@ -4128,7 +4129,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       if(c.exp<=bd.d)L.push(`<span class="bad">⛔ මල්ල කල් ඉකුත් (MFD ${dmy(c.mfd)} + මාස ${c.mo} = ${dmy(c.exp)})</span>`);
       else if(c.k==='f'&&c.left<183)L.push(`<span class="warn">⚠️ මේ මල්ල පරණයි — packet එකට ඉතුරු මාස ${Math.max(0,Math.floor(c.left/30.44))}</span>`);
       if(c.miss.length)L.push(`<span class="warn">⚠️ MFD නැති මල්ල: ${esc(c.miss.join(', '))}</span><div>${c.miss.map(ask).join(' ')}</div>`);}
-    try{(bd.hm?[]:(bd.raw||[])).map(one).filter(l=>l.no&&l.exp&&l.exp<ex&&xmId(l.mat)!==xmId(c.mat)).forEach(l=>L.push(`ℹ️ ${esc(l2Nm(l.mat))} ${esc(l.no)} EXP ${dmy(l.exp)} — packet EXP එකට කලින්`));}catch(e){}
+    try{(bd.hm?[]:(bd.raw||[])).map(one).filter(l=>l.no&&l.exp&&l.exp<ex&&xmId(l.mat)!==xmId(c.mat)).forEach(l=>L.push(`ℹ️ ${esc(l2Nm(l.mat))} ${esc(l.no)} EXP ${dmy(l.exp)} — packet EXP එකට කලින්`));}catch(e){h14E(e,562)}
     el.innerHTML=`<b>🥡 ${esc(c.mat)} — කල් ඉකුත් දිනය</b><br>`+L.join('<br>');
     const ei=$('bdExp');if(ei){if(!bd.x)ei.value=ex;const lb=ei.closest('.field');const s=lb&&lb.querySelector('label .small');if(s)s.textContent=`— ඉබේම ${dmy(bAutoExp())} (${fz?'packet වල ගහපු':c.k==='f'?'මල්ලේ MFD + මාස '+c.mo:'මාස '+c.mo})`;}}
   const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);try{xmPaint();}catch(e){h14E(e,196)}return r;};
@@ -4157,7 +4158,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       ${R.map((r,k)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="date" style="flex:1;min-width:0" value="${esc(r.v||'')}" onchange="xmBuyX(${ix},${k},'v',this.value)">${R.length>1?(k===0?`<span class="small muted" style="width:78px">ඉතුරු ${esc(String(rest(i)))} ${u}</span>`:`<input type="number" inputmode="decimal" min="0" style="width:78px" placeholder="${u}" value="${esc(r.q||'')}" onchange="xmBuyX(${ix},${k},'q',this.value)">`):''}${k>0?`<button class="btn sm light" onclick="xmBuyDel(${ix},${k})">✕</button>`:''}</div>${E&&r.v?`<div class="small muted">MFD = ${dmy(addMonths(r.v,-12))}</div>`:''}`).join('')}
       <button class="btn sm light" style="margin-top:6px" onclick="xmBuyAdd(${ix})">➕ තව MFD එකක් <small>(එකම දවසේ වෙනස් MFD මලු)</small></button></div>`;}
   const _bl=buyLine;buyLine=function(i,ix){let h=_bl.apply(this,arguments);try{if(i&&i.n&&i.kd!=='p'&&xmIsMat(i.n)){const k=h.lastIndexOf('</div>');if(k>0)h=h.slice(0,k)+xmBuyHtml(i,ix)+h.slice(k);}}catch(e){h14E(e,199)}return h;};
-  const _bx=buyExtra;buyExtra=function(i){const x=_bx.apply(this,arguments);try{if(i&&XD.test(String(i.mfd||'')))x.mfd=i.mfd;}catch(e){}return x;};
+  const _bx=buyExtra;buyExtra=function(i){const x=_bx.apply(this,arguments);try{if(i&&XD.test(String(i.mfd||'')))x.mfd=i.mfd;}catch(e){h14E(e,563)}return x;};
   const _bsd=buySend;buySend=async function(){const d=BD(),keep=JSON.stringify(d.it);let changed=false;
     try{const out=[];for(const i of d.it){const R=Array.isArray(i.mf)?i.mf:[];if(!i.n||i.kd==='p'||!xmIsMat(i.n)||!R.some(r=>r.v)){out.push(i);continue;}
         const conv=v=>v?(i.mfE?addMonths(v,-12):v):'';
@@ -4363,7 +4364,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     if(!el){el=document.createElement('div');el.id='d4Box';el.className='card small';const sum=$('v476sum'),btn=box.querySelector('button.btn.primary.block.big');if(sum&&sum.parentNode)sum.parentNode.insertBefore(el,sum);else if(btn)btn.parentNode.insertBefore(el,btn);else box.appendChild(el);
       el.innerHTML='<div id="d4Txt"></div>';}
     /* the start-day label */
-    try{const lb=[...box.querySelectorAll('div.small.muted')].find(x=>/^(📅 (පැක් කරපු දිනය|ඇඹරුම් දිනය|කැඩු දිනය)|🕒 පටන් ගත්ත දිනය)/.test(x.textContent.trim()));if(lb)lb.textContent='🕒 පටන් ගත්ත දිනය (පිටි / පදම් දාපු දවස)';}catch(e){}
+    try{const lb=[...box.querySelectorAll('div.small.muted')].find(x=>/^(📅 (පැක් කරපු දිනය|ඇඹරුම් දිනය|කැඩු දිනය)|🕒 පටන් ගත්ත දිනය)/.test(x.textContent.trim()));if(lb)lb.textContent='🕒 පටන් ගත්ත දිනය (පිටි / පදම් දාපු දවස)';}catch(e){h14E(e,564)}
     /* the pack-day field (the PKD input the save already reads) */
     let pi=$('bdPk'),fld=pi?pi.closest('.field'):null;
     if(n>0||XD.test(bd.pk||'')){
@@ -4379,7 +4380,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       L.push(`<span class="muted">🕒 පටන් ගත්තේ ${dmy(bd.d)}</span>${fz?' · 🔒 packet වල දැනටමත් ගහලා — MFD වෙනස් වෙන්නේ නැහැ':''}`);
       if(pk<bd.d)L.push('<span class="bad">⛔ පැක් කරපු දවස පටන් ගත්ත දවසට කලින් වෙන්න බැහැ</span>');}
     const tx=$('d4Txt');if(tx)tx.innerHTML=L.join('<br>');
-    try{const sm=$('v476sum'),want='📅 EXP <b>'+dmy(ex)+'</b>';if(sm&&/📅 EXP <b>[^<]*<\/b>/.test(sm.innerHTML)&&!sm.innerHTML.includes(want))sm.innerHTML=sm.innerHTML.replace(/📅 EXP <b>[^<]*<\/b>/,want);}catch(e){}/* the 🤖 line was drawn before the pack day was known */
+    try{const sm=$('v476sum'),want='📅 EXP <b>'+dmy(ex)+'</b>';if(sm&&/📅 EXP <b>[^<]*<\/b>/.test(sm.innerHTML)&&!sm.innerHTML.includes(want))sm.innerHTML=sm.innerHTML.replace(/📅 EXP <b>[^<]*<\/b>/,want);}catch(e){h14E(e,565)}/* the 🤖 line was drawn before the pack day was known */
     const ei=$('bdExp');if(ei){if(!bd.x&&document.activeElement!==ei)ei.value=ex;ei.min=bd.d||'';const s=ei.closest('.field')&&ei.closest('.field').querySelector('label .small');if(s)s.textContent=pk?`— ඉබේම ${dmy(bAutoExp())} (පැක් කරපු දවස + මාස ${m})`:`— පැක් කරපු දවස + මාස ${m} (තාම පැක් කරලා නැහැ)`;}}
   const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);try{paint();}catch(e){h14E(e,258)}return r;};
   const _fp=faPaint;faPaint=function(){const r=_fp.apply(this,arguments);try{paint();}catch(e){h14E(e,259)}return r;};
@@ -4420,7 +4421,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   {const _a=a3Rows;a3Rows=function(){const R=_a.apply(this,arguments);try{if(!S.cfg||!bOn()||a3Hide().k.includes('v7'))return R;const L=list();if(!L.length)return R;
       const bad=L.filter(x=>x.d<0).length,urg=L.some(x=>x.d<=7),t=bad?`🔴 කල් ඉකුත් batch ${bad} තොගයේ${L.length>bad?' · ළඟ '+(L.length-bad):''} — ${a3Short(L.map(x=>x.no).join(', '),18)}`:`📅 කල් ඉකුත් වෙන්න ළඟ batch ${L.length} — ${a3Short(L.map(x=>x.no+' ('+x.d+')').join(', '),20)}`;
       const row={k:'v7',t,go:'v7Open()',hot:urg?1:0};if(urg)R.splice(R.length&&R[0].k==='notes'?1:0,0,row);else R.push(row);}catch(e){h14E(e,266)}return R;};}
-  try{document.head.insertAdjacentHTML('beforeend',`<style>.v7r{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;text-align:left;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:6px 0;font-size:15px;color:#111}.v7r.hot{border-color:#fca5a5;background:#fef2f2}.v7a{flex:1;min-width:0;overflow-wrap:anywhere}.v7q{text-align:right;white-space:nowrap;font-weight:700}</style>`);}catch(e){}
+  try{document.head.insertAdjacentHTML('beforeend',`<style>.v7r{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;text-align:left;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:6px 0;font-size:15px;color:#111}.v7r.hot{border-color:#fca5a5;background:#fef2f2}.v7a{flex:1;min-width:0;overflow-wrap:anywhere}.v7q{text-align:right;white-space:nowrap;font-weight:700}</style>`);}catch(e){h14E(e,566)}
 })();
 
 /* ================= app 5.34 (PC v5.5.62) · 035 D-4d — C5c 🏠 batch එකෙන් කොටසක් විතරක් පරණ තොගයෙන් =================
@@ -4446,18 +4447,18 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     if(o>0){const pk=pkG()/1000,np=Math.max(0,q3(pk-o));el.className='card okbox small';el.innerHTML=`🏠 <b>කොටසක් පරණ තොගයෙන්: ${q3(o)} kg</b> — ඒ ටිකට lot / අමු ද්‍රව්‍ය අඩු වෙන්නේ නැහැ.${pk>0?` <span id="c5np">පැක් කළ ≈ ${q1(pk)} kg න් අලුතින් හදපු ≈ <b>${q1(np)} kg</b> — අමු kg ඒ ටිකට විතරයි.</span>`:' ඉතුරු ටික අලුතින් දාපු kg එකෙන්.'} <a href="#" onclick="c5Ask();return false">✏️ වෙනස්</a> · <a href="#" id="c5off" onclick="c5Set(0);return false">✕ අයින්</a>`;}
     else{el.className='small';el.style.cssText='margin:-2px 0 10px;text-align:center';el.innerHTML=`<a href="#" id="c5link" onclick="c5Ask();return false">🏠 කොටසක් විතරක් පරණ තොගයෙන්ද? <span class="muted">(අලුත් + පරණ එකට පැක් කළා)</span></a>`;}
     a.insertAdjacentElement('afterend',el);}
-  window.c5Set=function(v){if(!bd)return;v=Math.max(0,q3(v));if(v>0){bd.hg=String(v);bd.hgF=bd.fam;delete bd.hm;}else{delete bd.hg;delete bd.hgF;}try{save();}catch(e){h14E(e,270)}try{sheet();}catch(e){}render();};
+  window.c5Set=function(v){if(!bd)return;v=Math.max(0,q3(v));if(v>0){bd.hg=String(v);bd.hgF=bd.fam;delete bd.hm;}else{delete bd.hg;delete bd.hgF;}try{save();}catch(e){h14E(e,270)}try{sheet();}catch(e){h14E(e,567)}render();};
   window.c5Ask=function(){if(!bd||!bd.fam)return;const pk=q1(pkG()/1000),cur=hg();
     sheet(`<h3>🏠 කොටසක් පරණ තොගයෙන්</h3><p>අලුතින් හදපු ඒවයි, <b>කලින් හදපු / පරණ තොගයේ</b> ඒවයි එකට පැක් කළා නම් — පරණ ටික <b>kg කීයක් විතරද?</b></p>
       <div class="small muted">ඒ ටිකට lot / අමු ද්‍රව්‍ය අඩු වෙන්නේ නැහැ. ඇසුරුම් / පැකට් කලින් වගේම.${pk>0?' පැක් කළ බර ≈ <b>'+pk+' kg</b>.':''}</div>
       <div class="field"><label>🏠 පරණ තොගයෙන් kg <small class="muted">(දළ වශයෙන්)</small></label><input type="number" inputmode="decimal" min="0" step="any" id="c5In" value="${cur?esc(String(q3(cur))):''}" oninput="const m=$('c5msg');if(m)m.textContent=''"></div><div id="c5msg" class="small" style="color:#b91c1c;font-weight:600;min-height:4px;margin:-4px 0 6px"></div>
       <button class="btn primary block" id="c5ok" onclick="c5Ok()">✅ හරි</button>${cur?'<button class="btn light block" onclick="c5Set(0)">✕ අයින් කරන්න — ඔක්කොම අලුතින් හදපු ඒවා</button>':''}<button class="btn light block" onclick="sheet()">↩️ ආපහු</button>`);
-    setTimeout(()=>{try{const i=$('c5In');if(i)i.focus();}catch(e){}},80);};
+    setTimeout(()=>{try{const i=$('c5In');if(i)i.focus();}catch(e){h14E(e,568)}},80);};
   window.c5Ok=function(){const v=q3(num(($('c5In')||{}).value)),pk=pkG()/1000,say=t=>{const m=$('c5msg');if(m)m.textContent=t;};if(!(v>0)){say('kg ගණන දාන්න.');return;}
     if(pk>0&&v>=pk-0.0005){say('පැක් කළ බරට ('+q1(pk)+' kg) වඩා අඩු වෙන්න ඕනේ. ඔක්කොම පරණ නම් ආපහු ගිහින් “🏠 … පරණ තොගයෙන්” බොත්තම ඔබන්න.');return;}c5Set(v);};
   {const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);try{row();}catch(e){h14E(e,271)}return r;};}
   /* whole 🏠 → the part goes */
-  {const _h=window.h2Hm;if(_h)window.h2Hm=function(o){try{if(o&&bd){delete bd.hg;delete bd.hgF;}}catch(e){}return _h.apply(this,arguments);};}
+  {const _h=window.h2Hm;if(_h)window.h2Hm=function(o){try{if(o&&bd){delete bd.hg;delete bd.hgF;}}catch(e){h14E(e,569)}return _h.apply(this,arguments);};}
   /* ---------- ⚖️ the raw kg follows the NEW part (only a kg the app worked out itself) ---------- */
   {const _p=window.v471Paint;if(_p)window.v471Paint=function(){const r=_p.apply(this,arguments);try{const o=hg();if(o>0){const pk=pkG()/1000,np=Math.max(0,q3(pk-o)),i=$('bdKg');let v=null;
         if(pk>0){if(bd.s2e)v=np>0?String(q1(np)):'';else if(bd.kgA&&!bd.kgM){const y=yOf();v=np>0?String(y>0?q1(np/(y/100)):q1(np)):'';}}
@@ -4479,7 +4480,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     try{if(ok&&mine&&body.hg!==undefined){const X=H();X[body.bid]=Object.assign({},X[body.bid]||{},{hg:body.hg});save();}}catch(e){h14E(e,278)}
     return ok;};}
   /* the batch list: one small line */
-  {const _b=window.v471BW;if(_b)window.v471BW=function(b){let h=_b.apply(this,arguments);try{if(on()&&b){const hm=H()[b.bid],v=hm&&hm.hm?0:known(b);if(v>0)h=(h||'')+`<div class="small c5tag" style="color:#065f46">🏠 කොටසක් පරණ තොගයෙන් ${q3(v)} kg</div>`;}}catch(e){}return h;};}
+  {const _b=window.v471BW;if(_b)window.v471BW=function(b){let h=_b.apply(this,arguments);try{if(on()&&b){const hm=H()[b.bid],v=hm&&hm.hm?0:known(b);if(v>0)h=(h||'')+`<div class="small c5tag" style="color:#065f46">🏠 කොටසක් පරණ තොගයෙන් ${q3(v)} kg</div>`;}}catch(e){h14E(e,570)}return h;};}
 })();
 
 /* ================= app 5.35 (PC v5.5.63) · 035 G-6a — 🧼 GMP කාලසටහන → “📋 අද කරන්න” =================
@@ -4509,7 +4510,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   {const _a=a3Rows;a3Rows=function(){const R=_a.apply(this,arguments);try{if(!S.cfg||a3Hide().k.includes('gm'))return R;const L=list();if(!L.length)return R;
       const hot=L.some(x=>x.d<=0),t=`🧼 GMP: ${L[0].n}${L.length>1?' (+'+(L.length-1)+')':''} — ${lab(L[0]).replace(/^[🔴🟠]\s*/u,'')}`;
       const row={k:'gm',t,go:'gmOpen()',hot:hot?1:0};if(hot)R.splice(R.length&&R[0].k==='notes'?1:0,0,row);else R.push(row);}catch(e){h14E(e,283)}return R;};}
-  try{document.head.insertAdjacentHTML('beforeend',`<style>.gmr{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:6px 0;font-size:15px;color:#111}.gmr.hot{border-color:#fca5a5;background:#fef2f2}.gma{flex:1;min-width:0;overflow-wrap:anywhere}.gmb{white-space:nowrap}</style>`);}catch(e){}
+  try{document.head.insertAdjacentHTML('beforeend',`<style>.gmr{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:6px 0;font-size:15px;color:#111}.gmr.hot{border-color:#fca5a5;background:#fef2f2}.gma{flex:1;min-width:0;overflow-wrap:anywhere}.gmb{white-space:nowrap}</style>`);}catch(e){h14E(e,571)}
 })();
 
 /* ================= app 5.36 (PC v5.5.64) · 035 G-6b — 🔍 PC ඉබේම පරීක්ෂාව + 🏛️ EPF / ETF → “📋 අද කරන්න” =================
@@ -4531,7 +4532,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   {const _a=a3Rows;a3Rows=function(){const R=_a.apply(this,arguments);try{if(!S.cfg)return R;const H=a3Hide().k,top=R.length&&R[0].k==='notes'?1:0;
       const r=t3();if(r&&!H.includes('t3')){const row={k:'t3',t:`🔍 PC පරීක්ෂාව: 🔴 ${r.b} · ⚠️ ${r.w}${r.L[0]?' — '+String(r.L[0]).replace(/^[🔴⚠️]+\s*/u,'').slice(0,40):''}`,go:'t3Open()',hot:r.b?1:0};if(r.b)R.splice(top,0,row);else R.push(row);}
       const E=ep();if(E.length&&!H.includes('ep')){const x=E[0],hot=E.some(y=>y.d<=5),row={k:'ep',t:`🏛️ EPF / ETF ${x.m} — ${rs(x.e+x.t)} · ${dmy(x.due).slice(0,5)} ට කලින්${E.length>1?' (+'+(E.length-1)+')':''}`,go:'epOpen()',hot:hot?1:0};if(hot)R.splice(top,0,row);else R.push(row);}}catch(e){h14E(e,292)}return R;};}
-  try{document.head.insertAdjacentHTML('beforeend',`<style>.t3pl{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:9px 10px;margin:6px 0;font-size:15px;line-height:1.45;color:#111;overflow-wrap:anywhere}</style>`);}catch(e){}
+  try{document.head.insertAdjacentHTML('beforeend',`<style>.t3pl{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:9px 10px;margin:6px 0;font-size:15px;line-height:1.45;color:#111;overflow-wrap:anywhere}</style>`);}catch(e){h14E(e,572)}
 })();
 /* ================= app 5.37 (PC v5.5.66) · 037 — 📒 දෛනික වාර්තාව: උඩ කොටු 8 අයින් · 🛣️ Route අනුව (උඩින්ම) · 🕘 අද වෙනස් කළ දේවල් (අයිතිකරු 21 Nov 17:58 / 18:01) =================
    බලන්න විතරයි. r.rt / r.ch නැති (පරණ PC) වාර්තාවකට ඒ කොටස් නැහැ — කොටු 8 ඒවාටත් පේන්නේ නැහැ. “🧾 දවසේ විකුණුම් + ලැබුණු ණය” පිටුව / PDF / WhatsApp text වෙනස් නැහැ. */
@@ -4549,7 +4550,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       add+=rpSec('ch','🕘','අද වෙනස් කළ දේවල්',(Number(r.chN)||C.length)||'',C.length?'<div class="c37ch">'+rpTable(['වෙලාව','වෙනස් කළේ','කවුද'],C.map(x=>[esc(x[2]||''),`${esc(x[0]||'')} ${esc(x[1])}`,esc(x[3]||'')]),[])+'</div>'+(more?`<div class="small muted" style="margin:4px 0">… කලින් තව ${more}ක් (PC එකේ ⚙️ → 📜 Audit log)</div>`:''):'<div class="small muted" style="padding:6px 0">අද කිසිවක් වෙනස් කළේ නැහැ ✅</div>',C.length>0);}
     if(add){const f=t.querySelector('details.rp-sec');if(f)f.insertAdjacentHTML('beforebegin',add);else t.insertAdjacentHTML('beforeend',add);}
     h=t.innerHTML;}catch(e){h14E(e,293)}return h;};}
-  try{document.head.insertAdjacentHTML('beforeend',`<style>.c37ch .rp-t td{white-space:normal!important;overflow-wrap:anywhere;vertical-align:top}.c37ch .rp-t td:first-child,.c37ch .rp-t td:last-child{white-space:nowrap!important}</style>`);}catch(e){}
+  try{document.head.insertAdjacentHTML('beforeend',`<style>.c37ch .rp-t td{white-space:normal!important;overflow-wrap:anywhere;vertical-align:top}.c37ch .rp-t td:first-child,.c37ch .rp-t td:last-child{white-space:nowrap!important}</style>`);}catch(e){h14E(e,573)}
 })();
 /* ================= app 5.38 (PC v5.5.67) · 035 G-6c — 📊 කලින් මාසයේ සාරාංශය → “📋 අද කරන්න” =================
    PC cfg ms = [මාසය, විකුණුම්, ශුද්ධ ලාභය | null, mk, ලැබුණු ගෙවීම්, බිල්, batch, පැකට්] — PC එක මාසේ 1–7 විතරයි යවන්නේ (Owner).
@@ -4570,7 +4571,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       <div class="t3pl">🏭 Batch ${r.nb} · පැකට් ${r.pk.toLocaleString('en-US')}</div>
       <div class="small muted" style="margin:8px 0">සම්පූර්ණ එක (ණය · වියදම් · තොගය · GMP) + 🖨️ PDF → PC එකේ 📈 වාර්තා → 📊 මාසික සාරාංශය.</div>
       <button class="btn block" onclick="msSeenOk()">✓ බැලුවා</button><button class="btn light block" style="margin-top:6px" onclick="sheet()">වසන්න</button>`);}catch(e){h14E(e,295)}};
-  window.msSeenOk=function(){try{const r=ms();if(r)localStorage.setItem('faMS',r.m);}catch(e){}sheet();try{render();}catch(e){}};
+  window.msSeenOk=function(){try{const r=ms();if(r)localStorage.setItem('faMS',r.m);}catch(e){h14E(e,574)}sheet();try{render();}catch(e){h14E(e,575)}};
   {const _a=a3Rows;a3Rows=function(){const R=_a.apply(this,arguments);try{if(!S.cfg)return R;const r=ms();if(r&&seen()!==r.m&&!a3Hide().k.includes('ms'))
       R.push({k:'ms',t:`📊 ${mn(r.m)} සාරාංශය — විකුණුම් ${rs(r.s)}${r.p===null?'':' · ලාභය '+rs(r.p)+mkT(r.mk)}`,go:'msOpen()',hot:0});}catch(e){h14E(e,296)}return R;};}
 })();
@@ -4617,7 +4618,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   /* the batch's recipe = the one its form used (picked by hand, else the same automatic pick as the form: by sizes → the last one used → the first) */
   function rcOf(b){try{const x=bxOf(b.bid);if(x&&x.rc)return x.rc;const L=rcFor(b.fam);if(L.length<2)return L[0]?L[0].i:'';const zs=(b.sz||[]).filter(z=>num(z[1])>0).map(z=>sizeOfPid(b.fam,z[0]));
     const r=L.find(z=>(z.z||[]).length&&zs.some(q=>z.z.includes(q)))||L.find(z=>z.i===v476LastRc(b.fam))||L[0];return r?r.i:'';}catch(e){return '';}}
-  function rtOf(b){try{const X=S.cfg.stp,r=X&&X.r&&X.r[rcOf(b)];if(typeof r==='string'&&RT.test(r))return r;}catch(e){}return famRt(b.fam);}
+  function rtOf(b){try{const X=(S.cfg||{}).stp,r=X&&X.r&&X.r[rcOf(b)];if(typeof r==='string'&&RT.test(r))return r;}catch(e){h14E(e,576)}return famRt(b.fam);}
   /* one batch's steps → {rt, L:[{k, ix, last, st:'done'|'on'|'wait'|'later', i, o, w, sd, e, n, has, imp, sk}], cur} · null = no route */
   function stOf(b){const rt=rtOf(b);if(!rt)return null;const proc=rt.slice(1,-1).split('').filter(Boolean),M=SP()[b.bid]||{},okg=num(b.ok)||num((bxOf(b.bid)||{}).okg);
     const L=proc.map((k,ix)=>{const s=M[k]&&typeof M[k]==='object'?M[k]:null,last=ix===proc.length-1,o={k,ix,last,i:s?num(s.i):0,o:s?num(s.o):0,w:s&&s.w===0?0:1,sd:s&&s.sd||'',e:s&&s.e||'',n:s&&s.n||'',has:!!s,sk:s&&s.sk?1:0,st:''};
@@ -4758,7 +4759,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   function keep(bid,k,x,n0){const s0=S.sent[0];if(!s0||s0.k!=='bsp'||s0.uid===n0)return false;const M=SP()[bid];if(!M||!M[k]||typeof M[k]!=='object')return false;
     ['lg','wk','pt'].forEach(f=>{if(x[f]&&x[f].length)M[k][f]=x[f];else delete M[k][f];});
     if(x.u){S.b5x=S.b5x&&typeof S.b5x==='object'?S.b5x:{};const bx=S.b5x[bid]=S.b5x[bid]&&typeof S.b5x[bid]==='object'?S.b5x[bid]:{u:{},pa:{},mu:{}};bx.u=bx.u&&typeof bx.u==='object'?bx.u:{};const pu={};
-      x.u.forEach(([n,g,fam])=>{const kk='F:'+fam;pu[kk]=bx.u[kk]?Object.assign({},bx.u[kk]):null;bx.u[kk]={n,g,fam};try{if(typeof bd!=='undefined'&&bd&&bd.bid===bid){bd.u=bd.u||{};bd.u[kk]={n,g,fam};}}catch(e){}});M[k].u=x.u;M[k].pu=pu;}
+      x.u.forEach(([n,g,fam])=>{const kk='F:'+fam;pu[kk]=bx.u[kk]?Object.assign({},bx.u[kk]):null;bx.u[kk]={n,g,fam};try{if(typeof bd!=='undefined'&&bd&&bd.bid===bid){bd.u=bd.u||{};bd.u[kk]={n,g,fam};}}catch(e){h14E(e,577)}});M[k].u=x.u;M[k].pu=pu;}
     save();return true;}
   {const _s=window.stpSave;window.stpSave=async function(bid,k,done){let x=null,n0='';try{if(X2()){const b=myB().find(y=>y.bid===bid),T=b&&window.stpOf(b),i=R3(($('stpI')||{}).value),ov=R3(($('stpO')||{}).value);
         if(done&&b&&T&&i>0&&ov>0){const u=usual(b,T,k);if(u){const p=Math.round(ov/i*1000)/10,key=bid+k+i+'|'+ov;if(Math.abs(p-u.p)>DEV&&window._st2&&window._st2.yok!==key&&ov<=i*1.05){window._st2.yok=key;msg(`⚠️ අස්වැන්න ${p}% — සාමාන්‍යයෙන් ${u.p}% (batch ${u.n}). කිරුවේ හරි නම් ආයේ ✅ ඔබන්න`);return;}}}
@@ -5079,7 +5080,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
 (function(){
   const NEW=[['today','🏠','අද'],['sale','🧾','විකුණුම්'],['prod','🏭','නිෂ්පාදනය'],['stock','📦','තොගය'],['money','💰','සල්ලි']];
   FT_TABS.splice(0,FT_TABS.length,...NEW);
-  const OLD={buy:'stock',more:'today'};if(S&&S.fTab&&OLD[S.fTab]){S.fTab=OLD[S.fTab];try{save();}catch(e){}}
+  const OLD={buy:'stock',more:'today'};if(S&&S.fTab&&OLD[S.fTab]){S.fTab=OLD[S.fTab];try{save();}catch(e){h14E(e,578)}}
   /* where every tile lives, and its place inside the tab (first match wins) */
   const PLACE=[
     ['sale',[/v455Bill\('shop'\)/,/'pay'/,/'cdue'/,/'ret'/,/'order'\)/,/'orders'/,/v455Bill\('staff'\)/,/v455Bill\('raw'\)/,/'move'/,/'take'/,/go\('rp46'\)/,/'loadl'|'ld'/,/go\('price'\)/]],
@@ -5121,7 +5122,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     box.querySelectorAll('.ftGrid button.tile').forEach(b=>{const k=b.dataset.ft,inM=md&&md.contains(b);if(q){const ok=ftWords(b).includes(q);b.style.display=ok?'':'none';if(ok&&inM)hit++;}else b.style.display=inM||k===T?'':'none';});
     if(md)md.open=q?hit>0:md.open;};
   {const _s=ftSet;window.ftSet=ftSet=function(k){if(OLD[k])k=OLD[k];return _s.call(this,k);};}
-  try{FT_WORDS.push([/'bm'/,'thaththa ginum ginuma dad father kade']);}catch(e){}
+  try{FT_WORDS.push([/'bm'/,'thaththa ginum ginuma dad father kade']);}catch(e){h14E(e,579)}
   /* ---------- 👤 තාත්තාගේ ගිණුම ---------- */
   TITLES.bm='👤 තාත්තාගේ ගිණුම';
   const MN=['ජන','පෙබ','මාර්තු','අප්‍රේල්','මැයි','ජූනි','ජූලි','අගෝ','සැප්','ඔක්','නොවැ','දෙසැ'],mname=m=>{const p=String(m||'').split('-');return p.length===2?`${MN[(+p[1]||1)-1]} ${p[0]}`:esc(m);};
@@ -5131,7 +5132,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     const row=(n,t,v,s,cls)=>`<div class="dgr${cls?' '+cls:''}"><div class="n">${n}</div><div><b>${t}</b>${s?`<div class="small muted">${s}</div>`:''}</div><div class="v">${v}</div></div>`;
     const cs=[`🚚 ලොරි ${money(X.lorry)}`,num(X.flo)?`− මාරු සල්ලි ${money(X.flo)}`:'',`🏭 Factory ${money(X.fac)}`,num(X.chq)?`🧾 චෙක් ${money(X.chq)}`:'',num(X.bank)?`🏦 බැංකුවට ${money(X.bank)}`:'',num(X.ret)?`↩️ −${money(X.ret)}`:'',own?`👤 ලොරියෙන් ගත්ත ${money(own)}`:'',num(X.box)?`💼 −${money(X.box)}`:''].filter(Boolean).join(' · ');
     let ans='';if(cur){const need=r2(num(D[4])-left),sv=r2(Math.max(0,left-num(D[4])));ans=`<div class="bmans ${need>0.004?'w':'ok'}"><b>⑤ ට ④ ඇතිද?</b> ${need>0.004?`⚠️ ${money(need)} මදි වගේ`:'✅ ඇති'}<br><b>ඉතුරු කරන්න පුළුවන් ≈</b> ${money(sv)}</div>`;}
-    const days=cur&&Array.isArray(G.d)?G.d:[];let P={n:0,a:0};try{['fspay','fexp','fadv','pay'].forEach(k=>pendSent(k,21).forEach(x=>{P.n++;P.a+=num(x.rec&&x.rec.amt);}));}catch(e){}
+    const days=cur&&Array.isArray(G.d)?G.d:[];let P={n:0,a:0};try{['fspay','fexp','fadv','pay'].forEach(k=>pendSent(k,21).forEach(x=>{P.n++;P.a+=num(x.rec&&x.rec.amt);}));}catch(e){h14E(e,580)}
     box.innerHTML=`<div class="card"><div class="bmh"><button class="btn sm light" onclick="bmStep(1)"${i>=G.m.length-1?' disabled':''}>◀</button><b>${mname(g[0])}</b><button class="btn sm light" onclick="bmStep(-1)"${i===0?' disabled':''}>▶</button></div>
       ${row('①','💵 තාත්තාට ගිය සල්ලි',money(cash),cs)}
       ${row('②','🏪 කඩේට ගිය බඩු',money(shop),'තොග මිලට — සල්ලි වෙනුවට බඩු')}
@@ -5142,7 +5143,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
      ${days.length?`<div class="card"><details open><summary><b>📅 දවසින් දවස</b></summary><div class="dgd" style="margin-top:8px"><b>දිනය</b><b>① සල්ලි</b><b>② කඩේට</b><b>③ ගෙව්වා</b>${days.map(d=>`<span>${esc(dmy(d[0]).slice(0,5))}</span><span>${num(d[1])?money(d[1]).replace('රු. ',''):'—'}</span><span>${num(d[2])?money(d[2]).replace('රු. ',''):'—'}</span><span>${num(d[3])?money(d[3]).replace('රු. ',''):'—'}</span>`).join('')}</div></details></div>`:''}
      ${cur&&((B.sup||[]).length||(B.chq||[]).length)?`<div class="card"><details><summary><b>⑤ ගෙවන්න තියෙන ලැයිස්තුව</b></summary>${(B.sup||[]).map(s=>`<div class="bml"><span>🏪 ${esc(s[0])}</span><b>≈ ${money(s[1])}</b></div>`).join('')}${(B.chq||[]).map(q=>`<div class="bml"><span>✍️ ${q[0]?'#'+esc(q[0])+' ':''}${esc(q[1])} · ${esc(dmy(q[2]))}</span><b>${money(q[3])}</b></div>`).join('')}</details></div>`:''}
      <div class="small muted" style="margin:4px 2px 12px">📊 ලාභය ≈ ${X.pl===null||X.pl===undefined?'—':money(X.pl)}${X.est?' (ඇස්තමේන්තු)':''} · 🔄 PC ගණන් ${esc(S.cfg.at?fmtAt(S.cfg.at,true):'—')} · බලන්න විතරයි · තාත්තා ගෙව්වා කිව්වම: 💰 සල්ලි tab → 🏪 සැපයුම්කරුට ගෙවීම / 💸 වියදම්.</div>`;return true;}
-  {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(screen==='bm'){document.querySelector('header h1').textContent=TITLES.bm;dgDraw();try{ftNavDraw();}catch(e){}}}catch(e){console.warn('5.45 dg',e);}return x;};}
+  {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(screen==='bm'){document.querySelector('header h1').textContent=TITLES.bm;dgDraw();try{ftNavDraw();}catch(e){h14E(e,581)}}}catch(e){console.warn('5.45 dg',e);}return x;};}
 })();
 /* ================= 5.46 (PC v5.5.78) · 048 — owner 27 Nov “deparak thun parak save karalath kamhal app eke enne palaveni parata save karapu deta” =================
    ① PC එකෙන් දවස් කීපයක වාර්තා එකපාර ආවත් (fcfg `rps`) ඔක්කොම ගන්නවා — කලින් අන්තිම එක විතරයි.
@@ -5194,7 +5195,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   window.g49Mode=function(k){const d=G();if(d.m===k)return;if(Array.isArray(d.L)&&d.L.length&&!confirm(`📋 ලැයිස්තුවේ බඩු ${d.L.length}ක් තියෙනවා — මාරු කළොත් ඒවා මැකෙනවා. මාරු කරන්නද?`))return;g47Go(k);};
   function g49ModeHtml(d){return `<div class="chips g49m">${[['dad','👤 තාත්තාට'],['st','👷 සේවකයා'],['oth','📦 වෙනත්']].map(([k,t])=>`<button type="button" class="chip ${d.m===k?'ok':''}" onclick="g49Mode('${k}')">${t}</button>`).join('')}</div>`;}
   window.g47Set=function(k,v){const d=G();d[k]=v;save();render();};
-  window.g47Pick=function(t,id){const d=G();let i=d.L.findIndex(x=>x.t===t&&x.id===id);if(i<0){d.L.push({t,id,q:t==='p'?1:'',lot:''});i=d.L.length-1;}save();render();setTimeout(()=>{const e=$('g47q_'+i);if(e){e.focus();try{e.select();}catch(x){}}},40);};
+  window.g47Pick=function(t,id){const d=G();let i=d.L.findIndex(x=>x.t===t&&x.id===id);if(i<0){d.L.push({t,id,q:t==='p'?1:'',lot:''});i=d.L.length-1;}save();render();setTimeout(()=>{const e=$('g47q_'+i);if(e){e.focus();try{e.select();}catch(x){h14E(x,582)}}},40);};
   window.g47Q=function(i,v){const d=G(),x=d.L[i];if(!x)return;const m=x.t==='r'?mtOf(x.id):null;x.q=x.t==='p'||isCnt(m)?Math.max(0,Math.floor(num(v))):Math.max(0,Math.round(num(v)*1000)/1000);save();
     /* no redraw (keyboard / the next tap stay) — only the ≈ values */try{const to=toOf(d);let tot=0,any=0;d.L.forEach((y,j)=>{const w=val(y,to);if(w!==null){tot+=w;any=1;}const e=$('g47v_'+j);if(e)e.textContent=w!==null?'≈ '+money(w):'';});const T=$('g47T');if(T)T.innerHTML=any?'එකතුව ≈ <b>'+money(r2(tot))+'</b>':'';}catch(e){h14E(e,373)}};
   window.g47Lot=function(i,v){const d=G(),x=d.L[i];if(!x)return;x.lot=v;save();};
@@ -5222,7 +5223,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       return `<div class="g47r"><div class="grow"><b>${isP?'🧾':'🌶️'} ${esc(isP?(p?p[1]:'?'):(m?l2Nm(m[1]):'?'))}</b> <span class="small muted" id="g47v_${i}">${v!==null?'≈ '+money(v):''}</span>
         ${!isP&&lots.length?`<select class="small" onchange="g47Lot(${i},this.value)"><option value="">🤖 පරණම මල්ලෙන්</option>${lots.map(l=>`<option value="${esc(l.no)}" ${x.lot===l.no?'selected':''}>${esc(l.no)} · ${esc(dmy(String(l.d||'')).slice(0,5))}${l.left!==null?' · ඉතුරු '+esc(String(Math.round(l.left/fOf(m)*1000)/1000)):''}</option>`).join('')}</select>`:''}</div>
         <input id="g47q_${i}" type="number" inputmode="${isP||isCnt(m)?'numeric':'decimal'}" min="0" step="${isP||isCnt(m)?1:'any'}" value="${esc(String(x.q))}" onchange="g47Q(${i},this.value)" style="width:78px"><span class="small muted" style="width:40px">${isP?'පැකට්':esc(m?m[3]:'')}</span><button class="btn sm light" onclick="g47Del(${i})">✕</button></div>`;}).join('');
-    let pend=0;try{pend=pendSent('g47',14).length;}catch(e){}
+    let pend=0;try{pend=pendSent('g47',14).length;}catch(e){h14E(e,583)}
     box.innerHTML=`${dateBanner(d)}<div class="card">${top}${dateField('g47')}</div>
       <div class="card"><h3>📋 බඩු <span class="small muted">(${d.L.length})</span></h3>${rows||'<div class="small muted">පහළින් හොයලා ඔබන්න — 🧾 නිමි බඩු · 🌶️ අමු ද්‍රව්‍ය</div>'}<div class="g47t" id="g47T">${any?`එකතුව ≈ <b>${money(r2(tot))}</b>`:''}</div>${to==='home'&&d.L.some(x=>x.t==='p')?'<div class="small muted">🏠 නිමි බඩු cost මිලට — PC එකේ ගණන් වෙනවා</div>':''}</div>
       <div class="card"><input type="search" id="g47S" placeholder="🔎 භාණ්ඩය / අමු ද්‍රව්‍යය" value="${esc(d.q||'')}" oninput="g47Find(this.value)" autocomplete="off">
@@ -5236,12 +5237,12 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     const it=L.filter(x=>x.t==='p').map(x=>[x.id,Math.floor(num(x.q))]),rw=L.filter(x=>x.t==='r').map(x=>{const m=mtOf(x.id);return [m?m[1]:x.id,Math.round(num(x.q)*fOf(m)),x.lot||'',x.id];});
     const H=d.m==='st'?'👷 '+d.staff+(d.pay==='cash'?' 💵':''):d.m==='dad'?TO[d.to]:TO[d.oth];
     if(await send('g47',{d:d.d,to,src:d.m==='dad'?d.src:'factory',it,rw,staff:d.m==='st'?String(d.staff||'').trim():'',pay:d.m==='st'?d.pay:'',note:String(d.note||'').trim()},`📤 ${H} — ${L.length}ක්`)){const m=d.m,k={to:d.to,oth:d.oth};newDraft('g47');Object.assign(G(),{m},k);/* 💵 / 🚚 never carry over */save();toast('✅ යැව්වා — PC එකේ අනුමත කළාම යනවා');go('home');}};
-  {const _r=render;render=function(){if(screen==='g47'){$('hdrSub').textContent=S.cfg?(S.cfg.biz||'Shanthi Food Products'):'';try{draw();}catch(e){console.warn('5.47 draw',e);}try{ftNavDraw();}catch(e){}return;}return _r.apply(this,arguments);};}
+  {const _r=render;render=function(){if(screen==='g47'){$('hdrSub').textContent=S.cfg?(S.cfg.biz||'Shanthi Food Products'):'';try{draw();}catch(e){console.warn('5.47 draw',e);}try{ftNavDraw();}catch(e){h14E(e,584)}return;}return _r.apply(this,arguments);};}
   /* tiles (put in place by the 5.45 arrange) + the old two hidden once (✏️ can show them again) */
-  window.fa47Tiles=function(g){if(!g)return;if(!on()){if(S.g47h&&S.cfg){const Hh=v455HC();Hh.hide=Hh.hide.filter(k=>!KEYS_OLD.includes(k));S.g47h=0;try{save();}catch(e){}}return;}/* an old PC → the old tiles back */const mk=(k,ic,t,s)=>{if(g.querySelector(`[onclick="${k}"]`))return;g.appendChild(ftMk(k,ic,t,s));};
+  window.fa47Tiles=function(g){if(!g)return;if(!on()){if(S.g47h&&S.cfg){const Hh=v455HC();Hh.hide=Hh.hide.filter(k=>!KEYS_OLD.includes(k));S.g47h=0;try{save();}catch(e){h14E(e,585)}}return;}/* an old PC → the old tiles back */const mk=(k,ic,t,s)=>{if(g.querySelector(`[onclick="${k}"]`))return;g.appendChild(ftMk(k,ic,t,s));};
     mk("g47Go('dad')",'👤','තාත්තාට බඩු','🏪 කඩේට · 🏠 ගෙදරට · නිමි + අමු');mk("g47Go('st')",'👷','සේවකයා ගත්තා','බඩු / අමු ද්‍රව්‍ය · පඩියෙන් / Cash');mk("g47Go('oth')",'📦','වෙනත් විදිහට ගිය බඩු','නියැදි · Damage · නාස්ති · හැලුණා');
-    if(!S.g47h){const Hh=v455HC();KEYS_OLD.forEach(k=>{if(!Hh.hide.includes(k))Hh.hide.push(k);});S.g47h=1;try{save();}catch(e){}}};
-  try{FT_WORDS.push([/g47Go\('dad'\)/,'thaththa thatha kade kadeta gedara gedarata badu dad']);FT_WORDS.push([/g47Go\('st'\)/,'sevaka savakaya savakayo staff padi']);FT_WORDS.push([/g47Go\('oth'\)/,'nidahas sample damage nasthi halena maru']);}catch(e){}
+    if(!S.g47h){const Hh=v455HC();KEYS_OLD.forEach(k=>{if(!Hh.hide.includes(k))Hh.hide.push(k);});S.g47h=1;try{save();}catch(e){h14E(e,586)}}};
+  try{FT_WORDS.push([/g47Go\('dad'\)/,'thaththa thatha kade kadeta gedara gedarata badu dad']);FT_WORDS.push([/g47Go\('st'\)/,'sevaka savakaya savakayo staff padi']);FT_WORDS.push([/g47Go\('oth'\)/,'nidahas sample damage nasthi halena maru']);}catch(e){h14E(e,587)}
   /* 🧂 ➖ batch නැතුව ගියා: 🏠 / 👷 → the tiles */
   {const _o=window.m9Open;if(typeof _o==='function')window.m9Open=function(){const r=_o.apply(this,arguments);try{if(on()){const W=$('m9W');if(W){W.querySelectorAll('[data-w="home"],[data-w="staff"]').forEach(b=>b.remove());if(!$('m9g47'))W.insertAdjacentHTML('afterend',`<div id="m9g47" class="small muted" style="margin-top:4px">🏠 ගෙදරට / 🏪 කඩේට → <button type="button" class="btn sm light" onclick="sheet();g47Go('dad')">👤 තාත්තාට බඩු</button> · 👷 → <button type="button" class="btn sm light" onclick="sheet();g47Go('st')">👷 සේවකයා ගත්තා</button></div>`);}}}catch(e){h14E(e,371)}return r;};}
   /* 👤 තාත්තාගේ ගිණුම: ② = 🏪 + 🏠 */
@@ -5273,9 +5274,9 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       h=`${RF?`<div class="small" style="margin:0 2px 6px">🛣️ ${esc(RF)} විතරයි · <a href="#" onclick="rp46Tab('shops');return false">ඔක්කොම</a></div>`:''}${[...G.entries()].map(([rt,S2])=>`<div class="card"><h3 style="margin:0 0 4px">🛣️ ${esc(rt)} <span class="small muted">${S2.length}</span></h3>${S2.map(s=>`<div class="rp46s"><div class="grow"><b>${esc(s[0])}</b><div class="small muted">අන්තිම ${esc(dt(s[2]))} · ${esc(s[3])}${(Array.isArray(s[8])?s[8].length:s[8])?' · 🔀 '+esc(Array.isArray(s[8])?s[8].join(', '):s[8]):''}</div><div class="small">ඊළඟ ≈ ${esc(dt(s[4]))} ${num(s[5])<0?`<span class="warn">(දවස් ${-num(s[5])}ක් පහු වුණා)</span>`:num(s[5])===0?'(අද)':`(තව ${num(s[5])})`}${num(s[6])>0?' · ණය '+money(s[6]):''}</div></div>${(()=>{const m=String(s[7]||'').match(/\+?\d[\d\s-]{7,}\d/),n=m?m[0].replace(/[^0-9+]/g,''):'';return n.length>=9?`<a class="btn sm light" href="tel:${esc(n)}">📞</a>`:'';})()}</div>`).join('')}</div>`).join('')||'<div class="card empty">⚪ දැන් දෙන්න ඕනේ කඩ නැහැ</div>'}
       ${num(P.nd)>(P.s||[]).length?`<div class="small muted" style="margin:2px">+ තව ${num(P.nd)-(P.s||[]).length}ක් — PC එකේ</div>`:''}<div class="small muted" style="margin:4px 2px 10px">ඉදිරි දවස් ${num(P.n)||3} ඇතුළත + පහු වුණ ඒවා · කඩ නැති (නාඳුනන) බිල් ගණන් නැහැ · 🛑 නැවතුණු කඩ මෙතන නැහැ.</div>`;}
     box.innerHTML=tabs+h+`<button class="btn ghost block small" onclick="rp46Off()">✏️ 🏠 “අද කරන්න” එකේ ⭐ පේළිය: ${S.rp46off?'🙈 පෙන්නන්නේ නැහැ — පෙන්නන්න':'👁 පේනවා — හංගන්න'}</button>`;}
-  {const _r=render;render=function(){if(screen==='rp46'){$('hdrSub').textContent=S.cfg?(S.cfg.biz||'Shanthi Food Products'):'';try{draw();}catch(e){console.warn('5.48 draw',e);}try{ftNavDraw();}catch(e){}return;}return _r.apply(this,arguments);};}
+  {const _r=render;render=function(){if(screen==='rp46'){$('hdrSub').textContent=S.cfg?(S.cfg.biz||'Shanthi Food Products'):'';try{draw();}catch(e){console.warn('5.48 draw',e);}try{ftNavDraw();}catch(e){h14E(e,588)}return;}return _r.apply(this,arguments);};}
   window.fa46Tiles=function(g){if(!g||!RP())return;const k="go('rp46')";if(g.querySelector(`[onclick="${k}"]`))return;const b=RP().best;g.appendChild(ftMk(k,'🗓️','Route සැලැස්ම',b&&fresh(RP())?`⭐ හෙට: ${esc(b.n)} — කඩ ${num(b.due)}`:'කඩේ ඊළඟ බිල · Route කාලය'));};
-  try{FT_WORDS.push([/'rp46'/,'route salasma sellasma kalaya kada next ilaga bila haddanna']);}catch(e){}
+  try{FT_WORDS.push([/'rp46'/,'route salasma sellasma kalaya kada next ilaga bila haddanna']);}catch(e){h14E(e,589)}
   /* 🏠 අද කරන්න: one line at most */
   {const _a=a3Rows;a3Rows=function(){const R=_a.apply(this,arguments);try{const P=RP();if(P&&P.best&&fresh(P)&&!S.rp46off&&!a3Hide().k.includes('rp46'))R.push({k:'rp46',t:`⭐ හෙට: ${P.best.n} — කඩ ${num(P.best.due)}`,go:"go('rp46')"});}catch(e){h14E(e,380)}return R;};}
   if(!$('fa48css'))document.head.insertAdjacentHTML('beforeend',`<style id="fa48css">.rp46r,.rp46s{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eef2f7;padding:9px 0}.rp46r .grow,.rp46s .grow{min-width:0;flex:1}.rp46b{font-size:15px;border:1px solid #fcd34d;background:#fffbeb}</style>`);
@@ -5290,7 +5291,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
    · a tile opens a screen with the same name (no “➕ තව දත්ත” row of 6 forms) · Back closes a sheet · long debt lists: 15 + “තව” */
 (function(){
   const FXT={exp:'💸 වියදම',spay:'🏪 සැපයුම්කරුට ගෙවීම',att:'👷 පැමිණීම / අත්තිකාරම්',asset:'🏗️ වත්කම්',add:'➕ අලුත් සැපයුම්කරු / ද්‍රව්‍ය',cmp:'📢 පැමිණිලි'};
-  try{Object.assign(TITLES,{fx2:'➕ තව දත්ත'});}catch(e){}
+  try{Object.assign(TITLES,{fx2:'➕ තව දත්ත'});}catch(e){h14E(e,590)}
   {const _f=renderFx2;renderFx2=function(){const r=_f.apply(this,arguments);try{const b=$('fx2Body'),c=b&&b.firstElementChild;if(c&&c.classList.contains('card')&&c.querySelector(':scope > .chips')&&c.children.length===1)c.remove();const h=document.querySelector('header h1');if(h&&FXT[fxTab])h.textContent=FXT[fxTab];}catch(e){h14E(e,390)}return r;};}
   {const _r=render;render=function(){const x=_r.apply(this,arguments);try{
       if(screen==='home'){const box=$('homeBody'),sub=box&&box.querySelector('.a3sub'),g=sub&&sub.nextElementSibling;if(sub)sub.style.display=g&&[...g.querySelectorAll('button.tile')].some(b=>b.style.display!=='none')?'':'none';
@@ -5300,7 +5301,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     }catch(e){h14E(e,391)}return x;};}
   function g49Mc(){const b=$('stockBody');if(!b||$('g49mc'))return;const bar=b.querySelector('.t3bar'),h='<button id="g49mc" class="btn light block" style="margin:0 0 10px" onclick="mcGoToday()">🔢 අමු ද්‍රව්‍ය / ඇසුරුම් — අද ගණන් කරන්න ›</button>';if(bar)bar.insertAdjacentHTML('afterend',h);else b.insertAdjacentHTML('afterbegin',h);}
   {const _rs=renderStock;renderStock=function(){const r=_rs.apply(this,arguments);try{if(screen==='stock')g49Mc();}catch(e){h14E(e,392)}return r;};}
-  try{FT_WORDS.push([/'stp'/,'ansha anshaya kotas ava giya kg s4 section']);FT_WORDS.push([/g47Go\('dad'\)/,'salli nathuva giya badu thaththa sevaka sewaka wenath venath free']);}catch(e){}
+  try{FT_WORDS.push([/'stp'/,'ansha anshaya kotas ava giya kg s4 section']);FT_WORDS.push([/g47Go\('dad'\)/,'salli nathuva giya badu thaththa sevaka sewaka wenath venath free']);}catch(e){h14E(e,591)}
 })();
 </script>
 <script>
@@ -5322,7 +5323,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   const isMk=b=>!!(b&&b.nb&&b.st!=='void'&&!pkd(b));/* a making that has no batch number yet */
   const XL=()=>{if(!S.mk51x||typeof S.mk51x!=='object'||Array.isArray(S.mk51x))S.mk51x={};return S.mk51x;};
   function famRt(fam){try{const m=S.cfg&&S.cfg.sr;if(!m||typeof m!=='object')return '';const r=m[fam]||m[famNow(fam)];return typeof r==='string'&&RT.test(r)?r:'';}catch(e){return '';}}
-  function rtOfRc(fam,rid){try{const R=(S.cfg.stp&&S.cfg.stp.r)||{},r=rid&&R[rid];if(typeof r==='string'&&RT.test(r))return r;}catch(e){}return famRt(fam);}
+  function rtOfRc(fam,rid){try{const R=((S.cfg||{}).stp&&(S.cfg||{}).stp.r)||{},r=rid&&R[rid];if(typeof r==='string'&&RT.test(r))return r;}catch(e){h14E(e,592)}return famRt(fam);}
   const T_=b=>{try{return window.stpOf(b);}catch(e){return null;}};
   /* the label of a making (no number): 🍳 28.11 (#2 when the same product was started twice that day) */
   function lbl(b){if(!b)return '';const sq=x=>num(String(x.bid||'').split('-').pop()),same=myB().filter(x=>isMk(x)&&x.fam===b.fam&&x.d===b.d).sort((a,c)=>sq(a)-sq(c));const i=same.findIndex(x=>x.bid===b.bid);
@@ -5391,8 +5392,8 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   /* one tap: the section is done (no kg typed = ≈ what went in) */
   window.mk51Done=async function(bid,k){try{const b=myB().find(x=>x.bid===bid);if(!b)return;window.stpOpen(bid,k);const i=$('stpI'),o=$('stpO'),w=$('stpW');
       if(!i||!(num(i.value)>0)){const m=$('stpMsg');if(m)m.textContent='දාපු kg දාන්න (පස්සේ ✅)';return;}
-      if(o&&!(num(o.value)>0)){let v=R3(i.value);try{const T=T_(b),y=S.cfg.stp&&S.cfg.stp.y,m=y&&T&&y[b.fam+'|'+T.rt],u=m&&m[k];if(Array.isArray(u)&&num(u[1])>=2&&num(u[0])>0&&num(u[0])<=100)v=R3(num(i.value)*num(u[0])/100);}catch(e){}o.value=String(v);if(w)w.checked=false;}
-      try{if(window._st2)window._st2.yok=bid+k+R3(i.value)+'|'+R3(o.value);}catch(e){}
+      if(o&&!(num(o.value)>0)){let v=R3(i.value);try{const T=T_(b),y=(S.cfg||{}).stp&&(S.cfg||{}).stp.y,m=y&&T&&y[b.fam+'|'+T.rt],u=m&&m[k];if(Array.isArray(u)&&num(u[1])>=2&&num(u[0])>0&&num(u[0])<=100)v=R3(num(i.value)*num(u[0])/100);}catch(e){h14E(e,593)}o.value=String(v);if(w)w.checked=false;}
+      try{if(window._st2)window._st2.yok=bid+k+R3(i.value)+'|'+R3(o.value);}catch(e){h14E(e,594)}
       await window.stpSave(bid,k,1);}catch(e){h14E(e,405)}};
 
   /* ---------- the batch form: 🍳 making (no number) · 📦 packing (number at save) ---------- */
@@ -5428,17 +5429,17 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     try{if(slowKey()===false){const tx=$('d4Txt');if(tx&&/දවස් ගණනක් යන භාණ්ඩයක්/.test(tx.innerHTML))tx.innerHTML='📅 Stamp එකේ <b>MFD / EXP</b> = <b>පැක් කරපු දවස</b> (පැකට් ගණන දාද්දී).';
       if(first){const lb=[...first.querySelectorAll('div.small.muted,label')].find(x=>/පිටි \/ පදම් දාපු දවස/.test(x.textContent));if(lb)lb.textContent=M==='mk'?'📅 හැදුව දිනය (ද්‍රව්‍ය තොගයෙන් අඩු වෙන්නේ මේ දවසේ)':'📅 හැදුව / ඇඹරුම් දිනය';}}}catch(e){h14E(e,406)}}
   window.mk51Kg=function(v){try{bd.kg=String(v);save();const i=$('bdKg');if(i){i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));}render();}catch(e){h14E(e,407)}};
-  function oldRule(fn,t,a){let keep=null;try{const o=oldOf(),s=S.cfg&&S.cfg.sl;if(X3()&&o&&!o.nb&&!pkd(o)&&String(o.d)<'2026-11-28'&&s&&Array.isArray(s.s)&&Array.isArray(s.f)&&slowKey()===false){keep=s.f;s.f=s.s.slice();}}catch(e){}
+  function oldRule(fn,t,a){let keep=null;try{const o=oldOf(),s=S.cfg&&S.cfg.sl;if(X3()&&o&&!o.nb&&!pkd(o)&&String(o.d)<'2026-11-28'&&s&&Array.isArray(s.s)&&Array.isArray(s.f)&&slowKey()===false){keep=s.f;s.f=s.s.slice();}}catch(e){h14E(e,595)}
     const back=()=>{if(keep&&S.cfg&&S.cfg.sl)S.cfg.sl.f=keep;keep=null;};let r;try{r=fn.apply(t,a);}catch(e){back();throw e;}if(r&&typeof r.then==='function')return r.finally(back);back();return r;}
   {const _rn=renderBNew;renderBNew=function(){const r=oldRule(_rn,this,arguments);try{paint();}catch(e){h14E(e,408)}return r;};}
   {const _fp=faPaint;faPaint=function(){const r=oldRule(_fp,this,arguments);try{paint();}catch(e){h14E(e,409)}return r;};}
-  {const _ne=bNew;bNew=function(){const r=_ne.apply(this,arguments);try{if(bd){delete bd.nb;delete bd._mk51e;}}catch(e){}return r;};}
+  {const _ne=bNew;bNew=function(){const r=_ne.apply(this,arguments);try{if(bd){delete bd.nb;delete bd._mk51e;}}catch(e){h14E(e,596)}return r;};}
   /* the message says “new style” (PC: nb) */
   {const _sd=send;send=async function(k,body){try{const X=window._mk51S;if(k==='batch'&&body&&X&&body.fam===X.fam&&(!X.bid||X.bid===body.bid)){body.nb=1;if(X.pno)body.pno=X.pno;X.bid=body.bid;}}catch(e){h14E(e,410)}return _sd.apply(this,arguments);};}
   {const _bs=bSave;bSave=async function(){let X=null,ren=null,first=null,isNew=false,n0=0;const ids0=new Set(myB().map(x=>x.bid));
     try{if(X3()&&bd&&bd.fam){const o=oldOf(),n=pktsBd();isNew=!o;n0=myB().length;
         if(!o&&bd.nb&&n>0)delete bd.nb;/* packets typed at once → an ordinary batch (number now, as before) */
-        if(!o&&bd.nb&&!bd.rc){try{const rc=faCurRc();if(rc&&rc.i)bd.rc=rc.i;}catch(e){}}/* the recipe the amounts were filled from stays (packet sizes later must not pick another one) */
+        if(!o&&bd.nb&&!bd.rc){try{const rc=faCurRc();if(rc&&rc.i)bd.rc=rc.i;}catch(e){h14E(e,597)}}/* the recipe the amounts were filled from stays (packet sizes later must not pick another one) */
         if((!o&&bd.nb)||(o&&o.nb))X={fam:bd.fam,bid:o?o.bid:''};
         if(o&&o.nb&&!pkd(o)&&n>0){first=o.bid;/* 📦 first packing of a making → the number of the pack day */
           const pi=$('bdPk');let p=pi&&XD.test(pi.value)?pi.value:(XD.test(bd.pk||'')?bd.pk:defPk());if(p>today())p=today();if(p<String(bd.d||''))p=bd.d;
@@ -5447,7 +5448,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     try{if(X&&X.bid){const b=myB().find(x=>x.bid===X.bid);if(b&&!b.nb){b.nb=1;save();if(screen!=='bnew')render();}}
       const fb=first&&myB().find(x=>x.bid===first);
       if(ren&&!(fb&&fb.no===ren.to)){if(bd&&bd.no===ren.to)bd.no=ren.from;}/* not sent — the provisional number stays */
-      else if(fb&&pkd(fb)){if(ren){fb.pno=ren.from;try{const t=BT.get(ren.from);if(t&&t.f===fb.fam&&!(t.sz||[]).some(x=>num(x[2])>0)){BT.delete(ren.from);idbPut([{n:ren.from,s:'void'}]);}}catch(e){}}save();sheet();go('stp');bShow(fb.bid);toast('🏷️ '+fb.no+' — packet වලට මේ අංකය');}
+      else if(fb&&pkd(fb)){if(ren){fb.pno=ren.from;try{const t=BT.get(ren.from);if(t&&t.f===fb.fam&&!(t.sz||[]).some(x=>num(x[2])>0)){BT.delete(ren.from);idbPut([{n:ren.from,s:'void'}]);}}catch(e){h14E(e,598)}}save();sheet();go('stp');bShow(fb.bid);toast('🏷️ '+fb.no+' — packet වලට මේ අංකය');}
       else if(isNew&&X&&X.bid){const b=myB().find(x=>x.bid===X.bid);if(b&&isMk(b)&&!ids0.has(X.bid)){sheet();go('stp');toast('🍳 '+b.fam+' — හැදුවා ✅ (PC එකට)');}}}catch(e){h14E(e,412)}
     return r;};}
   /* a renamed making: its old provisional tuple may still come in a PC list sent before the rename → never kept */
@@ -5456,10 +5457,10 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   {const _pb=pullBatches;pullBatches=async function(){const r=await _pb.apply(this,arguments);prune();return r;};}
   setTimeout(prune,3000);
   /* a making waits days for packing — not a “packets not entered yet” reminder */
-  {const _m=bMaking;bMaking=function(){const L=_m.apply(this,arguments);try{if(X3()&&Array.isArray(L))return L.filter(b=>!isMk(b));}catch(e){}return L;};}
+  {const _m=bMaking;bMaking=function(){const L=_m.apply(this,arguments);try{if(X3()&&Array.isArray(L))return L.filter(b=>!isMk(b));}catch(e){h14E(e,599)}return L;};}
   /* no number to show / stamp for a making */
-  {const _sh=bShow;bShow=function(bid){try{const b=myB().find(x=>x.bid===bid),S5=window._mk51S;if(X3()&&(isMk(b)||(S5&&S5.bid===bid&&b&&!pkd(b)&&!oldPkd(bid)))){toast('🍳 හැදීමක් — batch අංකය 📦 පැක් කරද්දී','warn');return;}}catch(e){}return _sh.apply(this,arguments);};}
-  {const _wt=bWaText;bWaText=function(list){try{if(X3()&&Array.isArray(list))arguments[0]=list.filter(b=>!isMk(b));}catch(e){}return _wt.apply(this,arguments);};}
+  {const _sh=bShow;bShow=function(bid){try{const b=myB().find(x=>x.bid===bid),S5=window._mk51S;if(X3()&&(isMk(b)||(S5&&S5.bid===bid&&b&&!pkd(b)&&!oldPkd(bid)))){toast('🍳 හැදීමක් — batch අංකය 📦 පැක් කරද්දී','warn');return;}}catch(e){h14E(e,600)}return _sh.apply(this,arguments);};}
+  {const _wt=bWaText;bWaText=function(list){try{if(X3()&&Array.isArray(list))arguments[0]=list.filter(b=>!isMk(b));}catch(e){h14E(e,601)}return _wt.apply(this,arguments);};}
   {const _wa=bWaAll;bWaAll=function(){try{if(X3()){const l=myB().filter(b=>b.d===workDay()&&!isMk(b));if(!l.length){toast('අද batch අංක නැහැ (🍳 හැදීම් වලට අංකය පැක් කරද්දී)','warn');return;}window.open('https://wa.me/?text='+encodeURIComponent(bWaText(l)),'_blank');return;}}catch(e){h14E(e,413)}return _wa.apply(this,arguments);};}
   /* the provisional number never shows: 🍳 28.11 in its place (lists, cards) */
   function mask(root){if(!root)return;const L=myB().filter(isMk);if(!L.length&&!myB().some(b=>b&&b.pno))return;const map=new Map();L.forEach(b=>{if(b.no)map.set(String(b.no),lbl(b));});myB().forEach(b=>{if(b&&b.pno&&b.pno!==b.no&&!myB().some(x=>x.no===b.pno))map.set(String(b.pno),'🍳 '+dd(b.d));});if(!map.size)return;
@@ -5467,15 +5468,15 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))return NodeFilter.FILTER_REJECT;return re1.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;}});
     const nodes=[];let n;while((n=w.nextNode()))nodes.push(n);nodes.forEach(t=>{t.nodeValue=t.nodeValue.replace(re,m=>map.get(m)||m);});}
   window.mk51Mask=mask;
-  {const _s=sheet;sheet=function(){const r=_s.apply(this,arguments);try{if(X3()&&arguments[0])mask($('sheetX'));}catch(e){}return r;};}
+  {const _s=sheet;sheet=function(){const r=_s.apply(this,arguments);try{if(X3()&&arguments[0])mask($('sheetX'));}catch(e){h14E(e,602)}return r;};}
   function maskTxt(t){const L=myB().filter(isMk);if(!L.length||typeof t!=='string')return t;let o=t;L.forEach(b=>{if(b.no)o=o.replace(new RegExp(String(b.no).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![-\\d])','g'),lbl(b));});return o;}
-  {const _t=toast;toast=function(t,c){try{if(X3())arguments[0]=maskTxt(t);}catch(e){}return _t.apply(this,arguments);};}
+  {const _t=toast;toast=function(t,c){try{if(X3())arguments[0]=maskTxt(t);}catch(e){h14E(e,603)}return _t.apply(this,arguments);};}
   /* screen · tile */
   {const _r=render;render=function(){if(screen==='stp'&&X3()){const r=_r.apply(this,arguments);try{TITLES.stp='🏭 අද හදනවා';const h=document.querySelector('header h1');if(h)h.textContent='🏭 අද හදනවා';renderMk();}catch(e){h14E(e,414)}return r;}
       const r=_r.apply(this,arguments);try{if(X3()){if(screen==='home'){const C=counts(),n=Object.values(C).reduce((a,x)=>a+x,0);document.querySelectorAll('#homeBody button.tile').forEach(b=>{if(/go\('stp'\)/.test(b.getAttribute('onclick')||''))b.innerHTML=`<span>🏭</span>අද හදනවා<small>${n?secs().filter(k=>C[k]).map(k=>SN[k][0]+' '+C[k]).join(' · '):'🍳 · ⚙️ · 🥞 · 📦'}</small>`;});}
         if(screen==='batches'){myB().filter(isMk).forEach(b=>{document.querySelectorAll(`#batchesBody button[onclick="bShow('${b.bid}')"],#batchesBody button[onclick="bWa('${b.bid}')"]`).forEach(x=>x.style.display='none');});}
         if(screen!=='stp')mask(document.querySelector('main'));}}catch(e){h14E(e,415)}return r;};}
-  try{FT_WORDS.push([/go\('stp'\)/,'ada hadanawa hadanava ada hadanva batch pack packet kussiya ambarum']);}catch(e){}
+  try{FT_WORDS.push([/go\('stp'\)/,'ada hadanawa hadanava ada hadanva batch pack packet kussiya ambarum']);}catch(e){h14E(e,604)}
   if(!$('mk51css'))document.head.insertAdjacentHTML('beforeend',`<style id="mk51css">.mk51r{align-items:center}.mk51b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.mk51h{border-left:4px solid #f59e0b}.mk51badge{background:#fef3c7;color:#92400e;border-radius:8px;padding:2px 8px;margin-left:6px}.mk51hid summary{cursor:pointer;margin-top:6px}</style>`);
 })();
 </script>
@@ -5505,7 +5506,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     const rest=Array.isArray(em)?em.filter(n=>!names.has(n)):[];try{cf.em=rest;h=rest.length?_a.apply(this,arguments):'';}catch(e){h14E(e,520);}finally{cf.em=em;}return c52Card()+h;};
   /* 💰 tile: say it is there */
   {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(screen==='home'&&DW().length)document.querySelectorAll('#homeBody button.tile').forEach(b=>{if(/fxGo\('att'\)/.test(b.getAttribute('onclick')||'')){const s=b.querySelector('small');if(s&&!/📅/.test(s.textContent))s.textContent='📅 අද ආවා · මාසික එකතු';}});}catch(e){h14E(e,521)}return x;};}
-  try{FT_WORDS.push([/fxGo\('att'\)/,'dawase padi davase padi ada awa gewwa day wage']);}catch(e){}
+  try{FT_WORDS.push([/fxGo\('att'\)/,'dawase padi davase padi ada awa gewwa day wage']);}catch(e){h14E(e,605)}
 })();
 /* ================= app 5.53 (055 💯) =================
    🩺 ඇත්ත phone එකේ වැරදි log එකෙන් (27 Nov · “null is not an object (evaluating 'bd.d=this.value')” · තිරය bnew):
@@ -5514,10 +5515,10 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
    දැන්: එහෙම ඉතුරු වුණොත් (තිරය bnew · draft නැහැ · sheet නැහැ) තිරය ආයේ අඳිනවා → අලුත් හිස් ෆෝරමය (renderBNew කලින් ඉඳන්ම කරන දේ).
    තිර මාරුවක් / history වෙනසක් නැහැ. දත්ත / ගණන් කිසිවක් වෙනස් නැහැ. */
 (function(){
-  const dead=()=>{try{if(screen==='bnew'&&!bd){const sh=document.getElementById('sheetX');if(!(sh&&sh.classList.contains('show')))render();}}catch(e){try{h14E(e,553)}catch(x){}}};
+  const dead=()=>{try{if(screen==='bnew'&&!bd){const sh=document.getElementById('sheetX');if(!(sh&&sh.classList.contains('show')))render();}}catch(e){try{h14E(e,553)}catch(x){/* 🩺 logger එකම නැත්නම් කරන්න දෙයක් නැහැ */}}};
   const later=()=>setTimeout(dead,0);
-  try{const _s=sheet;sheet=function(html){const r=_s.apply(this,arguments);if(!html)later();return r;};}catch(e){}
-  try{const _b=bSave;bSave=function(){const r=_b.apply(this,arguments);try{if(r&&typeof r.then==='function')r.then(later,later);else later();}catch(e){}return r;};}catch(e){}
+  try{const _s=sheet;sheet=function(html){const r=_s.apply(this,arguments);if(!html)later();return r;};}catch(e){h14E(e,606)}
+  try{const _b=bSave;bSave=function(){const r=_b.apply(this,arguments);try{if(r&&typeof r.then==='function')r.then(later,later);else later();}catch(e){h14E(e,607)}return r;};}catch(e){h14E(e,608)}
 })();
 /* ================= app 5.55 (055 💯 · 👁️-1 පටු phone 320 px — පෙනුම විතරයි) =================
    1 📒 ණය වයස කොටු 4 (කඩ ණය · ණය ගෙවීම · කඩේ card): ගණන “536,0 / 60” වගේ පේළි 2කට කැඩුණා → ගණන එක පේළියේ (අකුරු තිරයට ගැළපෙනවා) · 345 px ට අඩු තිරයක කොටු 2 × 2
@@ -5535,7 +5536,7 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
 .prow{grid-template-columns:minmax(0,1fr) 80px 62px}.prow input{padding:8px 3px}
 .dgr{grid-template-columns:26px minmax(0,1fr)}.dgr .v{grid-column:1/-1;margin-top:-4px}
 }
-</style>`);}catch(e){}
+</style>`);}catch(e){h14E(e,609)}
 
 /* ================= app 5.56 (055 💯 · tests හොයාගත්ත ප්‍රශ්න 2) =================
    1 🏠 “📋 අද කරන්න”: රතු “🚚 අද ලොරි පැටවීම දාලා නැහැ” / “🏭 ලොරියෙන් බාපු ගණන දාලා නැහැ” පේළි දැන් හැමවෙලේම 📝 ට පස්සේ උඩින්ම.
@@ -5546,6 +5547,16 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
   const _a=a3Rows;a3Rows=function(){const R=_a.apply(this,arguments);try{if(!Array.isArray(R))return R;const L=R.filter(r=>r&&(r.k==='h14l'||r.k==='h14u'));if(!L.length)return R;
       const rest=R.filter(r=>!L.includes(r));let i=0;while(i<rest.length&&rest[i]&&rest[i].keep)i++;rest.splice(i,0,...L);return rest;}catch(e){h14E(e,556,'556rows');}return R;};
 })();
+</script>
+
+<script>
+/* ================= app 5.57 (055-D ④-6 · 🩺) =================
+   5.16 ට පස්සේ ලියපු code එකේ හිස් catch 53ක් තිබ්බා — එතන වැරැද්දක් වුණොත් කාටවත් පේන්නේ නැතුව හැංගුණා.
+   දැන් ඒ හැම තැනකම h14E(e,557…609) → ⚙️ “🩺 app වැරදි” ලැයිස්තුවට (5.16 ක්‍රමයමයි · network / අවසර වැරදි ගණන් නැහැ · app එක නවතින්නේ නැහැ).
+   තිර / ගණන් / යවන දේවල් කිසිවක් වෙනස් නැහැ — මේ block එකේ code එකක් නැහැ (සටහන විතරයි).
+   + තැන් 3ක (576 · 592 · 593) S.cfg තාම නැති අලුත් phone එකක (පළමු sync එකට කලින්) බොරු වැරැද්දක් ලියවෙන්නේ නැති වෙන්න (S.cfg||{}) — හැසිරීම එහෙමමයි.
+   ================= app 5.58 (055 ❓9 · 30 Nov) =================
+   කොළයක් වහලා ඒ click එකෙන්ම වෙන තිරයකට යන බොත්තම් (උදා: ⚠️ තොගය ඍණ → 🔢 ගණන් කරන්න · 📖 → 🏭 Batch): ඊට පස්සේ Back එබුවම Home එකට යන්නේ නැතුව app එකෙන් එළියට ගියා → හැදුවා (උඩ go= / popstate කොටසේ goW). */
 </script>
 
 </body>
