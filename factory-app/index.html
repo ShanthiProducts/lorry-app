@@ -1259,7 +1259,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='6.0';
+const FA_VER='6.3';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -5086,7 +5086,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     ['sale',[/v455Bill\('shop'\)/,/'pay'/,/'cdue'/,/'ret'/,/'order'\)/,/'orders'/,/v455Bill\('staff'\)/,/v455Bill\('raw'\)/,/'move'/,/'take'/,/go\('rp46'\)/,/'loadl'|'ld'/,/go\('price'\)/]],
     ['prod',[/'batches'|'bnew'/,/'stp'/,/'rcalc'/,/'scan'/]],
     ['stock',[/'stock'|'fcount'/,/s3Open/,/s7Open/,/'buy'|buyNew|'raw'/]],
-    ['money',[/fxGo\('exp'\)/,/fxGo\('spay'\)/,/'sdue'/,/'chq'/,/fxGo\('att'\)/,/'bm'/,/g47Go\('dad'\)/]],
+    ['money',[/fxGo\('exp'\)/,/fxGo\('spay'\)/,/'sdue'/,/'chq'/,/fxGo\('att'\)/,/'bm'/,/go\('ps64'\)/,/go\('cs65'\)/,/g47Go\('dad'\)/]],
     /* 5.49 (049): no tile of their own — opened from inside: 🏭 අංශ (⚖️ ආවා · ගියා) · 📦 තොගය (🌶️ / 📦 tabs) · 📤 (👷 / 📦 chips) */
     ['none',[/s4Open/,/mcGoToday|'mats'/,/'pks'/,/g47Go\('st'\)/,/g47Go\('oth'\)/]],
     ['more',[/'history'/,/'iss'/,/'bc'/,/fxGo\('cmp'\)/,/fxGo\('asset'\)/,/fxGo\('add'\)/,/'notes'/,/'rpt'/,/'setup'/]]];
@@ -5096,7 +5096,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   const info=b=>({ic:(b.querySelector('span')||{}).textContent||'',t:(b.childNodes[1]&&b.childNodes[1].textContent||b.textContent).trim().slice(0,40)});
   if(!$('fa45css'))document.head.insertAdjacentHTML('beforeend',`<style id="fa45css">.fa45more{margin:10px 0 4px;border:1px solid #e2e8f0;border-radius:12px;padding:0 8px}.fa45more>summary{padding:11px 4px;font-weight:700;cursor:pointer;list-style:none}.fa45more>summary::-webkit-details-marker{display:none}.fa45more>summary::after{content:' ▾';opacity:.6}.fa45more[open]>summary::after{content:' ▴'}.fa45more .grid2{margin-bottom:8px}.fa45ed{margin-top:10px}.fa45r{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eef2f7;padding:8px 0}.fa45r .grow{min-width:0}.fa45r.off .grow{opacity:.5}
   .dgr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;align-items:start;border-top:1px solid #e5e7eb;padding:10px 0}.dgr .n{font-size:18px}.dgr .v{font-weight:800;font-size:16px;white-space:nowrap;text-align:right}.dgr.tot{background:#fffbeb;border-radius:8px;padding:10px 4px}.dgd{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 8px;font-size:12.5px}.dgd b{font-size:12px}.dgd span:nth-child(4n+2),.dgd span:nth-child(4n+3),.dgd span:nth-child(4n),.dgd b:nth-child(n+2){text-align:right}</style>`);
-  function arrange(){const box=$('homeBody'),g=box&&box.querySelector('.ftGrid');if(!g||!S.cfg)return;try{if(window.fa47Tiles)fa47Tiles(g);}catch(e){h14E(e,370)}/* 5.47 · 047 tiles */try{if(window.fa46Tiles)fa46Tiles(g);}catch(e){h14E(e,381)}/* 5.48 · 046 */const T=S.fTab||'today',H=v455HC();
+  function arrange(){const box=$('homeBody'),g=box&&box.querySelector('.ftGrid');if(!g||!S.cfg)return;try{if(window.fa47Tiles)fa47Tiles(g);}catch(e){h14E(e,370)}/* 5.47 · 047 tiles */try{if(window.fa46Tiles)fa46Tiles(g);}catch(e){h14E(e,381)}/* 5.48 · 046 */try{if(window.fa64Tiles)fa64Tiles(g);}catch(e){}/* 6.1 · 064 */try{if(window.fa65Tiles)fa65Tiles(g);}catch(e){}/* 6.2 · 050 ③ */const T=S.fTab||'today',H=v455HC();
     (window._v455Tiles||[]).forEach(x=>{if(!ALL.has(x.k))ALL.set(x.k,{ic:x.ic,t:x.t});});
     const tiles=[...g.querySelectorAll('button.tile')];
     /* 5.49 (049): one name per tile = the screen's name */
@@ -5557,6 +5557,469 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
    + තැන් 3ක (576 · 592 · 593) S.cfg තාම නැති අලුත් phone එකක (පළමු sync එකට කලින්) බොරු වැරැද්දක් ලියවෙන්නේ නැති වෙන්න (S.cfg||{}) — හැසිරීම එහෙමමයි.
    ================= app 5.58 (055 ❓9 · 30 Nov) =================
    කොළයක් වහලා ඒ click එකෙන්ම වෙන තිරයකට යන බොත්තම් (උදා: ⚠️ තොගය ඍණ → 🔢 ගණන් කරන්න · 📖 → 🏭 Batch): ඊට පස්සේ Back එබුවම Home එකට යන්නේ නැතුව app එකෙන් එළියට ගියා → හැදුවා (උඩ go= / popstate කොටසේ goW). */
+</script>
+
+<script>
+/* ================= app 6.1 (PC v6.3.0) · 064 ④ — 👷 පඩි විස්තර (owner 1 Dec 18:04 “oya visthara mata okkoma mobile app ekata yanna oni … pothe liyanakam ain venna na, livvama livva obanava … aduma masa 3”) =================
+   💰 සල්ලි tab → tile “👷 පඩි විස්තර”. Data = fcfg.ps from the PC (Owner login only): 🔒 locked pay months from 2026-11 on (newest 4), one card per employee — the SAME figures as the A5 pay slip — plus 📊 a month summary (මුළු වැටුප · අතට · EPF / ETF — owner 18:38 “epf etf mulu padi saranshayath oni”).
+   “✅ පොතේ ලිව්වා” is kept on this phone only (S.ps64w) — nothing is sent to the PC, nothing is ever removed by itself; ↩️ puts a card back. Read-only: no pay figure can be changed here. */
+(function(){
+  const PS=()=>(S&&S.cfg&&Array.isArray(S.cfg.ps))?S.cfg.ps.filter(x=>x&&typeof x.m==='string'&&Array.isArray(x.L)):null;
+  const MN=['ජනවාරි','පෙබරවාරි','මාර්තු','අප්‍රේල්','මැයි','ජූනි','ජූලි','අගෝස්තු','සැප්තැම්බර්','ඔක්තෝබර්','නොවැම්බර්','දෙසැම්බර්'],mname=m=>{const p=String(m||'').split('-');return p.length===2?`${p[0]} ${MN[(+p[1]||1)-1]||''}`:String(m||'');};
+  const W=()=>{if(!S.ps64w||typeof S.ps64w!=='object'||Array.isArray(S.ps64w))S.ps64w={};return S.ps64w;},key=(x,l)=>x.m+'|'+String(l.i||l.n||'');
+  const all=()=>{const o=[];(PS()||[]).forEach((x,mi)=>x.L.forEach((l,li)=>{if(l&&typeof l==='object')o.push({x,l,mi,li,k:key(x,l)});}));return o;};
+  const todo=()=>{const w=W();return all().filter(c=>!w[c.k]);};
+  let TAB='todo';
+  const main=document.querySelector('main');if(main&&!$('s-ps64'))main.insertAdjacentHTML('beforeend','<section class="screen" id="s-ps64"><div id="ps64Body"></div></section>');
+  TITLES.ps64='👷 පඩි විස්තර';
+  if(!$('fa64css'))document.head.insertAdjacentHTML('beforeend',`<style id="fa64css">.ps64h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.ps64h b{font-size:18px}.ps64a{font-size:13px;color:#374151;border:1px solid #e5e7eb;border-radius:8px;padding:6px 8px;margin:4px 0 6px;display:flex;flex-wrap:wrap;gap:4px 14px}.ps64s{font-weight:800;font-size:13px;border-bottom:2px solid #111827;margin-top:8px;padding-bottom:2px}.ps64r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #eef2f7;font-size:14px}.ps64r span{min-width:0}.ps64r b{white-space:nowrap;font-weight:600}.ps64r.t b,.ps64r.t span{font-weight:800}.ps64n{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid #111827;border-radius:8px;padding:9px 10px;margin:10px 0}.ps64n span{font-weight:800}.ps64n b{font-size:19px;white-space:nowrap}.ps64d{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eef2f7;padding:9px 0}.ps64d .grow{flex:1;min-width:0}.ps64m{font-weight:800;margin:12px 2px 6px}</style>`);
+  const rows=(L,tot,lbl)=>(Array.isArray(L)?L:[]).map(r=>`<div class="ps64r"><span>${esc(r[0])}</span><b>${money(num(r[1]))}</b></div>`).join('')+`<div class="ps64r t"><span>${lbl}</span><b>${money(num(tot))}</b></div>`;
+  function card(c){const l=c.l;return `<div class="card"><div class="ps64h"><b>${esc(l.n||'')}</b><span class="small muted">${esc(mname(c.x.m))}</span></div>
+    ${Array.isArray(l.a)&&l.a.length?`<div class="ps64a">${l.a.map(p=>`<span>${esc(p[0])} <b>${esc(p[1])}</b></span>`).join('')}</div>`:''}
+    <div class="ps64s">එකතු වීම්</div>${rows(l.add,l.g,'මුළු එකතුව')}
+    <div class="ps64s">අඩු වීම්</div>${rows(l.ded,l.t,'මුළු අඩු වීම්')}
+    <div class="ps64n"><span>${esc(l.nl||'ශුද්ධ වැටුප')}</span><b>${money(num(l.net))}</b></div>
+    <button class="btn block" onclick="ps64Mark(${c.mi},${c.li},1)">✅ පොතේ ලිව්වා</button></div>`;}
+  function sumCard(x){const s=x.s;if(!s||typeof s!=='object')return '';const r=(t,v,c)=>`<div class="ps64r${c?' t':''}"><span>${t}</span><b>${money(num(v))}</b></div>`,e=num(s.e8)+num(s.e12);
+    return `<div class="card"><div class="ps64h"><b>📊 ${esc(mname(x.m))}</b><span class="small muted">සේවකයෝ ${num(s.n)}</span></div>
+    <div class="ps64s">මාසික පඩි</div>${r('මුළු වැටුප',s.g)}${r('EPF 8% (සේවකයාගේ කොටස)',s.e8)}${num(s.adv)?r('අත්තිකාරම් / ණය වාරික',s.adv):''}${num(s.goods)?r('ගත්ත බඩු',s.goods):''}${num(s.od)?r('වෙනත් අඩු වීම්',s.od):''}
+    <div class="ps64n"><span>අතට දෙන මුළු ගාණ</span><b>${money(num(s.net))}</b></div>
+    <div class="ps64s">🏛️ EPF / ETF ගෙවන්න</div>${r('EPF 8% (සේවකයාගේ)',s.e8)}${r('EPF 12% (ව්‍යාපාරයේ)',s.e12)}${r('EPF එකතුව (20%)',e,1)}${r('ETF 3% (ව්‍යාපාරයේ)',s.etf,1)}
+    ${num(s.dw)?`<div class="ps64s">📅 දවසේ පඩි</div>${r('එදිනම ගෙවූ මුළු ගාණ',s.dw)}`:''}</div>`;}
+  function draw(){const box=$('ps64Body');if(!box)return;const P=PS();if(!P){box.innerHTML='<div class="card empty">PC එක v6.3.0 ට අලුත් කරලා, Owner විදිහට ඇතුල් වෙලා 🔄 කරන්න.</div>';return;}
+    const A=all(),w=W(),T=A.filter(c=>!w[c.k]),D=A.filter(c=>w[c.k]);
+    const tabs=`<div class="chips" style="margin-bottom:8px"><button class="chip ${TAB==='todo'?'ok':''}" onclick="ps64Tab('todo')">📝 ලියන්න තියෙන (${T.length})</button><button class="chip ${TAB==='done'?'ok':''}" onclick="ps64Tab('done')">✅ ලිව්ව ඒවා (${D.length})</button><button class="chip ${TAB==='sum'?'ok':''}" onclick="ps64Tab('sum')">📊 සාරාංශය</button></div>`;
+    let h='';
+    if(!A.length)h='<div class="card empty">තාම 🔒 lock කළ පඩි මාසයක් නැහැ.<div class="small muted" style="margin-top:6px">PC එකේ මාසික පඩි 🔒 lock කළාම (2026 නොවැම්බර් ඉඳන්) මෙතනට එනවා.</div></div>';
+    else if(TAB==='sum'){h=P.map(sumCard).join('')||'<div class="card empty">සාරාංශයක් නැහැ.</div>';}
+    else if(TAB==='todo'){h=T.length?P.map(x=>{const L=T.filter(c=>c.x===x);return L.length?`<div class="ps64m">🗓️ ${esc(mname(x.m))} <span class="small muted">— ලියන්න ${L.length}</span></div>`+L.map(card).join(''):'';}).join(''):'<div class="card empty">✅ ඔක්කොම පොතේ ලියලා ඉවරයි.</div>';}
+    else{h=D.length?P.map(x=>{const L=D.filter(c=>c.x===x);return L.length?`<div class="card"><div class="ps64m" style="margin-top:0">🗓️ ${esc(mname(x.m))}</div>`+L.map(c=>`<div class="ps64d"><div class="grow"><b>${esc(c.l.n||'')}</b><div class="small muted">${esc(c.l.nl||'ශුද්ධ වැටුප')} ${money(num(c.l.net))} · ✅ ${esc(String(w[c.k]||''))}</div></div><button class="btn ghost small" onclick="ps64Mark(${c.mi},${c.li},0)">↩️ ආපහු</button></div>`).join('')+'</div>':'';}).join(''):'<div class="card empty">තාම “ලිව්වා” කරපු එකක් නැහැ.</div>';}
+    box.innerHTML=tabs+h+'<div class="small muted" style="margin:8px 2px 14px">ගණන් PC එකේ 🔒 lock කළ පඩි වලින් — මෙතනින් වෙනස් කරන්න බැහැ. “ලිව්වා” ලකුණ මේ phone එකේ විතරයි.</div>';}
+  window.ps64Tab=function(t){TAB=t==='done'||t==='sum'?t:'todo';render();window.scrollTo(0,0);};
+  window.ps64Mark=function(mi,li,on){const P=PS(),x=P&&P[mi],l=x&&x.L[li];if(!l)return;const w=W(),k=key(x,l);if(on)w[k]=today();else delete w[k];save();render();try{toast(on?'✅ ලිව්වා — '+(l.n||''):'↩️ ආපහු “ලියන්න තියෙන” එකට','ok');}catch(e){}};
+  {const _r=render;render=function(){if(screen==='ps64'){$('hdrSub').textContent=S.cfg?(S.cfg.biz||'Shanthi Food Products'):'';try{draw();}catch(e){console.warn('6.1 ps64',e);}try{ftNavDraw();}catch(e){}return;}return _r.apply(this,arguments);};}
+  window.fa64Tiles=function(g){if(!g||!PS())return;const k="go('ps64')";if(g.querySelector(`[onclick="${k}"]`))return;const n=todo().length;g.appendChild(ftMk(k,'👷','පඩි විස්තර',n?`📝 පොතේ ලියන්න ${n}`:'මාසික පඩි · පොතේ ලිව්වා ✅'));};
+})();
+</script>
+<script>
+/* ================= app 6.2 (PC v6.5.0) · 050 ③ — 💰 Cost (owner 1 Dec 19:22 “costing vala ithuru okkoma ivara karamu”) =================
+   Plan `Shanthi_050_Costing_…` §3F: 💰 සල්ලි tab → ONE tile “💰 Cost”.
+   🏷️ භාණ්ඩ cost (main order · the name opens its sizes · cost · තොග මිල · ලාභ % · 🟢🟡⚪) → a product: parts card + 🤖 / ✏️ switch + ✏️ මගේ cost (① parts ② whole) + 📜 40-day history · 💰 මිල නැති ඒවා (දළ මිල).
+   Data = fcfg.cs from the PC (Owner login only). The phone calculates NOTHING — it shows the PC's own figures (kept on this phone: S.cs65 → works offline, “PC: …” says how old).
+   What is typed here goes to the PC as 'fcs' {op:'sw'|'man'|'del'|'est'} (S.cs65q = waiting ⏳ until the PC's list says it took it) → the PC calculates again and sends the new figures back.
+   No bill, debt, stock or price changes from this screen. 🏠 අද screen: no new warnings. */
+(function(){
+  const good=c=>!!(c&&typeof c==='object'&&Array.isArray(c.P));
+  const Q=()=>Array.isArray(S.cs65q)?S.cs65q:(S.cs65q=[]);
+  function gc(){try{const okS=new Set((S.cfg&&Array.isArray(S.cfg.ok))?S.cfg.ok:[]);let rj;try{rj=rjMap();}catch(e){rj=new Map();}const q=Q(),keep=[],gone=new Set((S.sent||[]).filter(z=>z&&z.k==='fcs'&&z.gone).map(z=>z.uid));
+    q.forEach(x=>{if(!x||!x.uid)return;if(gone.has(x.uid))return;if(rj.has(x.uid)){S.cs65r=String(x.n||'')+' — '+String(rj.get(x.uid)||'PC එක ගත්තේ නැහැ');return;}if(okS.has(x.uid))return;keep.push(x);});if(keep.length!==q.length){S.cs65q=keep;return true;}}catch(e){}return false;}
+  /* the newest cs moves out of the list into its own place (another login's list — which has no cs — never wipes it) */
+  function CS(){try{let ch=false;const c=S.cfg&&S.cfg.cs;if(good(c)){S.cs65=c;delete S.cfg.cs;ch=true;}if(S.cfg&&S.cs65k!==S.cfg.pushAt){S.cs65k=S.cfg.pushAt;ch=true;}if(gc())ch=true;if(ch)save();}catch(e){}return good(S.cs65)?S.cs65:null;}
+  const f2=n=>(Math.round(num(n)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),MK={g:'🟢',y:'🟡',w:'⚪'};
+  const MON=['ජන','පෙබ','මාර්','අප්‍රේ','මැයි','ජූනි','ජූලි','අගෝ','සැප්','ඔක්','නොවැ','දෙසැ'],dS=d=>{d=String(d||'');return d.length>=10?`${+d.slice(8,10)} ${MON[(+d.slice(5,7)||1)-1]}`:d;};
+  const pcAt=c=>{const a=String(c&&c.at||'');return a?`${dS(a)}${a.length>11?' '+a.slice(11,16):''}`:'';};
+  const row=pid=>{const c=CS();return c?c.P.find(x=>x&&x.i===pid)||null:null;},nm=x=>x?(String(x.f||'')+(x.z?' '+x.z:'')):'';
+  const pend=pid=>Q().filter(x=>x.pid===pid),PK=['mat','pack','lab','ov','gw'],PL=['🌶️ අමු ද්‍රව්‍ය','📦 ඇසුරුම්','👷 පඩි','🏭 කම්හල් වියදම්','🎁 වාසි බර'];
+  const autoUse=x=>({t:x.a&&x.a.ok?num(x.a.t):0,mk:x.a&&x.a.ok?(num(x.a.kn)<100?'y':x.a.mk||'y'):'w',m:0});
+  /* what the row shows: the PC's figure — or, while something typed here still waits for the PC, that (⏳) */
+  function eff(x){const q=pend(x.i);if(!q.length)return {t:num(x.t),mk:x.mk||'w',m:x.m?1:0,sw:x.sw==='m'?'m':'a',mt:x.M?num(x.M.t):null,wait:0};
+    let sw=x.sw==='m'?'m':'a',mt=x.M?num(x.M.t):null;q.forEach(o=>{if(o.op==='sw')sw=o.w==='m'?'m':'a';else if(o.op==='del'){mt=null;sw='a';}else if(o.op==='man'){mt=num(o.tt);sw=o.use?'m':'a';}});
+    if(sw==='m'&&mt>0)return {t:mt,mk:'y',m:1,sw,mt,wait:1};return Object.assign(autoUse(x),{sw:'a',mt,wait:1});}
+  const prof=(x,e)=>{const w=num(x.w);if(!(e.t>0)||!(w>0))return null;const p=w-e.t;return {p,pct:p/w*100,bad:p<-0.004};};
+  function costTxt(x,e){if(e.m)return `<b>${f2(e.t)}</b> ✏️`;const a=x.a||{};if(e.t>0)return `<b>${num(a.kn)<100?'≈ ':''}${f2(e.t)}</b> ${MK[e.mk]||''}${num(a.kn)<100?` <small>${num(a.kn)}%</small>`:''}`;
+    if(num(a.t)>0)return `<span class="muted">⚪ ≈ ${f2(a.t)}+ <small>(${num(a.kn)}%)</small></span>`;return `<span class="muted">⚪ ${num(a.kn)>0?'දන්නේ '+num(a.kn)+'%':a.y==='rcp'?'recipe නැහැ':a.y==='g'?'g නැහැ':'මිල නැහැ'}</span>`;}
+  const U={tab:'list',f:'all',q:'',open:{},more:0,est:{},ed:null};
+  const main=document.querySelector('main');if(main&&!$('s-cs65'))main.insertAdjacentHTML('beforeend','<section class="screen" id="s-cs65"><div id="cs65Body"></div></section>');
+  TITLES.cs65='💰 Cost';
+  if(!$('fa65css'))document.head.insertAdjacentHTML('beforeend',`<style id="fa65css">
+.cs65top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.cs65top .chip,.cs65fl .chip{border:0;font-size:13px;padding:7px 12px;cursor:pointer}.cs65top .chip.ok{background:#111827;color:#fff}
+.cs65sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.cs65sum div{border:1px solid #e5e7eb;border-radius:12px;padding:8px 6px;text-align:center;background:#fff}.cs65sum b{display:block;font-size:19px}.cs65sum small{font-size:11.5px;color:#64748b}
+.cs65q{width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:6px;background:#fff}.cs65fl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.cs65fl .chip.ok{background:#d1fae5;color:#065f46}
+.cs65fam{background:#fff;border:1px solid #e5e7eb;border-radius:14px;margin-bottom:8px;overflow:hidden}.cs65fh{display:flex;align-items:center;gap:8px;padding:12px 12px;cursor:pointer}.cs65fh b{font-size:16px;overflow-wrap:anywhere}.cs65fh .ar{color:#94a3b8;font-size:18px;width:14px}.cs65fh small{color:#64748b;font-size:12.5px;white-space:nowrap}
+.cs65r{display:flex;align-items:center;gap:8px;padding:9px 12px 9px 34px;border-top:1px solid #f1f5f9;cursor:pointer}.cs65r:active{background:#f8fafc}.cs65r .grow b{font-size:15px}.cs65r small{display:block;color:#64748b;font-size:12px}.cs65c{text-align:right;white-space:nowrap;font-size:14.5px}.cs65r .cs65c small{display:inline}.cs65c .pf{display:block;font-size:12px}.cs65neg{color:#b91c1c!important;font-weight:800}.cs65pos{color:#047857}
+.cs65big{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border:2px solid #111827;border-radius:12px;padding:10px 12px;margin:8px 0}.cs65big b{font-size:22px;white-space:nowrap}
+.cs65sw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cs65sw button{border:1.5px solid #d1d5db;background:#fff;border-radius:12px;padding:10px 6px;font-weight:800;font-size:14px;min-height:58px;color:#334155}.cs65sw button small{display:block;font-weight:600;font-size:12.5px;color:#64748b;margin-top:2px}.cs65sw button.on{border-color:#111827;background:#111827;color:#fff}.cs65sw button.on small{color:#e5e7eb}
+.cs65t{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.cs65t th{font-size:11.5px;color:#64748b;text-align:right;font-weight:700;padding:4px 3px;border-bottom:2px solid #111827}.cs65t th:first-child,.cs65t td:first-child{text-align:left}.cs65t td{padding:6px 3px;border-bottom:1px solid #eef2f7;text-align:right;white-space:nowrap}.cs65t td:first-child{white-space:normal}.cs65t tr.tot td{font-weight:800;border-top:2px solid #111827;border-bottom:0}
+.cs65h{font-weight:800;font-size:13px;border-bottom:2px solid #111827;margin-top:14px;padding-bottom:2px}.cs65hr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eef2f7;font-size:14px}.cs65hr b{white-space:nowrap}
+.cs65w{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}.cs65x{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.cs65in{width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:10px;padding:10px;font-size:16px;text-align:right}.cs65e{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef2f7}.cs65e label{flex:1;min-width:0;font-size:14px}.cs65e label small{display:block;color:#64748b;font-size:12px}.cs65e input{width:112px;flex:none}
+.cs65m{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef2f7}.cs65m .grow b{font-size:15px;overflow-wrap:anywhere}.cs65m small{display:block;color:#64748b;font-size:12px}.cs65m input{width:104px;flex:none}.cs65rad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cs65rad .btn{padding:10px 6px;font-size:14px}
+</style>`);
+  function counts(c){let has=0,no=0,bad=0,man=0;c.P.forEach(x=>{const e=eff(x),p=prof(x,e);if(e.t>0)has++;else no++;if(p&&p.bad)bad++;if(e.m)man++;});return {has,no,bad,man,n:c.P.length};}
+  function pass(x,e){const p=prof(x,e);if(U.f==='no'&&e.t>0)return false;if(U.f==='bad'&&!(p&&p.bad))return false;if(U.f==='man'&&!e.m)return false;
+    if(U.q){let q;try{q=norm(U.q);}catch(z){q=String(U.q).toLowerCase();}let n;try{n=norm(nm(x));}catch(z){n=nm(x).toLowerCase();}if(!n.includes(q))return false;}return true;}
+  function listHtml(c){const F=new Map();c.P.forEach(x=>{if(!x||!x.i)return;const e=eff(x);if(!pass(x,e))return;const k=String(x.f||'');if(!F.has(k))F.set(k,[]);F.get(k).push([x,e]);});
+    if(!F.size)return '<div class="card empty">ගැළපෙන භාණ්ඩයක් නැහැ.</div>';const all=U.f!=='all'||!!U.q;let h='';
+    F.forEach((L,fam)=>{const op=all||!!U.open[fam],has=L.filter(([x,e])=>e.t>0).length,bad=L.filter(([x,e])=>{const p=prof(x,e);return p&&p.bad;}).length,w=L.some(([x,e])=>e.wait);
+      h+=`<div class="cs65fam"><div class="cs65fh" onclick="cs65Fam(this)" data-f="${esc(fam)}"><span class="ar">${op?'▾':'▸'}</span><b class="grow">${esc(fam)}</b><small>${w?'⏳ ':''}${bad?`<span class="cs65neg">📉 ${bad}</span> · `:''}cost ${has} / ${L.length}</small></div>`;
+      if(op)h+=L.map(([x,e])=>{const p=prof(x,e);return `<div class="cs65r" onclick="cs65Open('${esc(x.i)}')"><div class="grow"><b>${esc(x.z||x.f)}</b><small>තොග ${num(x.w)>0?f2(x.w):'—'}</small></div><div class="cs65c">${e.wait?'⏳ ':''}${costTxt(x,e)}<span class="pf ${p?(p.bad?'cs65neg':'cs65pos'):'muted'}">${p?`ලාභ ${f2(p.p)} · ${p.pct.toFixed(1)}%`:'ලාභය —'}</span></div></div>`;}).join('');
+      h+='</div>';});return h;}
+  function missHtml(c){const M=Array.isArray(c.MS)?c.MS.filter(m=>Array.isArray(m)&&m[0]):[];if(!M.length)return '<div class="card empty">✅ මිල නැති ද්‍රව්‍යයක් නැහැ.</div>';
+    const wait=new Map();Q().forEach(o=>{if(o.op==='est')(o.L||[]).forEach(l=>wait.set(l[0],l[1]));});const n=U.more?M.length:Math.min(M.length,30);
+    return `<div class="card"><div class="small muted" style="margin-bottom:6px">Recipe / ඇසුරුම් වල තියෙන, මිලක් නැති ද්‍රව්‍ය. <b>🔓</b> = මේකට මිල දැම්මොත් cost එකක් එන භාණ්ඩ ගණන · <b>🎯</b> = cost එක තව හරියන භාණ්ඩ. kg / එකක් කීයද කියලා <b>ආසන්නව</b> දාන්න (දළ මිල 🟡) — ඇත්ත ගැනුමක් ආවම ඒ මිල ඉබේම ගන්නවා.</div>
+      ${M.slice(0,n).map(m=>{const w=wait.has(m[0]),v=U.est[m[0]]!==undefined?U.est[m[0]]:(w?wait.get(m[0]):(num(m[6])>0?m[6]:''));return `<div class="cs65m"><div class="grow"><b>${m[2]==='k'?'📦':'🌶️'} ${esc(m[1])}</b><small>${num(m[3])?`🔓 ${num(m[3])} `:''}${num(m[4])?`🎯 ${num(m[4])} `:''}${!num(m[3])&&!num(m[4])?`භාණ්ඩ ${num(m[5])} `:''}${w?'· ⏳ PC එකට යනවා':num(m[6])>0?'· 🟡 දළ මිල දාලා':''}</small></div><input class="cs65in" type="number" min="0" step="0.01" inputmode="decimal" data-id="${esc(m[0])}" value="${esc(v)}" placeholder="රු. / ${esc(m[7]||'kg')}" oninput="cs65Est(this)"></div>`;}).join('')}
+      ${n<M.length?`<button class="btn light block" onclick="cs65More()">තව ${M.length-n}ක් පෙන්නන්න</button>`:''}
+      <button class="btn primary block" onclick="cs65EstSend()">💾 දළ මිල PC එකට යවන්න</button></div>`;}
+  function draw(){const box=$('cs65Body');if(!box)return;const c=CS();
+    if(!c){box.innerHTML='<div class="card empty">💰 Cost දත්ත තාම ආවේ නැහැ.<div class="small muted" style="margin-top:6px">PC එක v6.5.0 ට අලුත් කරලා, <b>Owner</b> විදිහට ඇතුල් වෙලා 🔄 කරන්න.</div></div>';return;}
+    const n=counts(c),ms=Array.isArray(c.MS)?c.MS.length:0,w=Q().length;
+    let h=S.cs65r?`<div class="cs65x"><span class="grow">❌ PC එක ගත්තේ නැහැ: ${esc(S.cs65r)}</span><button class="btn sm light" onclick="cs65RjOk()">හරි</button></div>`:'';
+    h+=`<div class="cs65top"><button class="chip ${U.tab==='list'?'ok':''}" onclick="cs65Tab('list')">🏷️ භාණ්ඩ cost</button><button class="chip ${U.tab==='miss'?'ok':''}" onclick="cs65Tab('miss')">💰 මිල නැති ඒවා (${ms})</button></div>`;
+    if(w)h+=`<div class="cs65w">⏳ ඔයා දාපු වෙනස්කම් ${w}ක් PC එකට යනවා — PC එක <b>Owner</b> login එකෙන් ඇරියම අලුතින් ගණන් කරලා එවනවා.</div>`;
+    if(U.tab==='miss')h+=missHtml(c);
+    else h+=`<div class="cs65sum"><div><b>${n.has} / ${n.n}</b><small>cost තියෙන</small></div><div><b>${n.no}</b><small>⚪ cost නැති</small></div><div><b class="${n.bad?'cs65neg':''}">${n.bad}</b><small>📉 cost එකට අඩුවෙන්</small></div></div>
+      <input class="cs65q" type="search" placeholder="🔎 භාණ්ඩයක් හොයන්න" value="${esc(U.q)}" oninput="cs65Q(this.value)">
+      <div class="cs65fl">${[['all','ඔක්කොම'],['no','⚪ cost නැති'],['bad','📉 අඩුවෙන්'],['man','✏️ මගේ ('+n.man+')']].map(([k,t])=>`<button class="chip ${U.f===k?'ok':''}" onclick="cs65F('${k}')">${t}</button>`).join('')}</div><div id="cs65L">${listHtml(c)}</div>`;
+    box.innerHTML=h+`<div class="small muted" style="margin:8px 2px 14px">ගණන් PC එකෙන් — <b>PC: ${esc(pcAt(c))}</b>. 🟢 ඇත්ත දත්ත · 🟡 කොටසක් ඇස්තමේන්තු · ⚪ දත්ත මදි. ලාභය = තොග මිල − cost.</div>`;}
+  /* ---------- one product ---------- */
+  function histHtml(c,x){const H=c.H&&Array.isArray(c.H[x.i])?c.H[x.i].filter(r=>Array.isArray(r)).slice():[];{const l=H[H.length-1];if(l&&(Math.abs(num(l[1])-num(x.t))>0.004||(!!l[3])!==(!!x.m)))H.push([String(c.at||'').slice(0,10),num(x.t),x.mk,x.m?1:0,1]);}if(!H.length)return '<div class="small muted" style="padding:6px 0">History එක තාම නැහැ — PC එක ඇරපු දවස් වලින් එකතු වෙනවා.</div>';
+    let h='';for(let i=H.length-1;i>=0;i--){const r=H[i],pv=i>0?H[i-1]:null,d=pv?num(r[1])-num(pv[1]):0;
+      h+=`<div class="cs65hr"><span>${esc(dS(r[0]))}${r[3]?' ✏️':''}${r[4]?' <small class="muted">(දැන්)</small>':''}${i===0&&H.length>1?' <small class="muted">(කලින්)</small>':''}</span><b>${num(r[1])>0?f2(r[1]):'⚪ —'}${pv&&Math.abs(d)>0.004?` <small class="${d>0?'cs65neg':'cs65pos'}">${d>0?'▲':'▼'} ${f2(Math.abs(d))}</small>`:''}</b></div>`;}
+    return h+(H.length===1?'<div class="small muted" style="padding:6px 0">මේ දවස් 40 ට cost එක වෙනස් වෙලා නැහැ.</div>':'');}
+  function cardHtml(x){const c=CS(),e=eff(x),p=prof(x,e),a=x.a||{},M=x.M,q=pend(x.i);
+    const cell=(v,mk)=>v===null||v===undefined?'<span class="muted">—</span>':f2(v)+(mk?' ✏️':'');
+    const R=Array.isArray(x.R)?x.R:[],tb=R.length?`<table class="cs65t"><thead><tr><th>කොටස</th><th>🤖 auto</th><th>✏️ මගේ</th><th>ගණනට යන</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r[0])}</td><td>${cell(r[1])}</td><td>${cell(r[2],r[4])}</td><td><b>${cell(r[3])}</b></td></tr>`).join('')}
+      <tr class="tot"><td>එකතුව</td><td>${num(a.t)>0?f2(a.t)+(a.ok?'':' ⚪'):'—'}</td><td>${M?f2(M.t):'—'}</td><td>${num(x.t)>0?f2(x.t):'—'}</td></tr></tbody></table>${num(x.t)>0?`<div class="small ${x.ok?'cs65pos':'cs65neg'}" style="margin-top:4px">${x.ok?'✅ කොටස් එකතුව = cost':'⚠️ කොටස් එකතුව cost එකට සමාන නැහැ — PC එකේ බලන්න'}</div>`:''}`:'<div class="small muted" style="padding:6px 0">කොටස් නැහැ — මිල / recipe දත්ත මදි.</div>';
+    const src=a.s==='b'?`🔢 batch ${num(a.nb)}කින් (අන්තිම දවස් 90)`:a.s==='r'?'📖 recipe × ද්‍රව්‍ය මිල':a.s==='c'?'💲 PC එකේ දාපු cost එක':'—';
+    return `<h3 style="margin:0 0 2px">${esc(nm(x))}</h3><div class="small muted">PC: ${esc(pcAt(c))} · තොග මිල ${num(x.w)>0?money(x.w):'—'}</div>
+      <div class="cs65big"><span>ගණනට යන cost${e.wait?' ⏳':''}</span><b>${e.t>0?money(e.t)+' '+(e.m?'✏️':MK[e.mk]||''):'⚪ නැහැ'}</b></div>
+      <div class="small ${p?(p.bad?'cs65neg':'cs65pos'):'muted'}">${p?`ලාභය පැකට් එකකට ${money(p.p)} · ${p.pct.toFixed(1)}%${p.bad?' — 📉 cost එකට අඩුවෙන් විකිණෙනවා':''}`:'ලාභය — (cost / තොග මිල නැහැ)'}</div>
+      <div class="cs65sw"><button class="${e.sw==='m'?'':'on'}" onclick="cs65Sw('${esc(x.i)}','a')">🤖 system cost<small>${num(a.t)>0?(a.ok?'':'⚪ ≈ ')+f2(a.t)+(a.ok?'':'+'):'⚪ නැහැ'}</small></button><button class="${e.sw==='m'?'on':''}" onclick="cs65Sw('${esc(x.i)}','m')">✏️ මගේ cost<small>${e.mt>0?f2(e.mt):'දාලා නැහැ'}</small></button></div>
+      ${q.length?`<div class="cs65w">⏳ මෙතන දාපු වෙනස PC එකට යනවා — PC එක Owner login එකෙන් ඇරියම අලුත් ගණන් එනවා.</div>`:''}
+      ${M&&M.how==='c'?`<div class="small muted">✏️ = PC එකේ 🧮 “${esc(M.cn||'')}” ගණනයෙන් (${esc(M.at||'')}).</div>`:''}
+      ${tb}<div class="small muted" style="margin-top:6px">🤖 ආවේ: ${src}${num(a.kn)>0&&num(a.kn)<100?` · ද්‍රව්‍ය වලින් මිල දන්නේ ${num(a.kn)}%`:''}${a.rm?' · ✏️ PC එකේ දාපු 👷 / 🏭 ගාණකින්':''}</div>
+      <button class="btn light block" onclick="cs65Edit('${esc(x.i)}')">✏️ මගේ cost ${M?'වෙනස් කරන්න':'දාන්න'}</button>
+      <div class="cs65h">📜 අන්තිම දවස් ${40} — cost එක වෙනස් වුණ දවස්</div>${histHtml(c,x)}
+      <button class="btn ghost block" onclick="sheet()">වහන්න</button>`;}
+  function editHtml(x){const a=x.a||{},M=x.M,noP=!!a.tot,how=U.ed.how,P=Array.isArray(a.P)?a.P:null;
+    return `<h3 style="margin:0 0 2px">✏️ ${esc(nm(x))}</h3><div class="small muted">පැකට් එකක cost එක — ඔයා දාන විදිහට. 🤖 දැන්: ${num(a.t)>0?f2(a.t):'නැහැ'}</div>
+      <div class="cs65rad"><button class="btn ${how==='p'?'primary':'light'}" ${noP?'disabled style="opacity:.45"':''} onclick="cs65How('p')">① කොටස් වලින්</button><button class="btn ${how==='t'?'primary':'light'}" onclick="cs65How('t')">② මුළු cost</button></div>
+      ${noP?'<div class="small muted">💲 PC එකේ දාපු cost එකකට කොටස් නැහැ — ② මුළු cost එක දාන්න.</div>':''}${M&&M.how==='c'?`<div class="cs65w">දැන් ✏️ = PC එකේ 🧮 “${esc(M.cn||'')}” ගණනයෙන්. මෙතනින් 💾 කළොත් ඒ වෙනුවට මෙතන දාන ගාණ ගන්නවා.</div>`:''}
+      ${how==='p'?`<div class="small muted">දාපු කොටස් ඔයාගේ · හිස් ඒවා 🤖 auto ගාණ.</div>${PK.map((k,i)=>`<div class="cs65e"><label>${PL[i]}<small>🤖 ${P?f2(P[i]):'—'}</small></label><input class="cs65in" type="number" min="0" step="0.01" inputmode="decimal" data-k="${k}" value="${esc(U.ed.p[k]!==undefined?U.ed.p[k]:'')}" placeholder="${P?f2(P[i]):'රු.'}" oninput="cs65EdIn(this)"></div>`).join('')}${num(a.xs)>0?`<div class="cs65e"><label>➕ මගේම කොටස්<small>PC එකේ 🧩 කොටස් tab එකෙන්</small></label><b>${f2(a.xs)}</b></div>`:''}`
+        :`<div class="cs65e"><label>පැකට් එකක මුළු cost (රු.)</label><input class="cs65in" type="number" min="0" step="0.01" inputmode="decimal" data-k="t" value="${esc(U.ed.t)}" placeholder="${num(a.t)>0?f2(a.t):'රු.'}" oninput="cs65EdIn(this)"></div>`}
+      <div class="cs65big"><span>✏️ මගේ cost</span><b id="cs65EdT">—</b></div><div class="small" id="cs65EdP"></div>
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="cs65Use" ${U.ed.use?'checked':''} onchange="cs65EdUse(this)" style="width:20px;height:20px"> ලාභ වාර්තා වලට මේ cost එක පාවිච්චි කරන්න (switch ✏️)</label>
+      <button class="btn primary block" onclick="cs65Save()">💾 PC එකට යවන්න</button>
+      ${M||pend(x.i).some(o=>o.op==='man')?`<button class="btn light block" onclick="cs65Del('${esc(x.i)}')">🗑️ මගේ cost අයින් කරන්න (🤖 ට)</button>`:''}
+      <button class="btn ghost block" onclick="cs65Open('${esc(x.i)}')">‹ ආපහු</button>`;}
+  /* ✏️ total as the PC will take it: ② the typed figure · ① typed parts + the 🤖 parts left empty + ➕ */
+  function edTotal(x){const E=U.ed,a=x.a||{};if(E.how==='t'){const t=String(E.t).trim();return t!==''&&Number.isFinite(+t)&&+t>0?Math.round(+t*100)/100:0;}
+    let s=num(a.xs),any=false;PK.forEach((k,i)=>{const t=E.p[k]===undefined?'':String(E.p[k]).trim();if(t!==''&&Number.isFinite(+t)&&+t>=0){s+=+t;any=true;}else s+=Array.isArray(a.P)?num(a.P[i]):0;});return any&&s>0?Math.round(s*100)/100:0;}
+  function edSum(){const x=U.ed&&row(U.ed.pid);if(!x)return;const t=edTotal(x),el=$('cs65EdT'),pe=$('cs65EdP');if(el)el.textContent=t>0?money(t):'—';if(pe){const w=num(x.w);pe.className='small '+(t>0&&w>0?(w-t<-0.004?'cs65neg':'cs65pos'):'muted');pe.textContent=t>0&&w>0?`තොග මිල ${f2(w)} → ලාභය ${f2(w-t)} · ${((w-t)/w*100).toFixed(1)}%`:'';}}
+  const sh=h=>{sheet(h);try{const p=document.querySelector('#sheetX .panel');if(p)p.scrollTop=0;}catch(e){}};
+  const sentUid=()=>{const s=(S.sent||[])[0];return s&&s.k==='fcs'?s.uid:'';};
+  let busy=false;
+  async function post(body,label,q){if(busy){toast('යවමින්…','warn');return false;}busy=true;try{if(!(await send('fcs',body,label)))return false;const uid=sentUid();if(uid&&!Q().some(z=>z.uid===uid)){Q().push(Object.assign({uid,at:new Date().toISOString()},q));S.cs65q=Q().slice(-200);save();}return true;}finally{busy=false;}}
+  window.cs65Tab=function(t){U.tab=t==='miss'?'miss':'list';render();window.scrollTo(0,0);};
+  window.cs65F=function(k){U.f=['no','bad','man'].includes(k)?k:'all';render();};
+  window.cs65Q=function(v){U.q=String(v||'');const c=CS(),el=$('cs65L');if(c&&el)el.innerHTML=listHtml(c);};
+  window.cs65Fam=function(el){const f=el&&el.dataset?el.dataset.f:'';if(U.f!=='all'||U.q)return;U.open[f]=!U.open[f];const c=CS(),L=$('cs65L');if(c&&L)L.innerHTML=listHtml(c);};
+  window.cs65More=function(){U.more=1;render();};
+  window.cs65RjOk=function(){delete S.cs65r;save();render();};
+  window.cs65Open=function(pid){const x=row(pid);if(!x)return;U.ed=null;sh(cardHtml(x));};
+  window.cs65Sw=async function(pid,w){const x=row(pid);if(!x)return;const e=eff(x);if(w==='m'&&!(e.mt>0)){cs65Edit(pid);return;}if(e.sw===w)return;
+    if(await post({op:'sw',pid,w},`💰 ${w==='m'?'✏️':'🤖'} ${nm(x)}`,{op:'sw',pid,w,n:nm(x)})){toast(w==='m'?'✏️ මගේ cost එකට මාරු කළා — PC එකට යැව්වා':'🤖 system cost එකට මාරු කළා — PC එකට යැව්වා','ok');cs65Open(pid);render();}};
+  window.cs65Edit=function(pid){const x=row(pid);if(!x)return;const M=x.M,a=x.a||{},p={};if(M&&M.how==='p'&&Array.isArray(M.p))PK.forEach((k,i)=>{if(M.p[i]!==null&&M.p[i]!==undefined)p[k]=M.p[i];});
+    U.ed={pid,how:a.tot?'t':(M&&M.how==='p'?'p':M?'t':(Array.isArray(a.P)?'p':'t')),p,t:M&&M.how!=='p'?M.t:'',use:true};sh(editHtml(x));edSum();};
+  window.cs65How=function(h){if(!U.ed)return;const x=row(U.ed.pid);if(!x)return;if(h==='p'&&x.a&&x.a.tot)return;U.ed.how=h==='p'?'p':'t';sh(editHtml(x));edSum();};
+  window.cs65EdIn=function(el){if(!U.ed||!el)return;const k=el.dataset.k;if(k==='t')U.ed.t=el.value;else U.ed.p[k]=el.value;edSum();};
+  window.cs65EdUse=function(el){if(U.ed)U.ed.use=!!el.checked;};
+  window.cs65Save=async function(){const E=U.ed,x=E&&row(E.pid);if(!x)return;const body={op:'man',pid:E.pid,how:E.how,use:E.use?1:0};let bad=false;
+    if(E.how==='t'){const t=String(E.t).trim();if(t===''||!Number.isFinite(+t)||!(+t>0)){toast('මුළු cost එක දාන්න (0ට වැඩි).','err');return;}body.t=Math.round(+t*100)/100;}
+    else{const p={};PK.forEach(k=>{const t=E.p[k]===undefined?'':String(E.p[k]).trim();if(t==='')return;if(!Number.isFinite(+t)||+t<0){bad=true;return;}p[k]=Math.round(+t*100)/100;});
+      if(bad){toast('ගණන් හරියට දාන්න (0 හෝ ඊට වැඩි).','err');return;}if(!Object.keys(p).length){toast('අඩුම තරමින් එක කොටසක් දාන්න.','err');return;}body.p=p;}
+    const tt=edTotal(x);if(!(tt>0)){toast('cost එක 0යි — ගණන් බලන්න.','err');return;}
+    if(await post(body,`💰 ✏️ ${nm(x)} ${f2(tt)}`,{op:'man',pid:E.pid,tt,use:E.use?1:0,n:nm(x)})){toast('✅ PC එකට යැව්වා — PC එක ඇරියම ගණන් වෙනවා','ok');cs65Open(E.pid);render();}};
+  window.cs65Del=async function(pid){const x=row(pid);if(!x)return;if(!confirm('✏️ මගේ cost එක අයින් කරන්නද? (ආයේ 🤖 system cost එකට)'))return;
+    if(await post({op:'del',pid},`💰 🗑️ ✏️ ${nm(x)}`,{op:'del',pid,n:nm(x)})){toast('🗑️ PC එකට යැව්වා — දැන් 🤖','ok');cs65Open(pid);render();}};
+  window.cs65Est=function(el){if(el&&el.dataset)U.est[el.dataset.id]=el.value;};
+  window.cs65EstSend=async function(){const c=CS();if(!c)return;const cur=new Map((c.MS||[]).map(m=>[m[0],m])),L=[];let bad=false;
+    Object.keys(U.est).forEach(id=>{const t=String(U.est[id]).trim(),m=cur.get(id);if(t===''||!m)return;if(!Number.isFinite(+t)||!(+t>0)){bad=true;return;}const v=Math.round(+t*100)/100;if(Math.abs(num(m[6])-v)<1e-9)return;L.push([id,v]);});
+    if(bad){toast('මිල හරියට දාන්න (0ට වැඩි).','err');return;}if(!L.length){toast('අලුත් මිලක් දාලා නැහැ.','warn');return;}
+    if(await post({op:'est',L},`💰 දළ මිල ${L.length}`,{op:'est',L,n:'දළ මිල '+L.length})){U.est={};toast(`✅ දළ මිල ${L.length}ක් PC එකට යැව්වා`,'ok');render();}};
+  {const _r=render;render=function(){if(screen==='cs65'){$('hdrSub').textContent=S.cfg?(S.cfg.biz||'Shanthi Food Products'):'';try{draw();}catch(e){console.warn('6.2 cs65',e);}try{ftNavDraw();}catch(e){}return;}return _r.apply(this,arguments);};}
+  {const _s=sync;sync=async function(){const r=await _s.apply(this,arguments);try{const sx=$('sheetX'),a=document.activeElement;if(screen==='cs65'&&!(sx&&sx.classList.contains('show'))&&!(a&&a.tagName==='INPUT'))render();}catch(e){}return r;};}
+  window.fa65Tiles=function(g){if(!g)return;const k="go('cs65')";if(g.querySelector(`[onclick="${k}"]`))return;const c=CS();let s='භාණ්ඩ cost · ලාභ %';if(c){const n=counts(c);s=`cost ${n.has} / ${n.n}${n.bad?' · 📉 '+n.bad:''}${Q().length?' · ⏳':''}`;}g.appendChild(ftMk(k,'💰','Cost',s));};
+  window.fa65={CS,eff,counts};
+})();
+</script>
+<script>
+/* ================= app 6.3 (PC v6.6.0) · 050 ③ (2) 🧮 Cost ගණනය + ④ “📜 කලින්” (owner 1 Dec 22:03 “3 i 4 hadanna”) =================
+   ④ Each screen gets ONE closed row “📜 කලින් … ›” at its bottom (nothing opens by itself · 🏠 අද unchanged). It opens one history screen (same look everywhere):
+      days newest first · 🔎 · a pick-list (supplier / shop / product / material / person) · a row → the full detail (items in the main product order · 15 + “තව”).
+      Data: the PC's side docs out/fb90–fb93 — fetched ONLY when a history is opened and the PC says it changed (fcfg.hxv) · kept on this phone (IndexedDB) → offline too.
+   ③ 💰 Cost → “🧮 Cost ගණනය”: the PC's own calculator engine (c51Calc) on the PC's prices / rates / product rows (out/fb94 · Owner) — runs on the phone, offline.
+      💾 save · ✏️ භාණ්ඩයට දාන්න · 📋 copy · 🗑️ go to the PC as 'fcc' (the PC re-checks and applies · Owner login) — the list shows ⏳ until the PC has it.
+   📜 යැව්ව ඒවා: type chips · 🔎 · all of them (not only 120) · a row → its full detail. */
+(function(){
+  const DOC={sup:'fb90',shop:'fb91',prod:'fb92',emp:'fb93',calc:'fb94'},MEM=new Map(),LD=new Map(),ERR=new Map();
+  const R2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100,f2=n=>(Math.round(num(n)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const MON=['ජන','පෙබ','මාර්','අප්‍රේ','මැයි','ජූනි','ජූලි','අගෝ','සැප්','ඔක්','නොවැ','දෙසැ'],dS=d=>{d=String(d||'');return d.length>=10?`${+d.slice(8,10)} ${MON[(+d.slice(5,7)||1)-1]}`:d;};
+  const dDay=d=>{try{const t=today();return d===t?'අද':d===addDays(t,-1)?'ඊයේ':dS(d);}catch(e){return dS(d);}};
+  const isN=v=>v!==undefined&&v!==null&&String(v).trim()!==''&&Number.isFinite(Number(v)),nq=v=>{const x=num(v);return Math.round(x*1000)/1000;};
+  const pnm=id=>{try{const p=prod(id);return p&&p[1]?p[1]:'';}catch(e){return '';}},cnm=id=>{try{const c=cust(id);return c?c[1]:'';}catch(e){return '';}};
+  const PIX=()=>{const m=new Map();try{P().forEach((p,i)=>m.set(p[0],i));}catch(e){}return m;};
+  /* ---------- the side docs (IndexedDB · memory) ---------- */
+  let hdb=null;function hOpen(){return new Promise(res=>{if(hdb)return res(hdb);try{const r=indexedDB.open('sbpFactoryHx',1);r.onupgradeneeded=()=>{r.result.createObjectStore('h',{keyPath:'k'});};r.onsuccess=()=>{hdb=r.result;res(hdb);};r.onerror=()=>res(null);}catch(e){res(null);}});}
+  async function hGet(k){if(MEM.has(k))return MEM.get(k);const d=await hOpen();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>{const v=q.result||null;if(v)MEM.set(k,v);res(v);};q.onerror=()=>res(null);}catch(e){res(null);}});}
+  async function hPut(v){MEM.set(v.k,v);const d=await hOpen();if(!d)return false;return new Promise(res=>{try{const tx=d.transaction('h','readwrite');tx.objectStore('h').put(v);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);}catch(e){res(false);}});}
+  const want=sec=>S.cfg&&S.cfg.hxv&&typeof S.cfg.hxv==='object'?S.cfg.hxv[sec]||'':'';
+  /* the cached copy · a fetch only when the PC says it changed (or nothing is here yet) */
+  async function hx(sec,force){const c=await hGet(sec),w=want(sec);if(!force&&c&&(!w||c.sig===w))return c;if(!S.cloud||navigator.onLine===false)return c;if(LD.has(sec))return LD.get(sec);
+    const pr=hxGet(sec,c);LD.set(sec,pr);return pr;}
+  async function hxGet(sec,c){ERR.delete(sec);
+    try{const r=await fetch(`${fsBase()}/out/${DOC[sec]}`,{cache:'no-store'});if(!r.ok){if(r.status!==404)ERR.set(sec,'HTTP '+r.status);return c;}const j=await r.json(),code=((j.fields||{}).code||{}).stringValue||'';if(!code)return c;
+      const p=await unseal(code,'fbat');if(!p||p.hx!==sec||!p.z)return c;const o=await unsealZ(p.z);if(!o||typeof o!=='object')return c;const v={k:sec,sig:String(p.sig||''),at:String(p.ts||''),o};await hPut(v);return v;}
+    catch(e){ERR.set(sec,String(e&&e.message||e).slice(0,60));return c;}finally{LD.delete(sec);}}
+  window.hx66Data=hx;
+  /* ================= ④ the one history screen ================= */
+  const VW={
+    sup:{d:'sup',t:'🏪 සැපයුම්කරුවන්ගේ බිල් / ගෙවීම්',pick:'සැපයුම්කරු',money:1},
+    mat:{d:'sup',t:'🌶️ / 📦 ද්‍රව්‍ය — ආවා / ගියා',pick:'ද්‍රව්‍යය'},
+    shop:{d:'shop',t:'🧾 කඩ බිල් / ලැබුණ ගෙවීම්',pick:'කඩේ',money:1},
+    bat:{d:'prod',t:'🏷️ කලින් batch',pick:'භාණ්ඩය'},
+    pmv:{d:'prod',t:'📦 භාණ්ඩ ගමන (හැදුවා · විකුණුවා · දුන්නා)',pick:'භාණ්ඩය'},
+    give:{d:'prod',t:'📤 සල්ලි නැතුව ගිය බඩු',pick:'කාටද',money:1},
+    emp:{d:'emp',t:'👷 පැමිණීම / අත්තිකාරම්',pick:'සේවකයා'}};
+  const HX={v:'shop',f:'',q:'',n:60,from:'',open:{}};
+  /* every view → [{id,d,ic,t,s,a,f,tx}] (f = the pick-list key · tx = search text) + the pick-list */
+  function rows(v,o){const L=[],PK=new Map(),pk=(k,n)=>{if(k&&!PK.has(k))PK.set(k,n||k);};
+    if(v==='sup'){const sn=new Map((o.S||[]).map(s=>[s[0],s[1]]));(o.B||[]).forEach(b=>{const n=sn.get(b[2])||'';pk(b[2],n);L.push({id:'B'+b[0],d:b[1],ic:b[6]==='r'?'↩️':'🧾',t:`${esc(n)}${b[3]?' · #'+esc(b[3]):''}`,s:`${(b[7]||[]).length} බඩු${b[6]==='r'?' · ආපහු දුන්නා':num(b[5])>0.004?` · <b class="hx66bad">ඉතුරු ${f2(b[5])}</b>`:' · ✅ ගෙව්වා'}`,a:b[6]==='r'?-num(b[4]):num(b[4]),f:b[2],tx:n+' '+(b[7]||[]).map(i=>i[0]).join(' '),r:b});});
+      (o.P||[]).forEach(p=>{const n=sn.get(p[2])||'';pk(p[2],n);L.push({id:'P'+p[0],d:p[1],ic:'💸',t:`${esc(n)} — ගෙව්වා`,s:`${esc(p[4]||'')}${p[5]?' · '+esc(p[5]):''}`,a:num(p[3]),f:p[2],tx:n+' '+(p[5]||''),r:p,pay:1});});}
+    else if(v==='mat'){(o.M||[]).forEach(m=>{pk(m[0],(m[2]==='k'?'📦 ':'🌶️ ')+m[1]);(m[4]||[]).forEach((x,i)=>L.push({id:'M'+m[0]+i,d:x[0],ic:String(x[3]).startsWith('+')?'⬇️':'⬆️',t:`${esc(m[1])} <b>${esc(x[3])}</b>`,s:`${esc(x[2])} · ඉතුරු ${esc(x[4])}`,f:m[0],tx:m[1]+' '+x[2],raw:1}));});}
+    else if(v==='shop'){(o.B||[]).forEach(b=>{const n=cnm(b[2])||b[12]||'🚶 නම නැති';pk(b[2],n);const cr=R2(num(b[5])-num(b[6]));L.push({id:'B'+b[0],d:b[1],ic:b[4]==='f'?'🏭':'🚚',t:`${esc(n)} · ${esc(b[3])}`,s:`${(b[8]||[]).length} බඩු · ${num(b[6])>0?'ගෙව්වා '+f2(b[6]):''}${cr>0.004?(num(b[6])>0?' · ':'')+'<b class="hx66bad">ණයට දුන්නා '+f2(cr)+'</b>':num(b[6])>0?'':'✅'}`,a:num(b[5]),f:b[2],tx:n+' '+b[3]+' '+(b[8]||[]).map(i=>i[5]||pnm(i[0])).join(' '),r:b});});
+      (o.P||[]).forEach(p=>{const n=cnm(p[2])||p[7]||'🚶 නම නැති';pk(p[2],n);L.push({id:'P'+p[0],d:p[1],ic:'💰',t:`${esc(n)} — ණය ගෙව්වා`,s:`${esc(p[4]||'')}${p[6]?' · චෙක් '+esc(p[6]):''}${p[5]?' · '+esc(p[5]):''}`,a:num(p[3]),f:p[2],tx:n+' '+(p[5]||''),r:p,pay:1});});
+      (o.A||[]).forEach(a=>{const n=cnm(a[2])||a[9]||'🚶 නම නැති';pk(a[2],n);L.push({id:'A'+a[0],d:a[1],ic:a[6]==='d'?'💥':'↩️',t:`${esc(n)} — ${a[6]==='d'?'Damage':'Return'}`,s:`${esc(a[5]||pnm(a[4]))}${num(a[7])?' × '+nq(a[7]):''}${a[3]?' · #'+esc(a[3]):''}`,a:-num(a[8]),f:a[2],tx:n+' '+(a[5]||''),r:a,adj:1});});}
+    else if(v==='bat'){(o.T||[]).forEach(b=>{const S2=b[5]||[];S2.forEach(s=>pk(s[0],pnm(s[0])||s[2]));const n=S2.reduce((t,s)=>t+num(s[1]),0);L.push({id:'T'+b[0],d:b[3],ic:'🏷️',t:`${esc(b[1])} · ${esc(b[2])}`,s:`පැකට් ${n.toLocaleString('en-US')}${(b[6]||[]).length?' · ද්‍රව්‍ය '+(b[6]||[]).length:''}${num(b[8])?' · දාපු '+nq(b[8])+' kg':''}`,f:S2.map(s=>s[0]),tx:b[1]+' '+b[2]+' '+S2.map(s=>pnm(s[0])).join(' '),r:b});});}
+    else if(v==='pmv'){(o.D||[]).forEach(x=>{const n=pnm(x[0]);pk(x[0],n);const p=[[2,'🏷️ හැදුවා'],[3,'🧾 විකුණුවා'],[4,'🎁 Free'],[5,'📤 දුන්නා'],[6,'↩️ Return']].filter(([i])=>num(x[i])).map(([i,l])=>`${l} ${nq(x[i])}`);
+        L.push({id:'D'+x[0]+x[1],d:x[1],ic:'📦',t:esc(n||x[0]),s:p.join(' · '),f:x[0],tx:n,raw:1});});}
+    else if(v==='give'){const K={staff:'👷',dshop:'👤',dad:'👤',shop:'🏪'};(o.M||[]).forEach(m=>{const who=m[5]||m[2];pk(who,who);L.push({id:'M'+m[0],d:m[1],ic:K[m[2]]||'📦',t:`${esc(who)}`,s:`${(m[4]||[]).length} බඩු${m[6]?' · '+esc(m[6]):''}`,a:num(m[7]),f:who,tx:who+' '+(m[4]||[]).map(i=>i[3]||pnm(i[0])).join(' '),r:m});});}
+    else if(v==='emp'){const en=new Map((o.E||[]).map(e=>[e[0],e[1]]));(o.E||[]).forEach(e=>pk(e[0],e[1]));const TY={work:'✅ ආවා',half:'½ බාගයක්',leave:'🌴 නිවාඩු',absent:'❌ ආවේ නැහැ',sick:'🤒 අසනීප'};
+      (o.A||[]).forEach(a=>L.push({id:'A'+a[0]+a[1],d:a[1],ic:'🕒',t:esc(en.get(a[0])||'—'),s:`${TY[a[2]]||esc(a[2])}${a[3]?' · '+esc(a[3])+(a[4]?'–'+esc(a[4]):''):''}`,f:a[0],tx:en.get(a[0])||'',raw:1}));
+      (o.V||[]).forEach(a=>L.push({id:'V'+a[0],d:a[2],ic:'💵',t:`${esc(en.get(a[1])||'—')} — ${a[3]==='adv'?'අත්තිකාරම':esc(a[3])}`,s:`${num(a[5])?'වාරික '+f2(a[5]):''}${a[6]?' · '+esc(a[6]):''}`,a:num(a[4]),f:a[1],tx:(en.get(a[1])||'')+' '+(a[6]||''),raw:1}));}
+    L.sort((a,b)=>String(b.d).localeCompare(String(a.d)));return {L,PK:[...PK.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])))};}
+  const fOk=(x,f)=>!f||(Array.isArray(x.f)?x.f.includes(f):x.f===f);
+  let CUR=null;/* {v, c: cached doc, R: rows} */
+  async function load(force){const v=HX.v,doc=VW[v].d;CUR={v,c:await hGet(doc),R:null,busy:1};render();const c=await hx(doc,force);if(HX.v!==v||screen!=='hx66')return;CUR={v,c,R:c&&c.o?rows(v,c.o):null,busy:0};render();}
+  window.hx66Open=function(v,f,q){if(!VW[v])return;HX.v=v;HX.f=f||'';HX.q=q||'';HX.n=60;HX.from=screen;TITLES.hx66='📜 '+VW[v].t.replace(/^\S+\s/,'');try{sheet();}catch(e){}go('hx66');load();};
+  window.hx66F=function(v){HX.f=String(v||'');HX.n=60;render();};
+  window.hx66Q=function(v){HX.q=String(v||'');HX.n=60;const el=$('hx66L');if(el)el.innerHTML=listHtml();};
+  window.hx66More=function(){HX.n+=60;const el=$('hx66L');if(el)el.innerHTML=listHtml();};
+  window.hx66Re=function(){if(navigator.onLine===false){toast('Internet නැහැ — අන්තිමට ගත්ත එක','warn');return;}load(true);};
+  function listHtml(){if(!CUR||!CUR.R)return '';const q=norm(HX.q),L=CUR.R.L.filter(x=>fOk(x,HX.f)&&(!q||norm(x.tx||x.t).includes(q)));if(!L.length)return '<div class="card empty">ගැළපෙන දෙයක් නැහැ.</div>';
+    const show=L.slice(0,HX.n),G=new Map(),TT=new Map();show.forEach(x=>{if(!G.has(x.d))G.set(x.d,[]);G.get(x.d).push(x);});L.forEach(x=>{const t=TT.get(x.d)||{n:0,t:0,p:0};t.n++;if(x.pay)t.p+=num(x.a);else if(!x.adj)t.t+=num(x.a);TT.set(x.d,t);});const money=VW[HX.v].money;let h='';
+    G.forEach((A,d)=>{const T=TT.get(d),t=T.t,pin=T.p;
+      h+=`<div class="hx66d"><b>${esc(dDay(d))}</b><small>${T.n}${money&&t?` · ${HX.v==='sup'?'බිල්':'එකතුව'} ${f2(t)}`:''}${pin?` · ${HX.v==='sup'?'ගෙව්වා':'ලැබුණා'} ${f2(pin)}`:''}</small></div>`+A.map(x=>`<div class="hx66r" ${x.raw?'':`onclick="hx66Det('${esc(x.id)}')"`}><span class="hx66i">${x.ic}</span><div class="grow"><b>${x.t}</b><small>${x.s||''}</small></div>${x.a!==undefined&&x.a!==null&&num(x.a)!==0?`<span class="hx66a ${num(x.a)<0?'hx66bad':''}">${f2(x.a)}</span>`:''}${x.raw?'':'<span class="hx66ar">›</span>'}</div>`).join('');});
+    return h+(L.length>show.length?`<button class="btn light block" onclick="hx66More()">තව ${L.length-show.length}ක් පෙන්නන්න</button>`:'');}
+  function draw(){const box=$('hx66Body');if(!box)return;const vw=VW[HX.v],c=CUR&&CUR.v===HX.v?CUR.c:null,err=ERR.get(vw.d);
+    let h=`<div class="hx66top"><button class="btn sm light" onclick="hx66Back()">‹ ආපහු</button><span class="grow"></span>${CUR&&CUR.busy?'<span class="small muted">⏳ ගන්නවා…</span>':`<span class="small muted">${c?'PC: '+esc(fmtAt(c.at,true)):''}</span>`}</div>`;
+    if(!c&&!(CUR&&CUR.busy)){box.innerHTML=h+`<div class="card empty">📜 මේ history එක තාම phone එකට ආවේ නැහැ.<div class="small muted" style="margin-top:6px">PC එක <b>v6.6.0</b> ට අලුත් කරලා ${vw.d==='emp'?'<b>Owner</b> ':''}login එකෙන් ඇරලා, මේ phone එක internet එක්ක ඇරියම එනවා.${err?' ('+esc(err)+')':''}</div></div>`;return;}
+    if(!c){box.innerHTML=h+'<div class="card empty">⏳ ගන්නවා…</div>';return;}
+    const R=CUR.R||rows(HX.v,c.o);if(CUR)CUR.R=R;const d0=c.o&&c.o.d0?dS(c.o.d0):'';
+    h+=`<div class="hx66sel"><select onchange="hx66F(this.value)"><option value="">${esc(vw.pick)} — ඔක්කොම</option>${HX.f&&!R.PK.some(z=>z[0]===HX.f)?`<option value="${esc(HX.f)}" selected>තෝරපු එක — දවස් 40ට කිසිවක් නැහැ</option>`:''}${R.PK.map(([k,n])=>`<option value="${esc(k)}" ${HX.f===k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+      <input class="cs65q" type="search" placeholder="🔎 හොයන්න" value="${esc(HX.q)}" oninput="hx66Q(this.value)">
+      <div id="hx66L">${listHtml()}</div><div class="small muted" style="margin:10px 2px 16px">${d0?'දවස් 40 ('+esc(d0)+' සිට)'+(HX.v==='sup'?' · ණය ඉතුරු පරණ බිලුත්':'')+'. ඊට පරණ ඒවා PC එකේ.':''}${err?' · ⚠️ අලුත් එක ගන්න බැරි වුණා ('+esc(err)+') — අන්තිමට ගත්ත එක.':''} <a href="#" onclick="hx66Re();return false">🔄</a></div>`;
+    box.innerHTML=h;}
+  window.hx66Back=function(){const f=HX.from&&HX.from!=='hx66'?HX.from:'home';go(f);};
+  /* ---------- a row → its full detail ---------- */
+  let LASTDET=null;const tbl=(H,R,n,id)=>{const more=R.length>15&&!HX.open[id],RR=more?R.slice(0,15):R;return `<table class="cs65t"><thead><tr>${H.map((h,i)=>`<th${i?'':' style="text-align:left"'}>${h}</th>`).join('')}</thead><tbody>${RR.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>${more?`<button class="btn light block" onclick="hx66All('${esc(id)}')">තව ${R.length-15}ක් ›</button>`:''}`;};
+  window.hx66All=function(id){HX.open[id]=1;if(LASTDET)LASTDET();};
+  const kv=L=>`<div class="hx66kv">${L.filter(x=>x&&x[1]!==''&&x[1]!==undefined&&x[1]!==null).map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+  window.hx66Det=function(id){LASTDET=()=>hx66Det(id);if(!CUR||!CUR.R)return;const x=CUR.R.L.find(z=>z.id===id);if(!x)return;const o=CUR.c.o,r=x.r,pix=PIX(),ord=(L,ix)=>L.slice().sort((a,b)=>(pix.has(a[ix])?pix.get(a[ix]):1e9)-(pix.has(b[ix])?pix.get(b[ix]):1e9));let h='';
+    if(HX.v==='sup'&&!x.pay){const pays=(o.P||[]).filter(p=>(p[6]||[]).some(a=>a[0]===r[0])).map(p=>[esc(dS(p[1])),esc(p[4]||''),f2((p[6]||[]).find(a=>a[0]===r[0])[1])]);
+      h=`<h3>${x.ic} ${x.t}</h3>${kv([['දිනය',esc(dS(r[1]))],['බිල් අංකය',esc(r[3]||'—')],['මුළු ගාණ',money(r[4])],[r[6]==='r'?'':'ගෙවන්න ඉතුරු',r[6]==='r'?'':(num(r[5])>0.004?`<span class="hx66bad">${money(r[5])}</span>`:'✅ 0')]])}
+        ${tbl(['බඩු','ප්‍රමාණය','මිල','එකතුව'],(r[7]||[]).map(i=>[esc(i[0])+(i[5]?` <small class="muted">${esc(i[5])}</small>`:''),`${nq(i[1])} ${esc(i[2])}`,f2(i[3]),f2(i[4])]),0,id)}${r[8]?`<div class="small muted" style="margin-top:6px">📝 ${esc(r[8])}</div>`:''}
+        ${pays.length?`<div class="cs65h">💸 මේ බිලට ගෙවපු</div>${tbl(['දිනය','ක්‍රමය','ගාණ'],pays,0,id+'p')}`:''}`;}
+    else if(HX.v==='sup'){const bn=new Map((o.B||[]).map(b=>[b[0],b]));h=`<h3>💸 ${x.t}</h3>${kv([['දිනය',esc(dS(r[1]))],['ගාණ',money(r[3])],['ක්‍රමය',esc(r[4]||'')],['සටහන',esc(r[5]||'')]])}
+        ${(r[6]||[]).length?`<div class="cs65h">🧾 ගෙව්වේ මේ බිල් වලට</div>${tbl(['බිල','ගාණ'],(r[6]||[]).map(a=>{const b=bn.get(a[0]);return [b?esc(dS(b[1]))+(b[3]?' #'+esc(b[3]):''):'—',f2(a[1])];}),0,id)}`:''}`;}
+    else if(HX.v==='shop'&&!x.pay&&!x.adj){const L=ord(r[8]||[],0),cr=R2(num(r[5])-num(r[6]));
+      h=`<h3>${x.ic} ${esc(cnm(r[2])||r[12]||'🚶 නම නැති')}</h3>${kv([['දිනය',esc(dS(r[1]))+(r[11]?' '+esc(r[11]):'')],['බිල',esc(r[3])],['කොහෙන්ද',r[4]==='f'?'🏭 කම්හල':'🚚 ලොරිය'],['බිලේ ගාණ',money(r[5])],['Discount',num(r[9])?f2(r[9]):''],['Return අඩු කළා',num(r[10])?f2(r[10]):''],['බිල දාද්දී ගෙව්වා',num(r[6])?money(r[6]):''],['ණයට දුන්නා (බිල දාද්දී)',cr>0.004?`<span class="hx66bad">${money(cr)}</span>`:'✅ 0']])}
+        ${tbl(['භාණ්ඩය','ගණන','මිල','එකතුව'],L.map(i=>[esc(pnm(i[0])||i[5]||'?'),`${nq(i[1])}${num(i[2])?` <small>+${nq(i[2])} free</small>`:''}`,f2(i[3]),f2(i[4])]),0,id)}`;}
+    else if(HX.v==='shop'&&x.pay){h=`<h3>💰 ${esc(cnm(r[2])||r[7]||'🚶 නම නැති')}</h3>${kv([['දිනය',esc(dS(r[1]))],['ලැබුණා',money(r[3])],['ක්‍රමය',esc(r[4]||'')],['චෙක් අංකය',esc(r[6]||'')],['සටහන',esc(r[5]||'')]])}`;}
+    else if(HX.v==='shop'){h=`<h3>${x.ic} ${esc(cnm(r[2])||r[9]||'🚶 නම නැති')}</h3>${kv([['දිනය',esc(dS(r[1]))],['වර්ගය',r[6]==='d'?'💥 Damage':'↩️ Return'],['භාණ්ඩය',esc(r[5]||pnm(r[4]))],['ගණන',num(r[7])?nq(r[7]):''],['ගාණ',money(r[8])],['බිල',esc(r[3]||'')]])}`;}
+    else if(HX.v==='bat'){const U=new Map((r[11]||[]).map(u=>[u[0],u[1]]));h=`<h3>🏷️ ${esc(r[1])} · ${esc(r[2])}</h3>${kv([['දිනය',esc(dS(r[3]))],['EXP',esc(r[4]?dS(r[4])+' '+String(r[4]).slice(0,4):'')],['දාපු',num(r[8])?nq(r[8])+' kg':''],['හැදුණු',num(r[9])?nq(r[9])+' kg':''],['Lots',esc((r[7]||[]).join(', '))]])}
+        ${tbl(['Size','පැකට්','cost / පැකට්'],ord(r[5]||[],0).map(s=>[esc(pnm(s[0])||s[2]),nq(s[1]).toLocaleString('en-US'),U.get(s[0])>0?f2(U.get(s[0]))+(r[12]==='g'?' 🟢':r[12]==='y'?' 🟡':''):'—']),0,id)}
+        ${(r[6]||[]).length?`<div class="cs65h">🌶️ ගිය ද්‍රව්‍ය</div>${tbl(['ද්‍රව්‍යය','ප්‍රමාණය'],(r[6]||[]).map(m=>[esc(m[0]),esc(m[1])]),0,id+'m')}`:''}${r[10]?`<div class="small muted" style="margin-top:6px">📝 ${esc(r[10])}</div>`:''}`;}
+    else if(HX.v==='give'){h=`<h3>${x.ic} ${x.t}</h3>${kv([['දිනය',esc(dS(r[1]))],['කොහෙන්ද',esc(r[3]||'')],['වටිනාකම',num(r[7])?money(r[7]):''],['සටහන',esc(r[6]||'')]])}${tbl(['භාණ්ඩය','ගණන','මිල'],ord(r[4]||[],0).map(i=>[esc(pnm(i[0])||i[3]||'?'),nq(i[1]),num(i[2])?f2(i[2]):'—']),0,id)}`;}
+    if(!h)return;sheet(h+'<button class="btn ghost block" onclick="sheet()">වහන්න</button>');try{const p=document.querySelector('#sheetX .panel');if(p)p.scrollTop=0;}catch(e){}};
+  /* ---------- the “📜 කලින් ›” row on each screen ---------- */
+  const LNK={sdue:[['sup','🏪 සැපයුම්කරුවන්ගේ බිල් / ගෙවීම්']],buy:[['sup','🏪 සැපයුම්කරුවන්ගේ කලින් බිල්',()=>(S.drafts.buy||{}).sup],['mat','🌶️ ද්‍රව්‍ය ආවා / ගියා']],raw:[['mat','🌶️ ද්‍රව්‍ය ආවා / ගියා']],mats:[['mat','🌶️ / 📦 ද්‍රව්‍ය ආවා / ගියා']],pks:[['mat','📦 ඇසුරුම් ආවා / ගියා']],
+    cdue:[['shop','🧾 කඩ බිල් / ලැබුණ ගෙවීම්']],pay:[['shop','🧾 මේ කඩේ කලින් බිල් / ගෙවීම්',()=>(S.drafts.pay||{}).c]],bill:[['shop','🧾 මේ කඩේ කලින් බිල්',()=>(S.drafts.bill||{}).c]],ret:[['shop','🧾 මේ කඩේ කලින් බිල්',()=>(S.drafts.ret||{}).c]],
+    batches:[['bat','🏷️ කලින් batch']],stp:[['bat','🏷️ කලින් batch']],stock:[['pmv','📦 භාණ්ඩ ගමන'],['mat','🌶️ / 📦 ද්‍රව්‍ය ගමන']],g47:[['give','📤 කලින් ගිය බඩු']],move:[['give','📤 කලින් ගිය බඩු']],
+    fx2:[['sup','🏪 සැපයුම්කරුවන්ගේ බිල් / ගෙවීම්',()=>fxD().sup,()=>fxTab==='spay'],['emp','👷 පැමිණීම / අත්තිකාරම්','',()=>fxTab==='att']]};
+  const BODY=k=>$(k+'Body')||(document.getElementById('s-'+k)||{}).firstElementChild;
+  function addLinks(){const L=LNK[screen];if(!L)return;const b=BODY(screen);if(!b)return;b.querySelectorAll('.hx66Lw').forEach(e=>e.remove());let h='';
+    L.forEach(([v,t,fget,cond])=>{try{if(cond&&!cond())return;let f='';try{f=typeof fget==='function'?String(fget()||''):'';}catch(e){}if(f&&String(f).startsWith('__'))f='';h+=`<button class="hx66L" data-v="${esc(v)}" data-f="${esc(f)}" onclick="hx66Open(this.dataset.v,this.dataset.f)"><span>📜</span><span class="grow">කලින් — ${esc(t)}</span><span class="hx66ar">›</span></button>`;}catch(e){}});
+    if(h)b.insertAdjacentHTML('beforeend',`<div class="hx66Lw">${h}</div>`);}
+  /* ================= ③ 🧮 Cost ගණනය (phone) ================= */
+  const CK=[['mat','🌶️ ද්‍රව්‍ය'],['pack','📦 ඇසුරුම්'],['lab','👷 පඩි'],['ov','🏭 වියදම්'],['x','➕ වෙනත්']],CU={b:[['kg','kg'],['l','ලීටර්'],['pc','ගණන'],['rs','රු.']],p:[['g','g'],['ml','ml'],['pc','ගණන'],['rs','රු.']]};
+  const PART=[['mat','🌶️ ද්‍රව්‍ය'],['gw','🎁 වාසි බර'],['pack','📦 ඇසුරුම්'],['lab','👷 පඩි'],['ov','🏭 වියදම්'],['x','➕ වෙනත්']];
+  let CD=null;/* the calc doc's object */
+  const dim=u=>u==='kg'||u==='g'||u==='l'||u==='ml'?'m':u==='pc'?'c':'r';
+  function IX(){if(!CD)return null;if(CD._ix)return CD._ix;const M=new Map(),MN=new Map(),F=new Map();(CD.M||[]).forEach(m=>{M.set(m[0],m);const k=norm(m[1]),o=MN.get(k);if(!o||(!o[8]&&m[8]))MN.set(k,m);});(CD.F||[]).forEach(f=>{F.set(f[0],f);F.set(norm(f[1]),f);});
+    return CD._ix={M,MN,F};}
+  const famK=(code,th)=>{const X=IX(),f=X&&(X.F.get(code)||X.F.get(norm(code)));return f?num(th?f[3]:f[2]):0;};
+  function live(r){const d=dim(r.u||'kg');if(d==='r')return 0;if(r.fam)return d==='m'?famK(r.fam,r.w==='p'):0;const X=IX(),m=r.mid&&X?X.M.get(r.mid):null;if(!m||m[3]!==d)return 0;return num(m[5])>0?num(m[5]):0;}
+  function crow(r){const u=r.u||'kg',d=dim(u),q=isN(r.q)?Math.max(0,Number(r.q)):0;if(d==='r')return {rs:q,pr:0,live:false,miss:false,kg:0};
+    const typed=isN(r.pr)&&Number(r.pr)>=0,lp=typed?0:live(r),pr=typed?Number(r.pr):lp,small=u==='g'||u==='ml',k=small?q/1000:q;return {rs:q>0&&pr>0?k*pr:0,pr,live:!typed&&lp>0,miss:q>0&&!(pr>0)&&!typed,kg:d==='m'?k:0};}
+  function rate(d){const R=CD&&CD.R||{},v=(d&&d.pid&&R[d.pid])||R['']||[0,0];return {lab:num(v[0]),ov:num(v[1])};}
+  /* == the PC's c51Calc, line for line == */
+  function calc(d){const P={mat:0,pack:0,lab:0,ov:0,gw:0,x:0},B={mat:0,pack:0,lab:0,ov:0,x:0},o={P,B,K:0,O:0,n:0,t:0,miss:0,R:[],warn:[],perKg:0,bt:0};if(!d)return o;
+    const g=isN(d.g)?Math.max(0,Number(d.g)):0,x=isN(d.x)?Math.max(0,Number(d.x)):0,y=isN(d.y)&&Number(d.y)>0?Number(d.y):100,RT=rate(d),labR=isN(d.lab)?Math.max(0,Number(d.lab)):RT.lab,ovR=isN(d.ov)?Math.max(0,Number(d.ov)):RT.ov;
+    Object.assign(o,{g,x,y,labR,ovR,labLive:!isN(d.lab),ovLive:!isN(d.ov)});
+    (d.rows||[]).forEach((r,i)=>{const e=crow(r);o.R[i]=e;if(e.miss)o.miss++;const k=CK.some(z=>z[0]===r.k)?r.k:'mat';if(r.w==='b'){B[k]+=e.rs;if(k==='mat')o.K+=e.kg;}else P[k]+=e.rs;});
+    const yy=y/100,anyB=Object.values(B).some(v=>v>0);
+    if(o.K>0&&g>0){o.O=o.K*yy;const f=g/1000/o.O,fx=x/1000/o.O;P.mat+=B.mat*f;P.gw+=B.mat*fx;['pack','lab','ov','x'].forEach(k=>{P[k]+=B[k]*(f+fx);});o.n=o.O*1000/(g+x);}
+    else if(anyB)o.warn.push(o.K>0?'⚖️ පැකට් බර (g) දාන්න — නැත්නම් batch එකේ පේළි පැකට් එකකට බෙදන්න බැහැ.':'🍳 batch එකේ ද්‍රව්‍ය kg නැහැ — batch එකේ පේළි පැකට් එකකට බෙදන්න බැහැ (ගණනට ගත්තේ නැහැ).');
+    if(g>0){P.lab+=labR*g/1000/yy;P.ov+=ovR*g/1000/yy;}
+    Object.keys(P).forEach(k=>{P[k]=R2(P[k]);});o.t=R2(Object.values(P).reduce((s,v)=>s+v,0));o.perKg=g>0&&o.t>0?o.t/g*1000:0;o.bt=o.n>0?o.t*o.n:0;return o;}
+  function sug(t,m){if(!(t>0)||!isN(m))return null;const v=Number(m);if(v<0||v>=95)return null;const p=Math.ceil(t/(1-v/100)/5-1e-9)*5;return {p,m:(p-t)/p*100};}
+  window.cc66={calc,sug,load:async()=>{const c=await hx('calc');CD=c&&c.o?c.o:null;if(CD)delete CD._ix;return CD;}};
+  /* local: S.cc66d = the open draft · S.cc66q = sent, waiting for the PC (✓ = fcfg.ok · ❌ = fcfg.rj) */
+  const Qc=()=>Array.isArray(S.cc66q)?S.cc66q:(S.cc66q=[]);
+  function gcQ(){try{const okS=new Set((S.cfg&&Array.isArray(S.cfg.ok))?S.cfg.ok:[]);let rj;try{rj=rjMap();}catch(e){rj=new Map();}const gone=new Set((S.sent||[]).filter(z=>z&&z.k==='fcc'&&z.gone).map(z=>z.uid)),q=Qc(),keep=[];
+    const L=new Map(((CD&&CD.L)||[]).map(c=>[c.id,c])),dAt=String((MEM.get('calc')||{}).at||''),old=new Date(Date.now()-30*864e5).toISOString();
+    q.forEach(x=>{if(!x||!x.uid||gone.has(x.uid))return;if(rj.has(x.uid)){S.cc66r=String(x.n||'')+' — '+String(rj.get(x.uid)||'PC එක ගත්තේ නැහැ');return;}if(okS.has(x.uid))return;
+      const t=String(x.at||'');if(t&&t<old)return;if(x.op==='save'&&x.c){const p=L.get(x.c.id);if(p&&t&&String(p.up||'')>=t)return;}if(x.op==='del'&&t&&dAt>t&&!L.has(x.id))return;keep.push(x);});if(keep.length!==q.length){S.cc66q=keep;save();}}catch(e){}}
+  /* the list = the PC's saved ones, with what this phone sent on top (⏳) */
+  function calcs(){gcQ();const M=new Map();((CD&&CD.L)||[]).forEach(c=>{if(c&&c.id)M.set(c.id,{c,w:0});});Qc().forEach(x=>{if(x.op==='del')M.delete(x.id);else if(x.op==='save'&&x.c)M.set(x.c.id,{c:x.c,w:1});});
+    return [...M.values()].sort((a,b)=>String(b.c.up||b.c.at||'').localeCompare(String(a.c.up||a.c.at||'')));}
+  const newId=()=>'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const csRow=pid=>{try{return window.fa65&&fa65.CS()?fa65.CS().P.find(x=>x.i===pid)||null:null;}catch(e){return null;}};
+  const pName=pid=>{const r=csRow(pid);return r?(r.f+(r.z?' '+r.z:'')):pnm(pid);};
+  const CC={q:'',pick:''};
+  function listCalc(){const box=$('cc66Body');if(!box)return;if(!CD){box.innerHTML=`<div class="hx66top"><button class="btn sm light" onclick="go('cs65')">‹ 💰 Cost</button></div><div class="card empty">🧮 ගණනය කරන්න ඕනේ මිල / අනුපාත තාම phone එකට ආවේ නැහැ.<div class="small muted" style="margin-top:6px">PC එක <b>v6.6.0</b> ට අලුත් කරලා <b>Owner</b> login එකෙන් ඇරලා, internet එක්ක මේක ආයේ අරින්න.${ERR.get('calc')?' ('+esc(ERR.get('calc'))+')':''}</div></div>`;return;}
+    const L=calcs(),q=norm(CC.q),F=L.filter(({c})=>!q||norm(c.n+' '+pName(c.pid)).includes(q)),pr=((window.fa65&&fa65.CS()&&fa65.CS().P)||[]);
+    box.innerHTML=`<div class="hx66top"><button class="btn sm light" onclick="go('cs65')">‹ 💰 Cost</button><span class="grow"></span><span class="small muted">PC: ${esc(fmtAt((MEM.get('calc')||{}).at,true))}</span></div>
+      ${S.cc66r?`<div class="cs65x"><span class="grow">❌ PC එක ගත්තේ නැහැ: ${esc(S.cc66r)}</span><button class="btn sm light" onclick="delete S.cc66r;save();render()">හරි</button></div>`:''}
+      <div class="card"><button class="btn primary block" onclick="cc66New()">➕ හිස් පත්‍රයක්</button>
+        <div class="cc66pk"><select id="cc66Pk" onchange="CC66.pick=this.value"><option value="">🏷️ භාණ්ඩයක් තෝරන්න…</option>${pr.map(x=>`<option value="${esc(x.i)}" ${CC.pick===x.i?'selected':''}>${esc(x.f+(x.z?' '+x.z:''))}</option>`).join('')}</select><button class="btn light" onclick="cc66FromPid(document.getElementById('cc66Pk').value)">පටන් ගන්න</button></div>
+        <div class="small muted">භාණ්ඩයකින් පටන් ගත්තම ඒකේ recipe / ඇසුරුම් පේළි විදිහට එනවා — ගාණ වෙනස් කරලා බලන්න. ගණනයක් save කළාට කිසිම cost / මිලක් වෙනස් වෙන්නේ නැහැ.</div></div>
+      ${S.cc66d?`<button class="hx66L" onclick="go('cc66e')"><span>✏️</span><span class="grow">ඉවර නොකළ ගණනය — “${esc(S.cc66d.c.n||'නම නැහැ')}”</span><span class="hx66ar">›</span></button>`:''}
+      <div class="cs65h">🧮 මගේ ගණනයන් (${L.length})</div>${L.length>6?`<input class="cs65q" type="search" placeholder="🔎 හොයන්න" value="${esc(CC.q)}" oninput="CC66.q=this.value;cc66L()">`:''}
+      <div id="cc66L">${calcList(F)}</div>`;}
+  function calcList(F){return F.length?F.map(({c,w})=>{const R=calc(c);return `<div class="hx66r" onclick="cc66Open('${esc(c.id)}')"><span class="hx66i">🧮</span><div class="grow"><b>${esc(c.n||'—')}</b><small>${c.pid?esc(pName(c.pid)):'🧪 try'}${w?' · ⏳ PC එකට යනවා':''}${c.by?' · '+esc(String(c.by).replace(/ 📱$/,'')):''}</small></div><span class="hx66a">${R.t>0?f2(R.t):'—'}</span><span class="hx66ar">›</span></div>`;}).join(''):'<div class="card empty">තාම නැහැ.</div>';}
+  window.CC66=CC;window.cc66L=function(){const el=$('cc66L');if(!el)return;const q=norm(CC.q);el.innerHTML=calcList(calcs().filter(({c})=>!q||norm(c.n+' '+pName(c.pid)).includes(q)));};
+  const blank=()=>({id:newId(),n:'',pid:'',g:null,x:null,y:100,lab:null,ov:null,rows:[{w:'b',k:'mat',n:'',mid:'',fam:'',q:null,u:'kg',pr:null},{w:'p',k:'pack',n:'',mid:'',fam:'',q:null,u:'pc',pr:null}],mw:null,mr:null,note:''});
+  async function begin(c,isNew,bu){if(S.cc66d&&S.cc66d.dirty&&!confirm('ඉවර නොකළ ගණනයේ වෙනස් නැති වෙනවා. දිගටම යන්නද?'))return;S.cc66d={c:JSON.parse(JSON.stringify(c)),dirty:!!isNew,nw:!!isNew,bu:String(bu||'')};save();go('cc66e');}
+  window.cc66New=function(){begin(blank(),true);};
+  window.cc66FromPid=function(pid){if(!pid){toast('භාණ්ඩයක් තෝරන්න','warn');return;}const T=CD&&CD.T&&CD.T[pid];const c=T?JSON.parse(JSON.stringify(T)):Object.assign(blank(),{pid});c.id=newId();c.n=pName(pid)+' · '+today();c.pid=pid;begin(c,true);};
+  window.cc66Open=function(id){const x=calcs().find(z=>z.c.id===id);if(!x)return;const q=Qc().filter(z=>(z.c&&z.c.id===id)||z.id===id).pop();begin(x.c,false,x.w&&q?q.bu:x.c.up);};
+  /* ---------- the editor ---------- */
+  const DR=()=>S.cc66d&&S.cc66d.c;
+  function matOpts(){const X=IX();if(!X)return '';return `<datalist id="cc66ML">${(CD.M||[]).filter(m=>m[8]).map(m=>`<option value="${esc(m[1])}">`).join('')}${(CD.F||[]).map(f=>`<option value="🏭 ${esc(f[1])}">`).join('')}</datalist>`;}
+  function rowHtml(r,i,e){const U=CU[r.w==='p'?'p':'b'],X=IX(),m=r.mid&&X?X.M.get(r.mid):null,ph=e&&e.live?f2(e.pr):'රු.';
+    return `<div class="cc66row ${r.w==='p'?'p':''}" data-i="${i}"><div class="cc66rh"><button class="chip ${r.w==='p'?'':'ok'}" onclick="cc66W(${i},'b')">🍳 batch</button><button class="chip ${r.w==='p'?'ok':''}" onclick="cc66W(${i},'p')">📦 පැකට්</button>
+        <select onchange="cc66Set(${i},'k',this.value)">${CK.map(([k,l])=>`<option value="${k}" ${r.k===k?'selected':''}>${l}</option>`).join('')}</select><span class="grow"></span><button class="btn sm light" onclick="cc66Del(${i})">✕</button></div>
+      <input class="cc66n" list="cc66ML" placeholder="නම (ලැයිස්තුවෙන්)" value="${esc(r.fam?'🏭 '+(((X&&X.F.get(r.fam))||[])[1]||r.fam):r.n)}" onchange="cc66Nm(${i},this.value)">
+      <div class="cc66g"><label>ප්‍රමාණය<input type="text" inputmode="decimal" autocomplete="off" value="${esc(r.q??'')}" oninput="cc66Set(${i},'q',this.value,1)"></label>
+        <label>ඒකකය<select onchange="cc66Set(${i},'u',this.value)">${U.map(([k,l])=>`<option value="${k}" ${r.u===k?'selected':''}>${l}</option>`).join('')}</select></label>
+        <label>මිල ${dim(r.u)==='r'?'':'/ '+(r.u==='g'||r.u==='kg'?'kg':r.u==='ml'||r.u==='l'?'L':'එකක්')}<input type="text" inputmode="decimal" autocomplete="off" ${dim(r.u)==='r'?'disabled':''} value="${esc(r.pr??'')}" placeholder="${ph}" oninput="cc66Set(${i},'pr',this.value,1)"></label></div>
+      <div class="small cc66rr" id="cc66R${i}">${rrTxt(r,e)}</div></div>`;}
+  function rrTxt(r,e){if(!e)return '';if(dim(r.u)==='r')return e.rs>0?'= '+f2(e.rs):'';return e.miss?'<span class="hx66bad">⚪ මිල නැහැ — මිල දාන්න (0 විදිහට ගත්තා)</span>':e.rs>0?`= ${f2(e.rs)}${e.live?' <span class="muted">(🤖 system මිල)</span>':''}`:'';}
+  function resHtml(d,R){const pr=d.pid?csRow(d.pid):null,W=(CD&&CD.W&&CD.W[d.pid])||[pr?pr.w:0,0],ws=num(W[0]),rp=num(W[1]),Sw=sug(R.t,d.mw),Sr=sug(R.t,d.mr);
+    const pf=(v,l)=>v>0?`${l} ${f2(v)} → ලාභය <b class="${v-R.t<0?'hx66bad':''}">${f2(v-R.t)}</b> (${Math.round((v-R.t)/v*1000)/10}%)`:'';
+    return `<table class="cs65t"><tbody>${PART.map(([k,l])=>R.P[k]>0.004?`<tr><td>${l}</td><td><b>${f2(R.P[k])}</b></td></tr>`:'').join('')}<tr class="tot"><td>පැකට් එකක cost</td><td>${R.t>0?f2(R.t):'—'}</td></tr></tbody></table>
+      <div class="small muted" style="margin-top:4px">${R.perKg>0?`kg එකකට ${f2(R.perKg)}`:''}${R.n>0?` · batch එකකින් පැකට් ≈ ${Math.floor(R.n).toLocaleString('en-US')} · batch එකේ මුළු cost ${f2(R.bt)}`:''}${R.labLive?` · 👷 ${f2(R.labR)}/kg 🤖`:''}${R.ovLive?` · 🏭 ${f2(R.ovR)}/kg 🤖`:''}</div>
+      ${R.miss?`<div class="small hx66bad">⚪ මිල නැති පේළි ${R.miss}ක් 0 විදිහට ගත්තා.</div>`:''}${R.warn.map(w=>`<div class="cs65w">${esc(w)}</div>`).join('')}
+      ${pr?`<div class="small" style="margin-top:6px">🏷️ ${esc(pName(d.pid))}: 🤖 ${num(pr.a&&pr.a.t)>0?f2(pr.a.t):'—'}${pr.M?' · ✏️ '+f2(pr.M.t):''} · ගණනට යන ${num(pr.t)>0?f2(pr.t):'—'}</div>`:''}
+      <div class="cs65h">💲 මිල යෝජනා</div><div class="cc66g"><label>තොග ලාභ %<input type="text" inputmode="decimal" autocomplete="off" value="${esc(d.mw??'')}" oninput="cc66Set(-1,'mw',this.value,1)"></label><label>සිල්ලර ලාභ %<input type="text" inputmode="decimal" autocomplete="off" value="${esc(d.mr??'')}" oninput="cc66Set(-1,'mr',this.value,1)"></label></div>
+      <div class="small">${Sw?`🏷️ තොග <b>${money(Sw.p)}</b> (ලාභ ${f2(Sw.p-R.t)} · ${Math.round(Sw.m*10)/10}%)`:'<span class="muted">තොග ලාභ % දාන්න</span>'} · ${Sr?`🟨 සිල්ලර <b>${money(Sr.p)}</b> (ලාභ ${f2(Sr.p-R.t)} · ${Math.round(Sr.m*10)/10}%)`:'<span class="muted">සිල්ලර ලාභ % දාන්න</span>'}</div>
+      ${R.t>0&&(ws>0||rp>0)?`<div class="small muted" style="margin-top:2px">දැන් මිල: ${[pf(ws,'තොග'),pf(rp,'සිල්ලර')].filter(Boolean).join(' · ')}</div>`:''}<div class="small muted">මිල වෙනස් කරන්නේ 🏷️ මිල තිරයෙන් — මෙතනින් ඉබේ වෙනස් වෙන්නේ නැහැ.</div>`;}
+  function editCalc(){const box=$('cc66eBody');if(!box)return;const D0=S.cc66d;if(!D0||!CD){box.innerHTML=`<div class="card empty">${D0?`✏️ “${esc(D0.c.n||'ගණනය')}” තියෙනවා — ඒත් PC එකේ මිල / අනුපාත තාම phone එකට ආවේ නැහැ. Internet එක්ක ආයේ අරින්න.`:'ගණනයක් ඇරලා නැහැ.'}</div><button class="btn light block" onclick="go('cc66')">‹ 🧮 ගණනයන්</button>`;return;}
+    const d=D0.c,R=calc(d),pr=((window.fa65&&fa65.CS()&&fa65.CS().P)||[]);
+    box.innerHTML=`${matOpts()}<div class="hx66top"><button class="btn sm light" onclick="cc66Back()">‹ ගණනයන්</button><span class="grow"></span>${D0.dirty?'<span class="small hx66bad">● save කරලා නැහැ</span>':'<span class="small muted">✓</span>'}</div>
+      <div class="card"><div class="field"><label>නම</label><input maxlength="80" value="${esc(d.n)}" placeholder="උදා: මිරිස් කුඩු 200g try" oninput="cc66Set(-1,'n',this.value,1)"></div>
+        <div class="field"><label>කාටද</label><select onchange="cc66Set(-1,'pid',this.value)"><option value="">🧪 try — භාණ්ඩයකට නෙවෙයි</option>${pr.map(x=>`<option value="${esc(x.i)}" ${d.pid===x.i?'selected':''}>${esc(x.f+(x.z?' '+x.z:''))}</option>`).join('')}</select></div>
+        <div class="cc66g"><label>පැකට් බර g<input type="text" inputmode="decimal" autocomplete="off" value="${esc(d.g??'')}" oninput="cc66Set(-1,'g',this.value,1)"></label><label>🎁 අමතර g<input type="text" inputmode="decimal" autocomplete="off" value="${esc(d.x??'')}" oninput="cc66Set(-1,'x',this.value,1)"></label><label>අස්වැන්න %<input type="text" inputmode="decimal" autocomplete="off" value="${esc(d.y??'')}" placeholder="100" oninput="cc66Set(-1,'y',this.value,1)"></label></div>
+        <div class="cc66g"><label>👷 පඩි / kg<input type="text" inputmode="decimal" autocomplete="off" value="${esc(d.lab??'')}" placeholder="🤖 ${f2(rate(d).lab)}" oninput="cc66Set(-1,'lab',this.value,1)"></label><label>🏭 වියදම් / kg<input type="text" inputmode="decimal" autocomplete="off" value="${esc(d.ov??'')}" placeholder="🤖 ${f2(rate(d).ov)}" oninput="cc66Set(-1,'ov',this.value,1)"></label></div></div>
+      <div class="cs65h">පේළි — 🍳 batch එකට (kg) · 📦 පැකට් එකට (g / ගණන)</div><div id="cc66Rows">${(d.rows||[]).map((r,i)=>rowHtml(r,i,R.R[i])).join('')}</div>
+      <div class="cs65rad"><button class="btn light" onclick="cc66Add('b')">➕ batch පේළියක්</button><button class="btn light" onclick="cc66Add('p')">➕ පැකට් පේළියක්</button></div>
+      <div class="card" id="cc66Res">${resHtml(d,R)}</div>
+      <div class="field"><label>සටහන</label><input maxlength="300" value="${esc(d.note||'')}" oninput="cc66Set(-1,'note',this.value,1)"></div>
+      <button class="btn primary block" onclick="cc66Save(0)">💾 Save (PC එකට)</button>
+      <button class="btn light block" ${d.pid?'':'disabled style="opacity:.45"'} onclick="cc66Ap()">✏️ ${d.pid?esc(pName(d.pid))+' — ':''}භාණ්ඩයේ cost එකට දාන්න</button>
+      <div class="cs65rad"><button class="btn light" onclick="cc66Copy()">📋 Copy</button><button class="btn light" ${D0.nw?'disabled style="opacity:.45"':''} onclick="cc66Rm()">🗑️ මකන්න</button></div>
+      <div class="small muted" style="margin:6px 2px 16px">ගණන් phone එකේම — PC එකේ මිල / අනුපාත (PC: ${esc(fmtAt((MEM.get('calc')||{}).at,true))}). PC එක ගත්තම එතන ආයේ ගණන් කරනවා.</div>`;}
+  /* light refresh while typing: results + that row's line only (the input keeps focus) */
+  function soft(i){const d=DR();if(!d)return;const R=calc(d),el=$('cc66Res');if(el)el.innerHTML=resHtml(d,R);if(i>=0){const e=$('cc66R'+i);if(e)e.innerHTML=rrTxt(d.rows[i],R.R[i]);}
+    else{try{const rr=document.querySelectorAll('.cc66rr');rr.forEach((e,j)=>{e.innerHTML=rrTxt(d.rows[j],R.R[j]);});}catch(x){}}}
+  let dT=0;const flush=()=>{if(dT){clearTimeout(dT);dT=0;try{save();}catch(e){}}},dirty=()=>{if(!S.cc66d)return;S.cc66d.dirty=true;clearTimeout(dT);dT=setTimeout(()=>{dT=0;save();},700);};
+  /* the app closed / hidden right after typing → what was typed is kept */
+  try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});window.addEventListener('pagehide',flush);}catch(e){}
+  window.cc66Set=function(i,k,v,typing){const d=DR();if(!d)return;const t=i>=0?d.rows[i]:d;if(!t)return;const nn=['q','pr','g','x','y','lab','ov','mw','mr'].includes(k);if(nn){const z=String(v).trim().replace(/,/g,'.');t[k]=z===''||!Number.isFinite(Number(z))?null:Number(z);try{const el=document.activeElement;if(el&&el.tagName==='INPUT')el.classList.toggle('cc66bad',z!==''&&!Number.isFinite(Number(z)));}catch(e){}}else t[k]=String(v);
+    if(k==='u'&&dim(t.u)==='r')t.pr=null;dirty();if(typing){soft(['q','pr'].includes(k)?i:-1);const b=document.querySelector('#cc66eBody .hx66top .small');if(b){b.className='small hx66bad';b.textContent='● save කරලා නැහැ';}}else render();};
+  window.cc66W=function(i,w){const r=DR()&&DR().rows[i];if(!r||r.w===w)return;r.w=w;const U=CU[w].map(z=>z[0]);if(!U.includes(r.u)){const X=IX(),m=r.mid&&X?X.M.get(r.mid):null;r.u=defU(w,m);}dirty();render();};
+  const defU=(w,m)=>{const c=m&&m[3]==='c',v=m&&m[4];return w==='b'?(c?'pc':v?'l':'kg'):(c?'pc':v?'ml':'g');};
+  window.cc66Nm=function(i,v){const r=DR()&&DR().rows[i];if(!r)return;const X=IX(),s=String(v||'').trim();r.n=s;r.mid='';r.fam='';
+    if(s.startsWith('🏭')){const f=X&&X.F.get(norm(s.replace(/^🏭\s*/,'')));if(f){r.fam=f[0];r.n='🏭 '+f[1];r.k='mat';if(dim(r.u)!=='m')r.u=r.w==='p'?'g':'kg';}}
+    else{const m=X&&X.MN.get(norm(s));if(m){r.mid=m[0];r.n=m[1];if(r.k==='mat'||r.k==='pack')r.k=m[2]==='pack'?'pack':'mat';if(dim(r.u)!==m[3])r.u=defU(r.w,m);}}dirty();patchRow(i);};
+  function patchRow(i){const d=DR(),r=d&&d.rows[i],el=document.querySelector(`.cc66row[data-i="${i}"]`);if(!r||!el){render();return;}const R=calc(d),e=R.R[i],X=IX();
+    try{const ss=el.querySelectorAll('select');if(ss[0])ss[0].value=r.k;if(ss[1])ss[1].value=r.u;const n=el.querySelector('.cc66n');if(n&&document.activeElement!==n)n.value=r.fam?'🏭 '+(((X&&X.F.get(r.fam))||[])[1]||r.fam):r.n;
+      const ins=el.querySelectorAll('.cc66g input');if(ins[1]){ins[1].placeholder=e&&e.live?f2(e.pr):'රු.';ins[1].disabled=dim(r.u)==='r';}const rr=$('cc66R'+i);if(rr)rr.innerHTML=rrTxt(r,e);const res=$('cc66Res');if(res)res.innerHTML=resHtml(d,R);}catch(x){render();}}
+  window.cc66Add=function(w){const d=DR();if(!d)return;if((d.rows||[]).length>=80){toast('පේළි 80යි උපරිමය','warn');return;}d.rows.push({w,k:w==='p'?'pack':'mat',n:'',mid:'',fam:'',q:null,u:w==='p'?'pc':'kg',pr:null});dirty();render();};
+  window.cc66Del=function(i){const d=DR();if(!d)return;d.rows.splice(i,1);dirty();render();};
+  window.cc66Back=function(){if(S.cc66d&&S.cc66d.dirty&&!confirm('Save නොකරපු වෙනස් තියෙනවා. ඒවා තියාගෙන ආපහු යන්නද? (ආයේ “ඉවර නොකළ ගණනය” එකෙන් අරින්න පුළුවන්)'))return;if(S.cc66d&&!S.cc66d.dirty){delete S.cc66d;save();}go('cc66');};
+  window.cc66Copy=function(){const d=DR();if(!d)return;const c=JSON.parse(JSON.stringify(d));c.id=newId();c.n=(String(d.n||'ගණනය')+' (copy)').slice(0,80);S.cc66d={c,dirty:true,nw:true,bu:''};save();render();toast('📋 Copy එකක් — save කරන්න','ok');};
+  function check(d){const bad=v=>isN(v)&&Number(v)<0;if((d.rows||[]).some(r=>bad(r.q)||bad(r.pr))||['g','x','y','lab','ov','mw','mr'].some(k=>bad(d[k]))){toast('ගණන් 0 හෝ ඊට වැඩි වෙන්න ඕනේ.','err');return false;}
+    if(isN(d.mw)&&Number(d.mw)>=95||isN(d.mr)&&Number(d.mr)>=95){toast('ලාභ % 95ට අඩු වෙන්න ඕනේ.','err');return false;}if(isN(d.y)&&!(Number(d.y)>0)){toast('අස්වැන්න % 0ට වැඩි වෙන්න ඕනේ (හිස් = 100).','err');return false;}return true;}
+  let busy=false;async function post(body,label,q){if(busy){toast('යවමින්…','warn');return false;}busy=true;try{if(!(await send('fcc',body,label)))return false;const s=(S.sent||[])[0],uid=s&&s.k==='fcc'?s.uid:'';if(uid&&!Qc().some(z=>z.uid===uid)){Qc().push(Object.assign({uid,at:new Date().toISOString()},q));S.cc66q=Qc().slice(-100);save();}return true;}finally{busy=false;}}
+  function clean(d){const c=JSON.parse(JSON.stringify(d));c.rows=(c.rows||[]).filter(r=>String(r.n||'').trim()||isN(r.q)||isN(r.pr));if(!String(c.n||'').trim())c.n=(c.pid?pName(c.pid):'ගණනය')+' · '+today();c.up=new Date().toISOString();c.by=(S.me||'')+' 📱';return c;}
+  window.cc66Save=async function(ap,use){const d=DR();if(!d||!check(d))return;const c=clean(d),R=calc(c);if(ap&&!(R.t>0)){toast('පැකට් එකක cost එක 0යි — පේළි දාන්න.','err');return;}
+    const bu=S.cc66d.bu||'',body={op:'save',c,ap:ap?1:0,use:use===false?0:1,bu};if(await post(body,`🧮 ${c.n}${R.t>0?' '+f2(R.t):''}${ap?' → ✏️ '+pName(c.pid):''}`,{op:'save',c,n:c.n,bu})){S.cc66d={c:JSON.parse(JSON.stringify(c)),dirty:false,nw:false,bu};save();toast(ap?'✅ PC එකට යැව්වා — PC එක ගත්තම ✏️ cost එක වෙනස් වෙනවා':'✅ Save කළා — PC එකට යැව්වා','ok');render();}};
+  window.cc66Ap=function(){const d=DR();if(!d||!d.pid)return;const R=calc(d),pr=csRow(d.pid);
+    sheet(`<h3>✏️ ${esc(pName(d.pid))} — 🧮 ගණනයෙන් cost</h3><p>“${esc(d.n||'')}” → පැකට් එකක cost <b>${R.t>0?money(R.t):'—'}</b></p><p class="small muted">🤖 දැන් ${pr&&num(pr.a&&pr.a.t)>0?f2(pr.a.t):'—'}${pr&&pr.M?' · ✏️ දැන් '+f2(pr.M.t):''}. ගණනය save වෙලා, PC එක ගත්තම ඒ වෙලාවේ ඉලක්කම් භාණ්ඩයේ ✏️ cost එකට යනවා. බිල් / ණය / ගිණුම් / තොග / විකුණුම් මිල වෙනස් වෙන්නේ නැහැ.</p>${R.miss?`<p class="small hx66bad">⚪ මිල නැති පේළි ${R.miss}ක් 0 විදිහට ගත්තා.</p>`:''}
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="cc66Use" checked style="width:20px;height:20px"> ලාභ වාර්තා වලට මේ cost එක පාවිච්චි කරන්න (switch ✏️)</label>
+      <button class="btn primary block" onclick="const u=document.getElementById('cc66Use').checked;sheet();cc66Save(1,u)">✏️ දාන්න</button><button class="btn ghost block" onclick="sheet()">අවලංගු</button>`);};
+  window.cc66Rm=async function(){const d=DR();if(!d)return;if(!confirm(`🧮 “${d.n||''}” මකන්නද? (භාණ්ඩයකට දාපු ✏️ cost එකක් තියෙනවා නම් ඒක එහෙමමයි)`))return;
+    const bu=S.cc66d.bu||'';if(await post({op:'del',id:d.id,bu},`🗑️ 🧮 ${d.n||''}`,{op:'del',id:d.id,n:d.n,bu})){delete S.cc66d;save();toast('🗑️ PC එකට යැව්වා','ok');go('cc66');}};
+  /* ---------- screens · tiles · hooks ---------- */
+  const main=document.querySelector('main');['hx66','cc66','cc66e'].forEach(k=>{if(main&&!$('s-'+k))main.insertAdjacentHTML('beforeend',`<section class="screen" id="s-${k}"><div id="${k}Body"></div></section>`);});
+  TITLES.hx66='📜 කලින්';TITLES.cc66='🧮 Cost ගණනය';TITLES.cc66e='🧮 ගණනය';
+  if(!$('fa66css'))document.head.insertAdjacentHTML('beforeend',`<style id="fa66css">
+.hx66top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.hx66sel select,.cc66pk select{width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:12px;padding:10px;font-size:15px;background:#fff;margin-bottom:6px}
+.hx66d{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 2px 4px;border-bottom:2px solid #111827;padding-bottom:2px}.hx66d b{font-size:14px}.hx66d small{color:#64748b;font-size:12px;text-align:right}
+.hx66r{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:9px 10px;margin-bottom:5px;cursor:pointer}.hx66r:active{background:#f8fafc}.hx66r .grow{min-width:0}.hx66r b{font-size:14.5px;overflow-wrap:anywhere}.hx66r small{display:block;color:#64748b;font-size:12px;overflow-wrap:anywhere}
+.hx66i{font-size:18px;width:24px;text-align:center;flex:none}.hx66a{font-weight:800;white-space:nowrap;font-size:14px}.hx66ar{color:#94a3b8;font-size:18px;flex:none}.hx66bad{color:#b91c1c!important}
+.hx66kv{display:grid;grid-template-columns:1fr;gap:0;margin:8px 0}.hx66kv div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef2f7;font-size:14px}.hx66kv span{color:#64748b}.hx66kv b{text-align:right;overflow-wrap:anywhere}
+.hx66Lw{margin-top:12px}.hx66L{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:11px 12px;margin:6px 0;font-size:14px;color:#334155;text-align:left;cursor:pointer}.hx66L .grow{min-width:0}
+.cc66pk{display:flex;gap:6px;margin:8px 0}.cc66pk select{margin:0;flex:1;min-width:0}.cc66row{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #111827;border-radius:12px;padding:8px;margin-bottom:8px}.cc66row.p{border-left-color:#94a3b8}
+.cc66rh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cc66rh .chip{border:0;font-size:12.5px;padding:6px 10px}.cc66rh .chip.ok{background:#111827;color:#fff}.cc66rh select{border:1.5px solid #d1d5db;border-radius:10px;padding:6px;font-size:13px;background:#fff;max-width:130px}
+.cc66n{width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:10px;padding:9px 10px;font-size:15px;margin:6px 0}
+.cc66g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cc66g label{font-size:11.5px;color:#64748b;display:flex;flex-direction:column;gap:2px;min-width:0}.cc66g input,.cc66g select{width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:10px;padding:8px 6px;font-size:15px;background:#fff;min-width:0}
+.cc66rr{margin-top:4px;min-height:14px}input.cc66bad{border-color:#b91c1c!important;background:#fef2f2}.hxs66c{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.hxs66c .chip{border:0;font-size:12.5px;padding:7px 11px}.hxs66c .chip.ok{background:#111827;color:#fff}
+</style>`);
+  {const _r=render;render=function(){if(screen==='hx66'||screen==='cc66'||screen==='cc66e'){$('hdrSub').textContent=S.cfg?(S.cfg.biz||'Shanthi Food Products'):'';try{if(screen==='hx66')draw();else if(screen==='cc66')listCalc();else editCalc();}catch(e){console.warn('6.3',e);}try{ftNavDraw();}catch(e){}return;}
+    const x=_r.apply(this,arguments);try{addLinks();}catch(e){console.warn('6.3 links',e);}
+    if(screen==='cs65'){try{const t=document.querySelector('#cs65Body .cs65top');if(t&&!t.querySelector('.cc66c'))t.insertAdjacentHTML('beforeend','<button class="chip cc66c" onclick="go(\'cc66\')">🧮 Cost ගණනය</button>');}catch(e){}}return x;};}
+  /* entering the calculator screens → the PC's numbers (cached · fetched only when changed) */
+  {const _g=go;go=function(n){const r=_g.apply(this,arguments);if((n==='cc66'||n==='cc66e')&&screen===n){const had=!!CD;cc66.load().then(()=>{const a=document.activeElement;if((screen==='cc66'||screen==='cc66e')&&!(had&&a&&a.tagName==='INPUT'))render();});}return r;};}
+  /* the product card in 💰 Cost → “🧮 start from this product” */
+  {const _o=window.cs65Open;if(typeof _o==='function')window.cs65Open=function(pid){const r=_o.apply(this,arguments);try{const p=document.querySelector('#sheetX .panel');if(p&&!p.querySelector('.cc66b')){const b=p.querySelector('.btn.ghost.block');const h=`<button class="btn light block cc66b" onclick="sheet();cc66.load().then(()=>cc66FromPid('${esc(pid)}'))">🧮 මේ භාණ්ඩයෙන් ගණනයක් ›</button>`;if(b)b.insertAdjacentHTML('beforebegin',h);else p.insertAdjacentHTML('beforeend',h);}}catch(e){}return r;};}
+  /* the PC answered while a calculator screen is open → the ⏳ / list follow (not while typing) */
+  {const _s=sync;sync=async function(){const r=await _s.apply(this,arguments);try{gcQ();}catch(e){}try{const a=document.activeElement,sx=$('sheetX');if(screen==='cc66'&&!(a&&a.tagName==='INPUT')&&!(sx&&sx.classList.contains('show'))){await cc66.load();render();}}catch(e){}return r;};}
+  /* ================= 📜 යැව්ව ඒවා — chips · 🔎 · all · a row → its detail ================= */
+  const SH={k:'',q:'',n:80};
+  const KN={bill:'🧾 බිල්',pay:'💰 ණය ගෙවීම්',ret:'↩️ Return',move:'📦 බඩු',take:'💸 ලාච්චුව',order:'📋 ඇණවුම්',raw:'🌶️ ද්‍රව්‍ය',buy:'🛒 මිලදී ගැනීම්',bat:'🏷️ Batch',fx:'📝 වෙනත්',fcs:'💰 Cost',fcc:'🧮 ගණනය',fdw:'📅 දවසේ පඩි',cnt:'🔢 ගණන් කිරීම්'};
+  const kOf=x=>String(x&&x.k||'?'),kName=k=>KN[k]||(()=>{const x=(S.sent||[]).find(s=>kOf(s)===k);const m=x&&/^\S+/.exec(String(x.label||''));return (m?m[0]+' ':'')+k;})();
+  window.sh66K=function(k){SH.k=SH.k===k?'':k;SH.n=80;render();};window.sh66Q=function(v){SH.q=String(v||'');SH.n=80;const el=$('sh66L');if(el)el.innerHTML=shList();};window.sh66More=function(){SH.n+=80;const el=$('sh66L');if(el)el.innerHTML=shList();};
+  function shList(){const ok=okSet(),rj=rjMap(),out=new Set(S.outbox.map(x=>x.uid)),q=norm(SH.q),L=(S.sent||[]).filter(x=>(!SH.k||kOf(x)===SH.k)&&(!q||norm(x.label+' '+x.d).includes(q)));if(!L.length)return '<div class="card empty">ගැළපෙන දෙයක් නැහැ.</div>';
+    return L.slice(0,SH.n).map(x=>{const st=x.gone?'<span class="muted">—</span>':rj.has(x.uid)&&/^phone එකෙන්/.test(rj.get(x.uid))?'<span class="muted">🔁 වෙනස් කළා</span>':rj.has(x.uid)?`<span class="bad">❌ ප්‍රතික්ෂේප</span>`:ok.has(x.uid)?'<span class="ok">✅ PC එකේ</span>':out.has(x.uid)?'<span class="bad">📱 phone එකේ</span>':'<span class="wait">☁️ ගියා</span>';
+      return `<div class="hist"><div class="grow" onclick="sh66Det('${esc(x.uid)}')" style="cursor:pointer"><strong>${esc(x.label)}</strong><div class="small muted">${esc(x.d)} · ${esc(fmtAt(x.at))}${x.up?' · ☁️ '+esc(fmtAt(x.up)):''}${x.fix?` · ${x.fix==='void'?'❌ අවලංගු ඉල්ලුවා':'✏️ නිවැරදි කිරීම යැව්වා'}`:''}${rj.has(x.uid)?' · '+esc(rj.get(x.uid)):''} · <span style="color:#334155">විස්තර ›</span></div>${canFix(x)?`<div class="hbtns" onclick="event.stopPropagation()"><button class="btn sm light" onclick="fixEdit('${esc(x.uid)}')">✏️ නිවැරදි කරන්න</button><button class="btn sm light" onclick="fixVoid('${esc(x.uid)}')">❌ අවලංගු කරන්න</button></div>`:(!x.gone&&out.has(x.uid)&&x.k!=='bill'?`<div class="hbtns" onclick="event.stopPropagation()"><button class="btn sm light" onclick="fixVoid('${esc(x.uid)}')">❌ මකන්න (තවම නොගිය)</button></div>`:'')}</div>${st}</div>`;}).join('')+(L.length>SH.n?`<button class="btn light block" onclick="sh66More()">තව ${L.length-SH.n}ක් පෙන්නන්න</button>`:'');}
+  renderHistory=function(){const ks=new Map();(S.sent||[]).forEach(x=>ks.set(kOf(x),(ks.get(kOf(x))||0)+1));
+    $('historyBody').innerHTML=cloudLine()+((S.sent||[]).length?`<div class="hxs66c"><button class="chip ${SH.k?'':'ok'}" onclick="sh66K('')">ඔක්කොම (${(S.sent||[]).length})</button>${[...ks.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button class="chip ${SH.k===k?'ok':''}" onclick="sh66K('${esc(k)}')">${esc(kName(k))} (${n})</button>`).join('')}</div>
+      <input class="cs65q" type="search" placeholder="🔎 නම / කඩේ / දිනය" value="${esc(SH.q)}" oninput="sh66Q(this.value)"><div id="sh66L">${shList()}</div>`:'<div class="card empty">තවම නැහැ</div>');};
+  const OPN={save:'💾 Save',del:'🗑️ මකන්න',sw:'🔁 switch',man:'✏️ cost',est:'💰 දළ මිල'},KL={c:'කඩේ',cn:'කඩේ',sup:'සැපයුම්කරු',sn:'සැපයුම්කරු',a:'ගාණ',amt:'ගාණ',amount:'ගාණ',n:'නම',note:'සටහන',nt:'සටහන',pm:'ගෙවූ විදිහ',m:'ක්‍රමය',bk:'පොත',no:'අංකය',mat:'ද්‍රව්‍යය',q:'ප්‍රමාණය',u:'ඒකකය',emp:'සේවකයා',mo:'මාසය',op:'කළේ',pid:'භාණ්ඩය',t:'එකතුව',disc:'Discount',paid:'ගෙව්වා'};
+  function pv(k,v){if(v===null||v===undefined||v==='')return '';if(k==='op')return esc(OPN[v]||v);if(k==='c')return esc(cnm(v)||v);if(k==='pid')return esc(pnm(v)||v);if(typeof v==='number')return esc(Math.abs(v)>=1000||/a|amt|amount|t|paid/.test(k)?f2(v):String(v));if(typeof v==='string')return esc(v.length>120?v.slice(0,120)+'…':v);if(typeof v==='boolean')return v?'✓':'✕';return '';}
+  window.sh66Det=function(uid){LASTDET=()=>sh66Det(uid);const x=(S.sent||[]).find(s=>s.uid===uid);if(!x)return;const r=x.rec&&typeof x.rec==='object'?x.rec:{},pix=PIX();let items='';
+    const arrs=Object.entries(r).filter(([k,v])=>Array.isArray(v)&&v.length&&typeof v[0]==='object');
+    arrs.slice(0,2).forEach(([k,v])=>{const L=v.slice(0,200).map(it=>{if(Array.isArray(it)){if(typeof it[0]==='string'&&pnm(it[0])&&it.length>=4)return [pnm(it[0])+(num(it[2])?' (+'+nq(it[2])+' free)':''),it[1],it[3],R2(num(it[1])*num(it[3]))];return it.map(c=>typeof c==='string'&&pnm(c)?pnm(c):c);}const id=it.p||it.pid||it.productId||'';return [pnm(id)||it.n||it.name||it.item||id||'',it.q??it.qty??'',it.pr??it.price??'',it.t??it.total??''];});
+      if(L.length&&!Array.isArray(v[0])){L.sort((a,b)=>{const ia=[...pix.entries()].find(e=>pnm(e[0])===a[0]),ib=[...pix.entries()].find(e=>pnm(e[0])===b[0]);return (ia?ia[1]:1e9)-(ib?ib[1]:1e9);});}
+      items+=`<div class="cs65h">${esc(k==='it'||k==='items'||k==='i'?'බඩු':k)} (${v.length})</div>`+tbl(['','','',''].map((h,i)=>['නම','ගණන','මිල','එකතුව'][i]),L.map(row=>row.slice(0,4).map(c=>typeof c==='number'?(Math.abs(c)>=100?f2(c):String(c)):esc(String(c??'')))),0,'s'+uid+k);});
+    const kvs=Object.entries(r).filter(([k,v])=>!Array.isArray(v)&&(typeof v!=='object'||v===null)&&KL[k]).map(([k,v])=>[KL[k],pv(k,v)]).filter(z=>z[1]);
+    sheet(`<h3>${esc(x.label||kName(kOf(x)))}</h3>${kv([['වර්ගය',esc(kName(kOf(x)))],['දිනය',esc(x.d||'')],['යැව්වේ',esc(fmtAt(x.at,true))],['☁️ ගියේ',x.up?esc(fmtAt(x.up,true)):'']].concat(kvs))}${items}<button class="btn ghost block" onclick="sheet()">වහන්න</button>`);try{const p=document.querySelector('#sheetX .panel');if(p)p.scrollTop=0;}catch(e){}};
+  window.fa66={hx,rows,calc,sug,IX:()=>IX(),setCD:o=>{CD=o;if(CD)delete CD._ix;},VW,LNK};
+})();
 </script>
 
 </body>
