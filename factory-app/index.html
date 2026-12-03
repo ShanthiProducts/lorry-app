@@ -1259,7 +1259,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='6.3';
+const FA_VER='6.4';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -6019,6 +6019,59 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
     const kvs=Object.entries(r).filter(([k,v])=>!Array.isArray(v)&&(typeof v!=='object'||v===null)&&KL[k]).map(([k,v])=>[KL[k],pv(k,v)]).filter(z=>z[1]);
     sheet(`<h3>${esc(x.label||kName(kOf(x)))}</h3>${kv([['වර්ගය',esc(kName(kOf(x)))],['දිනය',esc(x.d||'')],['යැව්වේ',esc(fmtAt(x.at,true))],['☁️ ගියේ',x.up?esc(fmtAt(x.up,true)):'']].concat(kvs))}${items}<button class="btn ghost block" onclick="sheet()">වහන්න</button>`);try{const p=document.querySelector('#sheetX .panel');if(p)p.scrollTop=0;}catch(e){}};
   window.fa66={hx,rows,calc,sug,IX:()=>IX(),setCD:o=>{CD=o;if(CD)delete CD._ix;},VW,LNK};
+})();
+</script>
+
+<script>
+/* ================= app 6.4 (PC v6.9.0) · 086 — 📅 “කවදද?” බොත්තම් (owner 3 Dec 17:5x: හැම භාණ්ඩයටම · ➕ තව පැක් එකට නැහැ · තැන් දෙකේම · අන්තිම දවස් 7 + 📅) =================
+   ① 📦 පළමු පාර පැක් කරද්දී “📦 පැක් කරපු දවස” කොටුවට ඉබේම අද වැටෙන්නේ නැහැ — batch එක පටන් ගත්තේ අදට කලින් නම් දවස් බොත්තම් → එකක් tap කරනකම් 💾 නැහැ.
+      (MFD + batch අංකය ඒ දවසෙන් · 🛍️ සෝයා වගේ ඒ කොටුව නැති ඒවා කලින් වගේ · ➕ තව පැක් කළා කලින් වගේ — අද.)
+   ② “හැදුණු කුඩු kg” පළමු පාර දාද්දී (batch එක අදට කලින් නම්) “ඉවර වුණේ කවදද?” → batch පණිවිඩයේ od (PC v6.9.0 → ඉවර වුණ දවස · පරණ PC එක od නොසලකයි).
+   ③ 🪜 අංශ තිරයේ “✅ ඉවරයි / ▶️ පටන් ගත්තා” — 📅 දිනය කොටුවට ඉබේම අද වැටෙන්නේ නැහැ (batch එක අදට කලින් නම්) → දවස් බොත්තම්.
+   ④ PC එකෙන් ✏️ සම්පූර්ණ edit කළ batch (tuple c86 + fx) → මේ phone එකේ තියෙන පිටපතත් (අංකය · දින · EXP · පැකට්) අලුත් වෙනවා. */
+(function(){
+  const XD=/^\d{4}-\d{2}-\d{2}$/;
+  const dd5=d=>d.slice(8,10)+'.'+d.slice(5,7);
+  function range(d0){const t=today();const s=XD.test(d0||'')&&d0<t?d0:t;const L=[];let x=t;for(let i=0;i<7;i++){L.unshift(x);if(x<=s)break;x=addDays(x,-1);}return {L,more:s<L[0],min:s};}
+  function chips(id,d0,sel,fn,title){const R=range(d0);return `<div class="card small c86c" id="${id}"><b>${title}</b><div class="chips" style="margin-top:6px">${R.L.map(d=>`<button type="button" class="chip ${sel===d?'ok':''}" onclick="${fn}('${d}')">${d===today()?'අද '+dd5(d):dd5(d)}</button>`).join('')}</div>${R.more?`<div class="small muted" style="margin-top:4px">ඊට කලින් නම් 📅 <input type="date" min="${R.min}" max="${today()}" value="${sel&&sel<R.L[0]?sel:''}" onchange="if(this.value)${fn}(this.value)" style="width:auto;display:inline-block"></div>`:''}${sel?`<div class="small" style="margin-top:4px">✅ ${dmy(sel)}</div>`:'<div class="small bad" style="margin-top:4px">⬆️ දවසක් tap කරන්න</div>'}</div>`;}
+  const pkts=()=>bd&&bd.fam?sizeLines(bd.fam).reduce((t,s)=>t+Math.max(0,Math.floor(num(bd.sz[s[3]]))),0):0;
+  const oldOf=()=>bd&&bd.bid?myB().find(x=>x.bid===bd.bid)||null:null;
+  /* ① the pack day */
+  function pkNeed(){try{if(!bd||!bd.fam||!XD.test(bd.d||'')||!(bd.d<today()))return false;const pi=$('bdPk');if(!pi||pi.disabled)return false;const f=pi.closest('.field');if(!f||!f.isConnected||f.offsetParent===null)return false;
+      if(!(pkts()>0))return false;const o=oldOf();return !(o&&(o.sz||[]).some(x=>num(x[1])>0));}catch(e){h14E(e,860);return false;}}
+  const pkOk=()=>!!(bd&&XD.test(bd.pk||'')&&!bd.pkA);
+  function pkPaint(){try{let el=$('c86pk');if(!pkNeed()){if(el)el.remove();return;}
+      if(bd.pkA){bd.pk='';delete bd.pkA;}const pi=$('bdPk');if(pi&&document.activeElement!==pi)pi.value=bd.pk||'';
+      if(!pkOk()){const tx=$('d4Txt');if(tx)tx.innerHTML='📦 <b>පැක් කළේ කවදද?</b> — පහළින් දවසක් tap කරන්න. <span class="muted">Stamp එකේ MFD + batch අංකය ඒ දවසෙන්.</span>';}
+      const h=chips('c86pk',bd.d,pkOk()?bd.pk:'','c86PkSet','📦 පැක් කළේ කවදද?');const f=pi.closest('.field');
+      if(el)el.outerHTML=h;else f.insertAdjacentHTML('beforebegin',h);}catch(e){h14E(e,861)}}
+  window.c86PkSet=function(d){try{if(!bd||!XD.test(d)||d>today())return;if(XD.test(bd.d||'')&&d<bd.d){toast('📦 පටන් ගත්ත දවසට කලින් බැහැ','err');return;}bd.pk=d;delete bd.pkA;const pi=$('bdPk');if(pi)pi.value=d;save();try{if(window.d4Paint)window.d4Paint();}catch(e){h14E(e,862)}pkPaint();}catch(e){h14E(e,863)}};
+  /* ② the day the made kg was finished */
+  function okField(){const i=$('bdOk')||document.querySelector('#bnewBody input[onchange^="bd.okg"]');return i?i.closest('.field'):null;}
+  function okNeed(){try{if(!bd||!bd.fam||!XD.test(bd.d||'')||!(bd.d<today()))return false;const f=okField();if(!f||!f.isConnected)return false;for(let p=f;p&&p!==document.body;p=p.parentElement){if(p.style&&p.style.display==='none')return false;}/* hidden by a mode = not asked · a closed ▸ details is fine */return !(num((bxOf(bd.bid)||{}).okg)>0);}catch(e){h14E(e,864);return false;}}
+  function okPaint(){try{let el=$('c86od');if(!okNeed()){if(el)el.remove();return;}const h=chips('c86od',bd.d,XD.test(bd.od||'')?bd.od:'','c86OdSet','✅ හැදුණු kg — ඇඹරුම / හැදීම ඉවර වුණේ කවදද?');
+      if(el)el.outerHTML=h;else okField().insertAdjacentHTML('afterend',h);}catch(e){h14E(e,865)}}
+  window.c86OdSet=function(d){try{if(!bd||!XD.test(d)||d>today())return;if(XD.test(bd.d||'')&&d<bd.d){toast('පටන් ගත්ත දවසට කලින් බැහැ','err');return;}bd.od=d;save();okPaint();}catch(e){h14E(e,866)}};
+  function paintAll(){pkPaint();okPaint();}
+  {const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);paintAll();return r;};}
+  {const _fp=faPaint;faPaint=function(){const r=_fp.apply(this,arguments);paintAll();return r;};}
+  {const _bs=bSave;bSave=async function(){try{if(pkNeed()&&!pkOk()){pkPaint();toast('📦 පැක් කළේ කවදද? — දවසක් tap කරන්න','warn');const e=$('c86pk');if(e)e.scrollIntoView({block:'center'});return;}
+      if(okNeed()&&num(bd.okg)>0&&!XD.test(bd.od||'')){okPaint();toast('✅ ඉවර වුණේ කවදද? — දවසක් tap කරන්න','warn');const e=$('c86od');if(e){const dt=e.closest('details');if(dt)dt.open=true;e.scrollIntoView({block:'center'});}return;}}catch(e){h14E(e,867)}
+    return _bs.apply(this,arguments);};}
+  {const _sd=send;send=async function(k,body){try{if(k==='batch'&&body&&bd&&body.bid===bd.bid&&XD.test(bd.od||'')&&num(bd.okg)>0)body.od=bd.od;}catch(e){h14E(e,868)}return _sd.apply(this,arguments);};}
+  /* ③ 🪜 the section sheet */
+  {const _o=window.stpOpen;if(_o)window.stpOpen=function(bid,k){const r=_o.apply(this,arguments);try{const b=myB().find(x=>x.bid===bid),i=$('stpD');
+      if(b&&i&&XD.test(b.d||'')&&b.d<today()&&[...document.querySelectorAll('#sheetX button')].some(x=>/පටන් ගත්තා විතරයි/.test(x.textContent))){i.value='';window._c86st={d0:b.d};
+        const f=i.closest('.field');if(f)f.insertAdjacentHTML('beforebegin',chips('c86sd',b.d,'','c86SdSet','📅 කවදද? (ඉවර වුණ දවස · “පටන් ගත්තා” නම් පටන් ගත්ත දවස)'));}else window._c86st=null;}catch(e){h14E(e,869)}return r;};}
+  window.c86SdSet=function(d){try{const i=$('stpD'),X=window._c86st;if(!i||!X||!XD.test(d)||d>today()||d<X.d0)return;i.value=d;const el=$('c86sd');if(el)el.outerHTML=chips('c86sd',X.d0,d,'c86SdSet','📅 කවදද? (ඉවර වුණ දවස · “පටන් ගත්තා” නම් පටන් ගත්ත දවස)');const m=$('stpMsg');if(m&&/කවදද/.test(m.textContent))m.textContent='';}catch(e){h14E(e,870)}};
+  {const _s=window.stpSave;if(_s)window.stpSave=function(bid,k,done){try{const i=$('stpD');if($('c86sd')&&i&&!XD.test(i.value||'')){const m=$('stpMsg');if(m)m.textContent='📅 කවදද? — උඩින් දවසක් tap කරන්න';else toast('📅 කවදද? — දවසක් tap කරන්න','warn');return;}}catch(e){h14E(e,871)}return _s.apply(this,arguments);};}
+  /* ④ the PC changed a batch (✏️ සම්පූර්ණ edit) → this phone's own copy follows */
+  function sync(){try{let ch=0;BT.forEach(t=>{if(!t||!t.c86||!t.fx)return;const b=myB().find(x=>x.bid===t.fx);if(!b||String(b.c86at||'')>=String(t.c86))return;
+      b.no=t.n;if(XD.test(t.d||''))b.d=t.d;if(XD.test(t.x||''))b.exp=t.x;b.pk=XD.test(t.pk||'')?t.pk:'';if(Array.isArray(t.sz))b.sz=t.sz.filter(x=>num(x[2])>0).map(x=>[x[0],num(x[2]),x[5]==='B'?'B':'A']);if(t.s&&t.s!=='void')b.st=t.s;b.c86at=t.c86;ch=1;});
+    if(ch){save();try{if(typeof screen==='string'&&screen!=='bnew')render();}catch(e){h14E(e,872)}}}catch(e){h14E(e,873)}}
+  {const _pb=pullBatches;pullBatches=async function(){const r=await _pb.apply(this,arguments);sync();return r;};}
+  setTimeout(sync,3500);
+  window.c86fa={range,pkNeed,okNeed,sync};
 })();
 </script>
 
