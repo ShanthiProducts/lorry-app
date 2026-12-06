@@ -31,6 +31,15 @@
   try{var cw=console.warn;console.warn=function(){try{for(var i=0;i<arguments.length;i++){var a=arguments[i];if(a instanceof Error){window.h14E(a,0,typeof arguments[0]==='string'?arguments[0]:'warn');break;}}}catch(x){}return cw.apply(console,arguments);};}catch(x){}
 })();</script>
 <script>/* 5.01b · app එක load නොවුණොත් තිරයේ වැරැද්ද පෙන්නනවා (screenshot එකට) */(function(){var E=[];window.addEventListener('error',function(e){E.push((e.message||'error')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno+':'+e.colno:''));},true);setTimeout(function(){try{var h=document.getElementById('homeBody');if(h&&h.children.length)return;var on=document.querySelector('.screen.on');if(on&&on.id!=='s-home')return;/* 5.03: another screen is open (e.g. ⚙️ on a new phone) = the app did load */var d=document.createElement('div');d.style.cssText='margin:12px;padding:12px;border:2px solid #b91c1c;border-radius:10px;background:#fff;color:#b91c1c;font:14px/1.5 system-ui;word-break:break-word';d.innerHTML='<b>⚠️ App එක load වුණේ නැහැ</b> — මේ screenshot එක Claude ට එවන්න. (App එක delete කරන්න / data clear කරන්න එපා.)<br><small>'+(E.length?E.slice(0,5).join('<br>'):'වැරැද්දක් අහුවුණේ නැහැ')+'<br>'+navigator.userAgent+'</small>';(document.body||document.documentElement).appendChild(d);}catch(x){h14E(x,1)}},8000);})();</script>
+<script>/* ================= app 6.5.2 ② · Firebase ඉල්ලීමකට තත්පර 30කින් උත්තරයක් නැත්නම් (POST: + එහි ප්‍රමාණයට කාලය, 2 KB/s) “Internet නැහැ” විදිහටම ගන්නවා
+   (owner 6 Dec “load venne na open karapu gaman”) → signal අඩු තැනක හිරවුණ ඉල්ලීමක් නිසා sync එක (🔄 · විනාඩියේ refresh · open කරපු ගමන්) විනාඩි ගාණක් හිර වෙන්නේ නැහැ.
+   මෙතන (මුලින්ම) තියෙන්නේ: අනිත් හැම fetch wrapper එකක්ම මේක උඩින් එන නිසා හැම ඇත්ත ඉල්ලීමකටම වෙනම කාලය — open කරපු ගමන් පළමු sync එකටත්.
+   ඉල්ලීම cancel කරන්නේ නැහැ · PC එකට ගිය පණිවිඩයක් ආයේ යැව්වොත් 409 (දැනටමත් තියෙනවා) = ගියා → දෙපාරක් වෙන්නේ නැහැ. */
+(function(){try{var _f=window.fetch;if(typeof _f!=='function')return;var ms=function(n){return 30000+Math.round((n||0)/2);};
+  window.fetch=function(url,opt){var s=String(url&&url.url||url||'');if(s.indexOf('https://firestore.googleapis.com/')!==0)return _f.apply(this,arguments);
+    var t=null,lim=ms(opt&&typeof opt.body==='string'?opt.body.length:0),p=_f.apply(this,arguments);
+    return Promise.race([p,new Promise(function(_,rej){t=setTimeout(function(){rej(new TypeError('Failed to fetch (no answer in '+Math.round(lim/1000)+' s)'));},lim);})]).finally(function(){clearTimeout(t);});};
+  window.fa652={ms:ms};}catch(e){try{h14E(e,652);}catch(x){}}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
@@ -1259,7 +1268,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='6.5.1';
+const FA_VER='6.5.2';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -6088,6 +6097,17 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
   {const _pb=pullBatches;pullBatches=async function(){const r=await _pb.apply(this,arguments);sync();return r;};}
   setTimeout(sync,3500);
   window.c86fa={range,pkNeed,okNeed,sync};
+})();
+</script>
+
+<script>
+/* ================= app 6.5.2 · 🐞 open කරපු ගමන් පරණ මුල් තිරය පේන එක (owner 6 Dec 08:14 “load venne na open karapu gaman”) =================
+   ① මුල් තිරය මුලින්ම අඳින්නේ පළමු script එකෙන් — අනිත් scripts වල කොටස් (🌅 · 🧾 බිල / 🏭 Batch / 🛒 / 💵 · 📋 අද කරන්න · tabs) එකතු වෙන්න කලින්.
+      ඒ කොටස් ආවේ පළමු sync එක (Firebase) ඉවර වෙලා ආයේ අඳිනකොට විතරයි → signal අඩු නම් තත්පර ගාණක් / විනාඩි ගාණක් පරණ තිරය.
+      දැන්: හැම script එකක්ම load වුණ ගමන් තිරය ආයේ අඳිනවා (Firebase කියවීම් නැහැ). sync එක ඉවර වුණාම කලින් වගේම අලුත් වෙනවා.
+   ② Firebase ඉල්ලීම් තත්පර 30 — <head> එකේ “6.5.2 ②” script එක බලන්න. */
+(function(){
+  setTimeout(()=>{try{render();}catch(e){h14E(e,653)}},0);
 })();
 </script>
 

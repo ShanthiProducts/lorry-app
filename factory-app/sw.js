@@ -1,4 +1,5 @@
-/* 651v1 (087 review 2: ✅ ලිව්වා by key · 👤 320 px): new page version only
+/* 652v1 (🐞 open කරපු ගමන් මුල් තිරය සම්පූර්ණයෙන් · Firebase ඉල්ලීම් තත්පර 30): new page version only
+   651v1 (087 review 2: ✅ ලිව්වා by key · 👤 320 px): new page version only
    650v1 (087 + 079 👷 පඩි විස්තර: 🏛️ EPF / ETF · EPF අංක පිළිවෙළ): new page version only
    640v1 (086 📅 “කවදද?” බොත්තම් · PC ✏️ සම්පූර්ණ edit → phone පිටපත): new page version only
    600v1 (🚀 v6.0 — the new major number only): new page version only
@@ -16,7 +17,7 @@
    550v1 (051): new page version only
    549v1 (049): new page version only · offline cache for the factory app (only its own old caches are removed — the factory app lives on the same site)
    546v1: a GitHub error page / a redirect is never saved as the offline page (the saved page opens instead) · the save finishes even if the phone closes the app */
-const CACHE='factory-app-651v1';
+const CACHE='factory-app-652v1';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x.startsWith('factory-app-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
