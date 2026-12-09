@@ -1268,7 +1268,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='6.5.2';
+const FA_VER='6.6.0';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -6111,5 +6111,117 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
 })();
 </script>
 
+<script>
+/* ================= app 6.5.3 · 089 F2 + F3 (owner 7 Dec 10:35 “hadanna” · check 089 #11 · #04b) =================
+   F2 🛍️ කොළයේ මල්ලකින් system එකේ ඉතුරුවට වඩා ගැහුවොත්: “(මල්ලේ ඇත්තටම තිබ්බා නම් කමක් නැහැ)” වෙනුවට — කොච්චර වෙන මල්ලකින් යනවද +
+      “✏️ මල්ලේ ඇත්ත ගණන” බොත්තම (m1Adj). PC v6.10.2: ✏️ එක ඒ වෙලාවට ගණන් වෙන නිසා ඊට පස්සේ save කරන batch එකට ඒ මල්ලම.
+      ✏️ යැව්වාම (PC එක ඒක කරලා ලැයිස්තුවේ ok / rj එනකම් — S.p89) ඒ මල්ලට ⚠️ නැහැ · “✏️ X PC එකට යැව්වා”.
+      F2b system එක “හිස්” කියන මලු (✅ ඉවරයි නොකළ · දවස් 150 · 6ක් දක්වා) කොළයේ පහළ “▸ system එකේ හිස් මලු” ඇතුළේ — kg කොටුව + ✏️.
+   F3 🥡 චිකන් සෝයා batch එකේ කරි sachet ද්‍රව්‍ය (cfg sx.mx — චිකන් පවුඩර් · අපේ මස් කරි තුනපහ): PC එකේ sachet ගණන මේ batch එකේ පැකට් වලට ඇති නම්
+      ඒ පේළි මලු තෝරන ඒවා නෙවෙයි (PC එක ඒ ද්‍රව්‍ය අඩු කරන්නේ sachet හදද්දී) → “🥡 කරි sachet වලින්” (ඔබන්න බැහැ · ඒ ද්‍රව්‍ය වල මලු / අතින් ගණන යවන්නේ නැහැ).
+      Sachet මදි / ගණන නොදන්නවා නම් කලින් වගේම (ඔබන්න පුළුවන්) + “🥡 sachet N යි — මදි M ට විතරයි මෙතනින්”. */
+(function(){
+  const P=()=>{S.p89=S.p89&&typeof S.p89==='object'&&!Array.isArray(S.p89)?S.p89:{};return S.p89;};
+  const fmt=(g,X)=>(Math.round(num(g)/X.f*1000)/1000).toLocaleString('en-LK',{maximumFractionDigits:3})+' '+X.u;
+  /* a sent ✏️ stays until the PC list says it was done (cfg ok) or turned down (cfg rj) — or 3 days */
+  function clean(){try{const p=P(),ok=new Set((S.cfg&&S.cfg.ok)||[]),rj=(S.cfg&&S.cfg.rj)||{};let ch=0;Object.keys(p).forEach(no=>{const x=p[no];
+      if(!x||typeof x!=='object'||!x.uid||ok.has(x.uid)||(rj&&typeof rj==='object'&&!Array.isArray(rj)&&rj[x.uid])||(Array.isArray(rj)&&rj.some(r=>(Array.isArray(r)?r[0]:r)===x.uid))||!(Date.now()-new Date(x.at).getTime()<3*864e5)){delete p[no];ch=1;}});if(ch)save();}catch(e){h14E(e,890)}}
+  function pend(no){const x=P()[no];return x&&typeof x==='object'?x:null;}
+  function marks(){try{document.querySelectorAll('#sheetX .m1g').forEach(i=>{const x=pend(i.dataset.no),row=i.closest('.m1bag');if(!x||!row||row.querySelector('.p89m'))return;const sm=row.querySelectorAll('small')[1];if(sm)sm.insertAdjacentHTML('beforeend',`<span class="p89m"> · ✏️ ${esc(String(Math.round(num(x.q))/1000))} යැව්වා</span>`);});}catch(e){h14E(e,893)}}
+  /* F2 — the over line */
+  const _c=window.m1Calc;window.m1Calc=function(){const r=_c.apply(this,arguments);try{const X=window._m1,el=$('m1Sum');if(!X||!el||X.m2)return r;
+      const over=[],sent=[];document.querySelectorAll('#sheetX .m1g').forEach(i=>{const no=i.dataset.no,g=Math.max(0,num(i.value))*X.f,x=pend(no),lf=x?num(x.q):(i.dataset.left===''?null:num(i.dataset.left));if(!(g>0))return;if(x)sent.push([no,x]);if(lf!==null&&g>lf+0.5)over.push([no,g,lf]);});
+      el.querySelectorAll('.warn').forEach(d=>{if(/system එකේ ඉතුරු ගණනට වඩා වැඩියි/.test(d.textContent))d.remove();});
+      let h='';over.forEach(([no,g,lf])=>{h+=`<div class="warn p89w">⚠️ <b>${esc(no)}</b> — system එකේ ඉතුරු ${esc(fmt(lf,X))} විතරයි, ඔයා ගැහුවේ ${esc(fmt(g,X))}. මල්ලේ ඇත්තටම තිබ්බා නම් <b>මුලින්</b> ✏️ ඔබලා මල්ලේ දැන් තියෙන ගණන දාන්න — නැත්නම් වැඩිපුර ${esc(fmt(g-lf,X))} වෙන මල්ලකින් අඩු වෙනවා.<br><button type="button" class="btn sm light" style="margin-top:4px" data-no="${esc(no)}" onclick="m1Adj(this.dataset.no)">✏️ ${esc(no)} මල්ලේ ඇත්ත ගණන</button></div>`;});
+      sent.filter(([no])=>!over.some(o=>o[0]===no)).forEach(([no,x])=>{h+=`<div class="small p89s">✏️ ${esc(no)} මල්ලේ ඇත්තටම ${esc(fmt(x.q,X))} — PC එකට යැව්වා</div>`;});
+      if(h)el.insertAdjacentHTML('beforeend',h);}catch(e){h14E(e,891)}return r;};
+  const _a=window.m1Adj;window.m1Adj=async function(no){const t0=new Date(Date.now()-1000).toISOString(),r=await _a.apply(this,arguments);
+    try{const s=S.sent.find(x=>x&&x.k==='ladj'&&x.rec&&x.rec.no===no&&String(x.at||'')>=t0);if(s){P()[no]={q:num(s.rec.q),at:s.at,uid:s.uid};save();marks();if(window._m1)window.m1Calc();}}catch(e){h14E(e,894)}return r;};
+  /* F2b the sacks the system thinks are empty (not ✅ finished) — folded under the list: a sack that really still has some can be typed / ✏️ here too */
+  function empties(){try{const X=window._m1;if(!X||X.m2||!bd)return;const box=$('sheetX'),sum=$('m1Sum');if(!box||!sum||box.querySelector('.p89e'))return;
+      const shown=new Set([...box.querySelectorAll('.m1g')].map(i=>i.dataset.no)),id=norm(X.n),day=bd.d||'',rl=(S.cfg&&S.cfg.rl)||[],FL=faLots(),since=new Date(Date.now()-150*864e5).toISOString().slice(0,10);
+      const E=FL.filter(l=>norm(l.mat)===id&&!shown.has(l.no)&&!l.done&&l.left!==null&&l.left<=0.5&&String(l.d||'').slice(0,10)>=since&&!(day&&String(l.d||'').slice(0,10)>day)).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,6);if(!E.length)return;
+      const dm=d=>{try{return typeof dmy==='function'?dmy(d):d;}catch(e){return d;}},U=X.u;
+      sum.insertAdjacentHTML('beforebegin',`<details class="p89e" style="margin:6px 0"><summary class="small">system එකේ හිස් මලු (${E.length}) — ඇත්තටම ඉතුරු තියෙනවා නම් මෙතන</summary>${E.map(l=>{const r=rl.find(x=>x[0]===l.no),mf=(S.lmfd&&S.lmfd[l.no])||(r&&r[10])||'';return `<div class="irow m1bag"><label><strong>${esc(l.no)}</strong><small class="muted">${mf?'MFD '+esc(dm(mf))+' · ':''}ලැබුණේ ${esc(dm(String(l.d||'').slice(0,10)))}${l.sn?' · '+esc(l.sn):''}</small><small class="muted">system එකේ ඉතුරු 0 ${esc(U)}</small></label>
+        <div style="display:flex;gap:4px;align-items:center"><input class="m1g" data-no="${esc(l.no)}" data-left="0" type="number" inputmode="decimal" min="0" step="any" style="width:84px" value="" placeholder="" oninput="window._m1.ed=1;m1Calc()"><button class="btn sm light" title="මල්ලේ ඇත්තටම තියෙන ගණන" data-no="${esc(l.no)}" onclick="m1Adj(this.dataset.no)">✏️</button></div></div>`;}).join('')}</details>`);}catch(e){h14E(e,896)}}
+  const _o=window.m1Open;window.m1Open=function(){clean();const r=_o.apply(this,arguments);try{empties();marks();if(window._m1)window.m1Calc();}catch(e){h14E(e,895)}return r;};
+  /* F3 — 🥡 the curry-sachet lines of a soya batch */
+  function sx(){const x=S.cfg&&S.cfg.sx;return x&&typeof x==='object'&&!Array.isArray(x)&&x.f&&Array.isArray(x.mx)&&x.mx.length?x:null;}
+  function need(){const pk=Object.values(bd.sz||{}).reduce((s,v)=>s+Math.floor(num(v)),0);if(!bd.bid)return pk;const b=myB().find(x=>x.bid===bd.bid),o=b?(b.sz||[]).reduce((s,x)=>s+Math.floor(num(x[1])),0):0;return Math.max(0,pk-o);}
+  window.p89Sach=function(){try{const X=sx();if(!X||!bd||!bd.fam||norm(bd.fam)!==norm(X.f))return null;const names=new Set(X.mx.map(m=>norm(String(m&&m[0]||''))).filter(Boolean)),n=X.n===null||X.n===undefined||X.n===''?null:Math.floor(num(X.n)),nd=need();return {names,n,nd,ok:n!==null&&n>=nd};}catch(e){return null;}};
+  const _p=window.m1Paint;window.m1Paint=function(){const r=_p.apply(this,arguments);try{const el=$('m1c'),Z=p89Sach();if(!el||!Z)return r;let ch=0;
+      el.querySelectorAll('button.m1r').forEach(b=>{const nm=b.querySelector('.m1n'),t=nm?nm.textContent:'',key=norm(t.replace(/^🏭\s*/,'').replace(/\s*✍️.*$/,'').trim());if(!Z.names.has(key))return;const k=b.dataset.k;
+        if(Z.ok){['lg','lgN','lb','lbN','rs'].forEach(f=>{if(bd[f]&&bd[f][k]!==undefined){delete bd[f][k];ch=1;}});if(bd.u&&bd.u[k]){delete bd.u[k];ch=1;}
+          const d=document.createElement('div');d.className='m1r p89x';d.dataset.k=k;d.style.cursor='default';d.innerHTML=`<span class="m1n">${esc(t.replace(/\s*✍️.*$/,''))}</span><span class="m1q muted">🥡</span><span class="m1b small muted">🥡 කරි sachet වලින් — sachet හදද්දී තොගයෙන් අඩු වුණා (මෙතනින් අඩු වෙන්නේ නැහැ · PC එකේ sachet ${esc(String(Z.n))})</span>`;b.replaceWith(d);}
+        else{const m=b.querySelector('.m1b');if(m&&!m.querySelector('.p89n'))m.insertAdjacentHTML('beforeend',`<br><span class="muted p89n">🥡 ${Z.n===null?'sachet ගණන PC එකේ නැහැ — sachet වලින් ගියොත් මෙතනින් අඩු වෙන්නේ නැහැ':'sachet '+esc(String(Z.n))+' යි — මදි '+esc(String(Z.nd-Z.n))+' ට විතරයි මෙතනින් අඩු වෙන්නේ'}</span>`);}});
+      if(ch)save();}catch(e){h14E(e,892)}return r;};
+})();
+</script>
+<script>
+/* ===== 6.6.0 · 092 — 📦 වෙන දවසක පැක් කළොත් ඒ දවසේම අලුත් batch (හැදීමේ කුඩු වලින් · link) · 🥣 ඉතුරු · ⚠️ පරණ කුඩු · 🔀/📉/⏸️ පරණ ඉතුරු (owner 8 Dec "ela eka hadamu") =====
+   ➕ තව පැක් කළා: batch අංකය අද දවසේ නම් (එකම පැක් දවස) → කලින් වගේම ඒ batch එකටම. නැත්නම් → අද අංකයෙන් අලුත් batch එකක්:
+   🏠 (අමු ද්‍රව්‍ය ආයේ අඩු නැහැ · ඇසුරුම් කලින් වගේම) + pf = කුඩු ගත්ත හැදීම (root) → PC එක ඒ හැදීමේ කුඩු වලින් අඩු කරනවා.
+   සෝයා වගේ එකතු කරන (a) භාණ්ඩ → කලින් වගේමයි. */
+(function(){
+  const OLD=10;
+  function P(){if(!S.p92||typeof S.p92!=='object')S.p92={};return S.p92;}
+  function way(fam){try{const W=S.cfg&&S.cfg.rw;return (W&&typeof W==='object'&&W[fam])||'g';}catch(e){return 'g';}}
+  function can(fam){return way(fam)!=='a';}
+  function pre(fam){const f=bfOf(fam);return (f?f[1]:'XX')+'-'+bYMD(workDay());}
+  function sameDay(b){const p=pre(b.fam),n=String(b.no||'').toUpperCase();return n===p||n.indexOf(p+'-')===0;}
+  function tup(no){try{return BT.get(no)||null;}catch(e){return null;}}
+  function rootOf(b){if(!b)return '';const t=tup(b.no),pf=P()[b.bid]||(t&&t.pf)||'';return String(pf||b.no);}
+  function rootD(R){const t=tup(R);if(t&&t.d)return String(t.d);const b=myB().find(x=>x.no===R);return b?String(b.d):'';}
+  function ageOf(R){const d=rootD(R),n=d?daysTo(d):null;return n===null?null:-n;}
+  window.p92Root=rootOf;
+  /* ① ➕ තව පැක් කළා */
+  const _m=bMore;
+  bMore=function(bid){try{const b=myB().find(x=>x.bid===bid);if(!b||!can(b.fam)||sameDay(b))return _m.apply(this,arguments);
+      const R=rootOf(b),T=myB().find(x=>x&&x.st!=='void'&&x.bid!==b.bid&&x.fam===b.fam&&sameDay(x)&&rootOf(x)===R&&bTot(x)>0);
+      if(T)return _m.call(this,T.bid);/* අද මේ කුඩු වලින් batch එකක් දැනටමත් → ඒකටම */
+      p92New(b,R);}catch(e){h14E(e,920);return _m.apply(this,arguments);}};
+  window.p92Old=function(bid){try{bd=null;}catch(e){}return _m.call(this,bid);};/* ↩️ කලින් විදිහට (ඒ batch එකටම) */
+  window.p92New=function(src,R){bNew();bd.fam=src.fam;let d=workDay();if(d>today())d=today();bd.d=d;bd.hm=1;bd.h2No=1;bd.pf=R;bd.p92src=src.bid;bd.raw=[];save();render();};
+  const _e=bEdit;bEdit=function(bid){const r=_e.apply(this,arguments);try{if(bd&&bd.bid===bid&&P()[bid])bd.pf=P()[bid];}catch(e){h14E(e,921)}return r;};
+  /* ② the new-batch screen: 📦 from which powder · 🥣 left · ⚠️ old */
+  const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);try{if(bd&&bd.pf){const box=$('bnewBody');if(box&&!$('p92top')){const R=String(bd.pf),t=tup(R),kl=t?num(t.kl):0,age=ageOf(R),no=bd.no||nextBatchNo(bd.fam,bd.d),src=bd.p92src&&!bd.bid?myB().find(x=>x.bid===bd.p92src):null;
+        box.insertAdjacentHTML('afterbegin',`<div class="card okbox" id="p92top">📦 <b>${esc(R)}</b> කුඩු වලින් ${bd.bid?'':'අද '}පැක් කරනවා → batch <b>${esc(no)}</b>${rootD(R)?` <span class="small">(හැදුවේ ${esc(dmy(rootD(R)).slice(0,5))})</span>`:''}
+          <div class="small">${kl>0?'🥣 PC එකේ ඉතුරු ≈ <b>'+esc(gTxt(kl))+'</b> · ':''}අමු ද්‍රව්‍ය ආයේ අඩු වෙන්නේ නැහැ — පැකට් වල කුඩු ${esc(R)} එකෙන් අඩු වෙනවා.</div>
+          ${age!==null&&age>=OLD?`<div class="warn small">⚠️ කුඩු දින <b>${age}</b>ක් පරණයි — පාට / සුවඳ බලලා පැක් කරන්න.</div>`:''}
+          ${src?`<div class="small" style="margin-top:4px"><a href="#" onclick="p92Old('${esc(src.bid)}');return false">↩️ නැහැ — ${esc(src.no)} එකටම එකතු කරන්න (කලින් විදිහ)</a></div>`:''}</div>`);}}}catch(e){h14E(e,922)}return r;};
+  /* ③ the batch message: pf · 🏠 */
+  const _sd=send;send=async function(k,body,label,quiet){
+    if(k!=='batch'||!body||!body.bid||!bd||!bd.pf||(bd.bid&&bd.bid!==body.bid))return _sd.apply(this,arguments);
+    if(!(Array.isArray(body.sz)&&body.sz.some(x=>num(x[1])>0))){toast('📦 පැකට් ගණන දාන්න','err');return false;}
+    const pf=String(bd.pf),bid=body.bid;try{body.pf=pf;body.hm=1;body.raw=[];}catch(e){}
+    const ok=await _sd.apply(this,arguments);
+    try{if(ok){const M=P();M[bid]=pf;const ks=Object.keys(M);if(ks.length>300)ks.slice(0,ks.length-300).forEach(i=>delete M[i]);save();}}catch(e){h14E(e,923)}return ok;};
+  /* ④ lists: button = 📦 අද පැක් කළා · rows show 🥣 left + the day batches · a linked batch is shown under its making */
+  function paint(){document.querySelectorAll('button[onclick^="bMore("]').forEach(btn=>{const m=/bMore\('([^']+)'\)/.exec(btn.getAttribute('onclick')||''),b=m&&myB().find(x=>x.bid===m[1]);if(!b||!can(b.fam)||btn.dataset.p92)return;btn.dataset.p92='1';
+      if(!sameDay(b)){btn.innerHTML='📦 අද පැක් කළා <small>(අද batch)</small>';btn.title='අද දවසේ අංකයෙන් අලුත් batch — කුඩු '+rootOf(b)+' එකෙන්';}});
+    document.querySelectorAll('.mk51r[data-bid]').forEach(row=>{if(row.dataset.p92)return;const b=myB().find(x=>x.bid===row.dataset.bid);if(!b)return;row.dataset.p92='1';const inf=row.querySelector('.small.muted');if(!inf)return;
+      const R=rootOf(b),t=tup(b.no);if(R!==b.no){inf.insertAdjacentHTML('beforeend',` · 🥣 කුඩු <b>${esc(R)}</b> එකෙන්`);return;}
+      const pl=t&&Array.isArray(t.pl)?t.pl:[],mine=myB().filter(x=>x.bid!==b.bid&&P()[x.bid]===b.no&&!pl.some(p=>p[0]===x.no)).map(x=>[x.no]);const L=pl.concat(mine);
+      if(t&&num(t.kl)>0)inf.insertAdjacentHTML('beforeend',` · 🥣 ඉතුරු <b>${esc(gTxt(t.kl))}</b>`);if(L.length)inf.insertAdjacentHTML('beforeend',` · 📦 ${L.map(x=>esc(x[0])).join(', ')}`);
+      const age=ageOf(R);if(age!==null&&age>=OLD&&t&&num(t.kl)>0)inf.insertAdjacentHTML('beforeend',` · ⚠️ දින ${age}`);});}
+  window.p92Paint=paint;
+  const _r=render;render=function(){const x=_r.apply(this,arguments);try{paint();}catch(e){h14E(e,924)}return x;};
+  /* ⑤ 📦 පැක් කළා on a NEW making while an older making of the same product still has powder → 🔀 / 📉 / ⏸️ */
+  function olds(b){try{return [...BT.values()].filter(t=>t&&t.n&&t.n!==b.no&&t.f===b.fam&&!t.pf&&t.s!=='void'&&num(t.kl)>0&&String(t.d||'')<String(b.d||'')).sort((a,c)=>String(a.d).localeCompare(String(c.d))).slice(0,4);}catch(e){return [];}}
+  const ASK={};
+  function askHtml(bid){const b=myB().find(x=>x.bid===bid);if(!b)return '';const O=olds(b).filter(t=>!(ASK[bid]||{})[t.n]);if(!O.length)return '';
+    return `<h3>🥣 ${esc(b.fam)} — පරණ කුඩු තාම ඉතුරුයි</h3><div class="small muted">අලුත් කුඩු පැක් කරන්න කලින්: පරණ එකේ ඉතුරු ටිකට මොකද වුණේ? (PC එකේ ගණන)</div>
+      ${O.map(t=>`<div class="card" style="margin:8px 0"><div><b>${esc(t.n)}</b> · හැදුවේ ${esc(dmy(String(t.d)).slice(0,5))} · 🥣 ඉතුරු <b>${esc(gTxt(t.kl))}</b></div>
+        <div class="grid2" style="margin-top:6px"><button class="btn light" onclick="p92Ans('${esc(bid)}','${esc(t.n)}','mix')">🔀 අලුත් එක්ක මිශ්‍ර කළා</button><button class="btn light" onclick="p92Ans('${esc(bid)}','${esc(t.n)}','waste')">📉 අපතේ ගියා</button></div>
+        <button class="btn light block" style="margin-top:6px" onclick="p92Ans('${esc(bid)}','${esc(t.n)}','')">⏸️ තාම තියෙනවා</button></div>`).join('')}
+      <button class="btn primary block" onclick="p92Go('${esc(bid)}')">➡️ ඉදිරියට — පැක් කරන්න</button>`;}
+  window.p92Ans=async function(bid,no,why){try{const t=tup(no);if(why){const g=Math.round(num(t&&t.kl));if(g>0){const nt=why==='mix'?'අලුත් '+((myB().find(x=>x.bid===bid)||{}).no||'')+' එක්ක':'පරණ කුඩු';
+          if(!(await send('kgone',{no,g,why,d:workDay(),nt,...(why==='mix'?{to:bid}:{})},`➖ ${no} කුඩු ${gTxt(g)} · ${why==='mix'?'🔀':'📉'}`)))return;toast(why==='mix'?'🔀 '+no+' — PC එකට යැව්වා':'📉 '+no+' — PC එකට යැව්වා');}}
+      (ASK[bid]=ASK[bid]||{})[no]=why||'keep';const h=askHtml(bid);if(h)sheet(h+`<button class="btn light block" onclick="sheet()">↩️ ආපහු</button>`);else p92Go(bid);}catch(e){h14E(e,925)}};
+  window.p92Go=function(bid){(ASK[bid]=ASK[bid]||{})._go=1;sheet();window.mk51Pack(bid);};
+  const _p=window.mk51Pack;if(typeof _p==='function')window.mk51Pack=function(bid){try{if(!(ASK[bid]||{})._go){const h=askHtml(bid);if(h){sheet(h+`<button class="btn light block" onclick="sheet()">↩️ ආපහු</button>`);return;}}}catch(e){h14E(e,926)}return _p.apply(this,arguments);};
+  try{const st=document.createElement('style');st.textContent='#p92top .warn{color:#b45309;margin-top:4px}';document.head.appendChild(st);}catch(e){}
+})();
+</script>
 </body>
 </html>
