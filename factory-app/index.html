@@ -1268,7 +1268,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='6.6.0';
+const FA_VER='6.6.2';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -6223,5 +6223,258 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
   try{const st=document.createElement('style');st.textContent='#p92top .warn{color:#b45309;margin-top:4px}';document.head.appendChild(st);}catch(e){}
 })();
 </script>
+<script>
+/* ================= app 6.6.1 · 102 🐞 📜 යැව්ව ඒවා → විස්තර: හැම පණිවිඩ වර්ගයකටම සැකිල්ලක් (owner 11 Dec 19:00 “oka hadanna”) =================
+   Before: sh66Det (app 6.3) guessed every message the same way → codes (g47 · rw · M1 · S7), internal ids (MMW…), grams as “900.00”,
+   values in the wrong column, half-empty rows, and the who / where / why rows missing (doc 102 §1–§2).
+   Now: one spec per message kind (≈ 42) — a Sinhala name · the rows that matter · tables with the right columns and units.
+   · ids → names (product · material · shop · book · batch) — an id that can't be named is never shown raw
+   · grams → “900 g” / “0.9 kg” · counts never get “.00” · money only gets 2 decimals
+   · a kind with no spec: no raw fields, only the label + a 🩺 note (h14E) so it gets a spec later
+   · the 📜 list chips use the same names
+   Display only — nothing sent, saved or counted changes (S.sent / outbox / PC untouched). */
+(function(){
+  const XD=/^\d{4}-\d{2}-\d{2}/;
+  const NM={bill:'🧾 බිල',fix:'✏️ බිල නිවැරදි / අවලංගු ඉල්ලීම',pay:'💰 ණය ගෙවීම',ret:'↩️ Return / Damage',move:'📦 විකුණුමක් නැතුව (පරණ)',take:'💸 ලාච්චුවෙන් ගත්තා',
+    order:'📋 ඇණවුම',odel:'🚚 ඇණවුම දුන්නා',note:'📝 මතක් කිරීම',nack:'✓ මතක් කිරීම ඉවරයි',batch:'🏷️ Batch',raw:'🌶️ ද්‍රව්‍ය ලැබුණා',buy:'🛒 මිලදී ගැනීම',
+    bst:'🏷️ Batch තත්ත්වය',price:'🏷️ මිල වෙනස් කිරීම',isfix:'✅ වැරැද්ද විසඳුවා',mcnt:'🔢 ද්‍රව්‍ය / ඇසුරුම් ගණන',ldone:'🛍️ මල්ල ඉවරයි',fcnt:'🔢 තොග ගණන',
+    fexp:'💸 වියදම',bpx:'💰 ගැනීම් වලට මිල',pkl:'📦 ඇසුරුම් ලැයිස්තුව',pkx:'🧹 ඇසුරුම් නමක් අයින්',nmat:'➕ අලුත් ද්‍රව්‍යය',rce:'📖 Recipe වෙනස් කිරීම',
+    lmfd:'📅 මල්ලේ MFD',wcnt:'🥣 කුඩු ගණන',sach:'🥡 කරි sachet',gmpd:'🧼 GMP වැඩේ කළා',bsp:'🪜 Batch අංශ පියවර',ladj:'✏️ මල්ලේ ඇත්ත ගණන',
+    mout:'➖ ද්‍රව්‍ය batch නැතුව ගියා',kgone:'➖ කුඩු පැක් නොකර ගියා',g47:'📤 බඩු යැව්වා (විකුණුමක් නැතුව)',fdw:'📅 දවසේ පඩි',fcs:'💰 Cost',fcc:'🧮 Cost ගණනය',
+    acal:'⚖️ තරාදි පරීක්ෂාව',amnt:'🔧 යන්ත්‍ර නඩත්තුව',faerr:'🩺 app වැරදි',back:'💾 Backup',bfull:'🔄 Batch විස්තර ඉල්ලීම'};
+  const PM={cash:'💵 Cash',credit:'📒 ණයට',part:'💵 කොටසක් (ඉතුරු ණයට)',cheque:'🏦 චෙක්',bank:'🏧 බැංකුවට',salary:'👷 පඩියෙන් අඩු'};
+  const TO={dshop:'🏪 කඩේට',home:'🏠 ගෙදරට',sample:'🎁 නියැදි / තෑගි',fdamage:'⚠️ Damage / කල් ඉකුත්',waste:'🗑️ නාස්ති / කුණු',spill:'💧 හැලුණා'};
+  const MK={exchange:'🔄 මාරු කර දුන්නා (Damage → අලුත්)',home:'🏠 ගෙදරට',sample:'🎁 නියැදි / තෑගි / ප්‍රවර්ධන',staff:'👷 සේවකයෙක් ගත්තා (පඩියෙන් අඩු)',fdamage:'⚠️ කම්හල ඇතුළේ Damage / කල් ඉකුත්'};
+  const TK={raw:'🧂 අමු ද්‍රව්‍ය',supplier:'🏪 සැපයුම්කරුට',wage:'👷 පඩි / අත්තිකාරම්',owner:'👤 මම ගත්තා (ගෙදරට)',other:'📝 වෙනත්'};
+  const BST={making:'🟡 හදමින්',ok:'🟢 හරි',hold:'🔴 නවත්වලා',done:'⚫ ඉවරයි',void:'❌ අවලංගුයි'};
+  const SN={W:'🏬 ගබඩාව',K:'🍳 කුස්සිය',G:'⚙️ ඇඹරුම්',P:'🥞 පපඩම්',X:'📦 පැක්'};
+  const NT={p:'පැකට් 1කට',c:'🃏 කාඩ් එකේ පොඩි පැකට් 1කට',n:'පැකට් N කට 1',b:'බණ්ඩලේකට 1',x:'batch එකට',h:'අතින්'};
+  const WHY={sell:'🛒 විකුණුවා',home:'🏠 ගෙදරට',staff:'👷 සේවකයෙක්ට',waste:'🗑️ නාස්ති / කුණු',spill:'💧 හැලුණා',other:'📝 වෙනත්',mix:'🔀 අලුත් කුඩු එක්ක මිශ්‍ර කළා',loss:'📉 අපතේ ගියා'};
+  const XT={el:'⚡ විදුලිය',gas:'🔥 ගෑස්',water:'💧 වතුර',mnt:'🔧 නඩත්තු',trn:'🚚 ප්‍රවාහන',tea:'☕ තේ / කෑම',cln:'🧹 පිරිසිදු / පොඩි බඩු',other:'➕ වෙනත්'};
+  const ISH={shop:'🏪 කඩෙන් ගත්තා / කඩේ ණයට',writer:'👤 ලියපු / ලොරි කෙනාගෙන් ගත්තා',told:'💬 කිව්වා (ආයෙ වෙන්නේ නැහැ)',ok:'✅ ප්‍රශ්නයක් නැහැ / අත්හැරියා',back:'↩️ කඩේට ආපහු දුන්නා',other:'✍️ වෙනත්'};
+  const OPN={save:'💾 Save කළා',del:'🗑️ මැකුවා',sw:'🔁 cost ක්‍රමය මාරු කළා',man:'✏️ මගේ cost',est:'💰 දළ මිල'};
+  const WHEN={am:'🌅 උදේ',pm:'🌙 හවස'};
+  /* ---------- formatting ---------- */
+  const E=v=>esc(v);
+  const isNum=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&Number.isFinite(Number(v));
+  const nf=(v,mx)=>isNum(v)?Number(v).toLocaleString('en-US',{maximumFractionDigits:mx===undefined?3:mx}):'';
+  const m2=v=>isNum(v)?Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+  const rs=v=>isNum(v)?money(v):'';
+  const gT=g=>{if(!isNum(g))return '';const n=Number(g);return Math.abs(n)>=1000?nf(n/1000,3)+' kg':nf(n,1)+' g';};
+  const kgT=k=>isNum(k)?nf(k,3)+' kg':'';
+  const dT=d=>{d=String(d||'');if(!XD.test(d))return E(d);const t=d.slice(0,10),h=d.length>11?d.slice(11,16):'';let w='';try{w=t===today()?' (අද)':t===addDays(today(),-1)?' (ඊයේ)':'';}catch(e){}return E(t+(h?' '+h:''))+w;};
+  const looksId=s=>/^[A-Za-z0-9_-]{2,}$/.test(String(s||''))&&!/^\d+(\.\d+)?$/.test(String(s));
+  const pN=(id,r)=>{if(!id)return '';try{const p=P().find(x=>x[0]===id);if(p&&p[1])return p[1];}catch(e){}
+    const np=r&&Array.isArray(r.np)?r.np.find(x=>x[0]===id):null;if(np&&np[1])return np[1];
+    try{const n=(S.newProds||[]).find(x=>x.id===id);if(n&&n.name)return n.name;}catch(e){}return looksId(id)?'❓ නොදන්නා භාණ්ඩයක්':String(id);};
+  const pW=id=>{try{return isW(P().find(x=>x[0]===id));}catch(e){return false;}};
+  const mOf=x=>{if(!x)return null;try{return MT().find(m=>m[0]===x)||mtByName(x)||null;}catch(e){return null;}};
+  const mN=x=>{const m=mOf(x);if(m&&m[1])return m[1];return looksId(x)?'❓ නොදන්නා ද්‍රව්‍යයක්':String(x||'');};
+  /* a material amount in its base unit (g, or a count) → “900 g” / “0.9 kg” / “12 ක්” / “1.5 L” */
+  const mQ=(x,base)=>{if(!isNum(base))return '';const m=mOf(x),u=m&&m[3];if(u==='ගණන')return nf(base)+' ක්';if(u&&u!=='kg'&&u!=='g')return nf(Number(base)/1000,3)+' '+E(u);return gT(base);};
+  /* a material amount already in its own unit (kg / count) */
+  const mU=(x,v)=>{if(!isNum(v))return '';const m=mOf(x),u=m&&m[3];return nf(v)+' '+(u==='ගණන'?'ක්':E(u||'kg'));};
+  const cN=(id,fb)=>{try{const c=cust(id);if(c&&c[1])return c[1];}catch(e){}return fb?String(fb):(id?'❓ නොදන්නා කඩයක්':'');};
+  const shop=r=>r.c?cN(r.c,r.cn):r.cn?('🆕 '+r.cn):'🚶 නම නැති කෙනෙක්';
+  const bkN=id=>{try{return bookName(id)||'';}catch(e){return '';}};
+  const lotMat=no=>{try{const l=faLots().find(x=>x.no===no);return l?l.mat:'';}catch(e){return '';}};
+  const bNo=bid=>{try{const b=myB().find(x=>x.bid===bid);return b?b.no:'';}catch(e){return '';}};
+  const asN=id=>{try{const a=(AS()||[]).find(x=>x[0]===id);return a?a[1]:'';}catch(e){return '';}};
+  const lbl=uid=>{const x=(S.sent||[]).find(s=>s.uid===uid);return x?x.label:'';};
+  const yes=v=>!!v&&v!=='0';
+  /* ---------- the specs: r = the record → {kv:[[label, html]], t:[[title, headers, rows, alignNumbers]]} ---------- */
+  const T=(title,H,R)=>[title,H,R];
+  const billParts=(r,pre)=>{pre=pre||'';const kv=[],t=[],p=r.pay&&typeof r.pay==='object'?r.pay:{};
+    kv.push(['කඩේ',E(shop(r))+(yes(r.staff)?' <span class="muted">· 👷 සේවක බිලක්</span>':'')]);
+    if(r.book)kv.push(['පොත',E(bkN(r.book)||'📒 පොතක්')+(num(r.no)?' · #'+E(r.no):'')]);else if(num(r.no))kv.push(['බිල් අංකය','#'+E(r.no)]);
+    if(!r.c&&r.cn){if(r.cr)kv.push(['Route',E(r.cr)]);if(r.cv)kv.push(['ගම',E(r.cv)]);if(r.cph)kv.push(['Phone',E(r.cph)]);}
+    if(isNum(r.est))kv.push(['බිලේ එකතුව','<b>'+E(rs(r.est))+'</b>']);
+    if(p.m)kv.push(['ගෙවූ විදිහ',E(PM[p.m]||p.m)]);
+    if(num(p.amt)>0&&p.m!=='cash')kv.push(['ලැබුණු මුදල',E(rs(p.amt))]);
+    if(p.no)kv.push(['චෙක් අංකය',E(p.no)]);if(p.bank)kv.push(['බැංකුව',E(p.bank)]);if(p.cd)kv.push(['චෙක් දිනය',dT(p.cd)]);if(p.ph)kv.push(['චෙක් photo','📷 ✓']);
+    if(r.prom)kv.push(['ඉතුරු බඩු දෙන දවස',dT(r.prom)]);if(r.note)kv.push(['සටහන',E(r.note)]);
+    const it=Array.isArray(r.it)?r.it:[];if(it.length)t.push(T(pre+'බඩු',['භාණ්ඩය','ගණන','මිල','එකතුව'],it.map(x=>{const w=pW(x[0]),q=num(x[1]),f=num(x[2]),pr=num(x[3]);
+      return [E(pN(x[0],r))+(f>0?` <span class="muted">(+${E(nf(f))} free)</span>`:''),w?E(kgT(q)):E(nf(q)),E(m2(pr)),E(m2(Math.round(q*pr*100)/100))];})));
+    const lt=Array.isArray(r.later)?r.later:[];if(lt.length)t.push(T(pre+'පස්සේ දෙන බඩු',['භාණ්ඩය','ගණන','මිල'],lt.map(x=>[E(pN(x[0],r)),E(nf(x[1])),E(m2(x[2]))])));
+    return {kv,t};};
+  const SP={
+    bill:r=>billParts(r),
+    fix:r=>{const kv=[['ඉල්ලීම',r.act==='void'?'❌ බිල අවලංගු කරන්න':'✏️ බිල නිවැරදි කරන්න']];const o=lbl(r.ref);kv.push(['මුල් බිල',o?E(o):'—']);if(r.why)kv.push(['හේතුව',E(r.why)]);
+      if(r.nb&&typeof r.nb==='object'){const b=billParts(r.nb,'අලුත් ');return {kv:kv.concat(b.kv.map(x=>['අලුත් · '+x[0],x[1]])),t:b.t};}return {kv,t:[]};},
+    pay:r=>{const kv=[['කඩේ',E(shop(r))],['ලැබුණු මුදල','<b>'+E(rs(r.amt))+'</b>'],['ගෙවූ විදිහ',E(PM[r.m]||r.m||'')]];
+      if(r.no)kv.push(['චෙක් අංකය',E(r.no)]);if(r.bank)kv.push(['බැංකුව',E(r.bank)]);if(r.cd)kv.push(['චෙක් දිනය',dT(r.cd)]);if(r.ref)kv.push(['බැංකු Ref',E(r.ref)]);if(r.ph)kv.push(['චෙක් photo','📷 ✓']);
+      if(num(r.old)>0)kv.push(['📒 පරණ පොතේ ණයට',E(rs(r.old))]);if(!r.c&&r.cn){if(r.cr)kv.push(['Route',E(r.cr)]);if(r.cv)kv.push(['ගම',E(r.cv)]);if(r.cph)kv.push(['Phone',E(r.cph)]);}
+      const t=[];if(Array.isArray(r.al)&&r.al.length){let ob=[];try{ob=v463Ob(r.c);}catch(e){}t.push(T('තෝරපු බිල්',['බිල','ගාණ'],r.al.map(a=>{const b=ob.find(y=>y[0]===a[0]);return [E(b&&b[1]?b[1]:'📒 බිලක්'),E(m2(a[1]))];})));}
+      return {kv,t};},
+    ret:r=>({kv:[['කඩේ',E(shop(r))],['සල්ලි',yes(r.cash)?'💵 සල්ලි ආපහු දුන්නා':'📒 ණයෙන් අඩු කරනවා'],isNum(r.est)?['වටිනාකම',E(rs(r.est))]:null,r.note?['සටහන',E(r.note)]:null],
+      t:[T('ආපහු ගත්ත බඩු',['භාණ්ඩය','ගණන','තත්ත්වය'],(r.it||[]).map(x=>[E(pN(x[0],r)),pW(x[0])?E(kgT(x[1])):E(nf(x[1])),x[2]==='damage'?'⚠️ Damage':'✅ හොඳ']))]}),
+    move:r=>({kv:[['මොකද',E(MK[r.kind]||r.kind||'')],r.c?['කඩේ',E(cN(r.c))]:null,r.staff?['සේවකයා',E(r.staff)]:null,r.note?['සටහන',E(r.note)]:null],
+      t:[T('දුන්න බඩු',['භාණ්ඩය','ගණන'],(r.it||[]).map(x=>[E(pN(x[0],r)),E(nf(x[1]))])),T('↩️ ආපහු ගත්ත (Damage)',['භාණ්ඩය','ගණන'],(r.back||[]).map(x=>[E(pN(x[0],r)),E(nf(x[1]))]))]}),
+    take:r=>({kv:[['ගාණ','<b>'+E(rs(r.amt))+'</b>'],['මොකටද',E(TK[r.kind]||r.kind||'')],r.who?['කාටද',E(r.who)]:null,r.reason?['හේතුව / සටහන',E(r.reason)]:null],t:[]}),
+    order:r=>({kv:[['කඩේ',E(shop(r))],r.prom?['දෙන දවස',dT(r.prom)]:null,num(r.adv)>0?['අත්තිකාරම',E(rs(r.adv))]:null],
+      t:[T('ඇණවුම් බඩු',['භාණ්ඩය','ගණන','මිල'],(r.it||[]).map(x=>[E(pN(x[0],r)),E(nf(x[1])),isNum(x[2])?E(m2(x[2])):'—']))]}),
+    odel:r=>({kv:[['කඩේ',E(cN(r.c))]],t:[T('දුන්න බඩු',['භාණ්ඩය','ගණන'],(r.it||[]).map(x=>[E(pN(x[0],r)),E(nf(x[1]))]))]}),
+    note:r=>({kv:[['සටහන',E(r.text||'')],r.due?['කවදාට',dT(String(r.due).replace('T',' '))]:null,yes(r.urgent)?['','🔴 හදිසි']:null,r.ph?['Photo','📷 ✓']:null],t:[]}),
+    nack:r=>({kv:[],t:[]}),
+    batch:r=>{const lu=Array.isArray(r.lu)?r.lu:null,raw=Array.isArray(r.raw)?r.raw:[];
+      return {kv:[['Batch අංකය','<b>'+E(r.no||'')+'</b>'],['භාණ්ඩය',E(r.fam||'')],r.pk?['පැක් කළේ',dT(r.pk)]:null,r.x||r.exp?['EXP',dT(r.x||r.exp)]:null,
+        num(r.kg)>0?['අමු ද්‍රව්‍ය',E(kgT(r.kg))]:null,num(r.ok)>0?['හැදුණු කුඩු',E(kgT(r.ok))]:null,r.od?['ඉවර වුණේ',dT(r.od)]:null,r.st?['තත්ත්වය',E(BST[r.st]||r.st)]:null,
+        r.why?['වෙනස් කළ හේතුව',E(r.why)]:null,r.nt?['සටහන',E(r.nt)]:null],
+        t:[T('පැකට්',['Size','පැකට්'],(r.sz||[]).filter(x=>Array.isArray(x)).map(x=>[E(pN(x[0],r)),E(nf(x[1]))])),
+           lu?T('ද්‍රව්‍ය මලු',['මල්ල','ද්‍රව්‍යය','ප්‍රමාණය'],lu.map(x=>[E(x[0]),E(mN(lotMat(x[0]))||'—'),E(mQ(lotMat(x[0]),x[1]))])):
+              T('ද්‍රව්‍ය මලු',['මල්ල','ද්‍රව්‍යය'],raw.map(n=>Array.isArray(n)?n[0]:n).filter(Boolean).map(n=>[E(n),E(mN(lotMat(n))||'—')]))]};},
+    raw:r=>({kv:[['Lot අංකය','<b>'+E(r.no||'')+'</b>'],['ද්‍රව්‍යය',E(mN(r.mat))],['ප්‍රමාණය',E(nf(r.q))+' '+E(r.u||'kg')],r.sn?['සැපයුම්කරු',E(r.sn)]:null,r.inv?['බිල් අංකය',E(r.inv)]:null,
+      r.exp?['EXP',dT(r.exp)]:null,num(r.b)>0?['මලු ගණන',E(nf(r.b))]:null,r.nt?['සටහන',E(r.nt)]:null],t:[]}),
+    buy:r=>{const p=r.pay&&typeof r.pay==='object'?r.pay:{};const kv=[['සැපයුම්කරු',E(r.sn||'')],r.inv?['බිල් අංකය',E(r.inv)]:null,num(r.tot)>0?['එකතුව','<b>'+E(rs(r.tot))+'</b>']:null];
+      if(p.m)kv.push(['ගෙවීම',E(PM[p.m]||p.m)+(num(p.amt)>0&&p.m!=='cash'?' · '+E(rs(p.amt)):'')]);if(p.no)kv.push(['චෙක් අංකය',E(p.no)]);if(p.d)kv.push(['චෙක් දිනය',dT(p.d)]);
+      (Array.isArray(r.px)?r.px:[]).forEach(x=>{if(x&&typeof x==='object'&&num(x.a)>0)kv.push(['තව ගෙවීමක්',E(PM[x.m]||x.m||'')+' · '+E(rs(x.a))+(x.cq?' · #'+E(x.cq):'')]);});
+      if(r.nt)kv.push(['සටහන',E(r.nt)]);
+      return {kv,t:[T('ද්‍රව්‍ය / ඇසුරුම්',['නම','ප්‍රමාණය','ඒකක මිල','එකතුව'],(r.it||[]).map(x=>[E(mN(x[0]))+(x[5]?` <span class="muted">· ${E(x[5])}</span>`:''),E(nf(x[1]))+' '+(x[2]==='ගණන'?'ක්':E(x[2]||'')),num(x[3])>0?E(m2(x[3])):'—',num(x[4])>0?E(m2(x[4])):'—']))]};},
+    bst:r=>({kv:[['Batch',E(r.no||'')],['තත්ත්වය',E(BST[r.st]||r.st||'')],yes(r.rc)?['','📢 Recall']:null,r.why?['හේතුව',E(r.why)]:null],t:[]}),
+    price:r=>r.undo?{kv:[['ඉල්ලීම','↩️ කලින් මිල ආපහු දාන්න']],t:[]}:
+      {kv:[r.from?['ඉඳන්',dT(r.from)]:null],t:[T('අලුත් මිල',['භාණ්ඩය','තොග මිල','MRP'],(r.it||[]).map(x=>[E(pN(x[0],r)),isNum(x[1])?E(m2(x[1])):'—',isNum(x[2])?E(m2(x[2])):'—']))]},
+    isfix:r=>({kv:[['කළේ',E(ISH[r.how]||r.how||'')],r.note?['සටහන',E(r.note)]:null],t:[]}),
+    mcnt:r=>({kv:[r.w?['වෙලාව',E(WHEN[r.w]||r.w)]:null,yes(r.op)?['','📋 ආරම්භක ගණන (පළමු පාර)']:null,r.nt?['සටහන',E(r.nt)]:null],
+      t:[T('ගණන් කළා',['ද්‍රව්‍යය','ගණන','හේතුව'],(r.it||[]).map(x=>[E(mN(x[0])),E(mU(x[0],x[1])),x[2]&&typeof x[2]==='object'&&x[2].r?E(x[2].r):'']))]}),
+    ldone:r=>({kv:[['මල්ල',E(r.no||'')],['',yes(r.on)?'✅ මල්ල ඉවරයි':'↩️ ආපහු — ඉවර නැහැ']],t:[]}),
+    fcnt:r=>{const ps=new Map((Array.isArray(r.ps)?r.ps:[]).map(x=>[x[0],num(x[1])])),wy=r.wy&&typeof r.wy==='object'?r.wy:{};
+      return {kv:[yes(r.op)?['','📋 ආරම්භක තොගය (පළමු පාර)']:null,r.nt?['සටහන',E(r.nt)]:null],
+        t:[T('ගණන් කළා',['භාණ්ඩය','ගණන්','System','වෙනස'],(r.it||[]).map(x=>{const q=num(x[1]),s=ps.has(x[0])?ps.get(x[0]):null,df=s===null?null:q-s;
+          return [E(pN(x[0],r))+(wy[x[0]]?` <span class="muted">· ${E(wy[x[0]])}</span>`:''),E(nf(q)),s===null?'—':E(nf(s)),df===null?'—':(df>0?'+':'')+E(nf(df))];}))]};},
+    fexp:r=>({kv:[['වියදම',E(XT[r.kd]||r.kd||'')],['ගාණ','<b>'+E(rs(r.amt))+'</b>'],r.nt?['සටහන',E(r.nt)]:null],t:[]}),
+    bpx:r=>{let e=null;try{e=((S.cfg&&S.cfg.np)||[]).find(z=>z[0]===r.p)||null;}catch(er){}const I=e&&Array.isArray(e[3])?e[3]:[];
+      return {kv:[e&&e[2]?['සැපයුම්කරු',E(e[2])]:null,e&&e[1]?['ගත්ත දවස',dT(e[1])]:null],t:[T('මිල දාපු ද්‍රව්‍ය',['ද්‍රව්‍යය','ප්‍රමාණය','එකතුව'],(r.it||[]).map(x=>{const i=I.find(z=>z[0]===x[0]);
+        return [i?E(mN(i[1])):'පේළිය #'+E(num(x[0])+1),i?E(nf(i[2]))+' '+(i[3]==='ගණන'?'ක්':E(i[3]||'kg')):'—',E(m2(x[1]))];}))]};},
+    pkl:r=>({kv:[['භාණ්ඩය',E(pN(r.pid,r))]],t:[T('ඇසුරුම්',['ඇසුරුම','කොහොමද','ගණන'],(r.L||[]).map(x=>[E(x[0]?mN(x[0]):(x[3]||'—')),E(NT[x[1]]||x[1]||''),E(nf(x[2]))]))]}),
+    pkx:r=>({kv:[['අයින් කළේ',E((r.ids||[]).map(mN).join(', '))]],t:[]}),
+    nmat:r=>({kv:[['නම','<b>'+E(r.n||'')+'</b>'],['වර්ගය',r.kd==='p'?'📦 ඇසුරුම්':'🌶️ අමු ද්‍රව්‍ය'],r.u?['ඒකකය',E(r.u)]:null,r.bu?['',E(r.bu)+' 1 ≈ '+E(nf(r.bv))+' '+E(r.u||'')]:null,
+      num(r.mn)>0?['අවම තොගය',E(nf(r.mn))+' '+E(r.u||'')]:null,r.q?['සටහන',E(r.q)]:null],
+      t:[T('පාවිච්චි වෙන භාණ්ඩ',['භාණ්ඩය','කොහොමද','ගණන'],(r.L||[]).map(x=>[E(pN(x[0],r)),E(NT[x[1]]||x[1]||''),E(nf(x[2]))]))]}),
+    rce:r=>({kv:[['Recipe','<b>'+E(r.n||'')+'</b>'],r.why?['හේතුව',E(r.why)]:null],
+      t:[T('අමු ද්‍රව්‍ය',['ද්‍රව්‍යය','ප්‍රමාණය','සටහන'],(r.l||[]).map(x=>[E(mN(x[0])),E(nf(x[1])),E(x[2]||'')])),
+         T('ඇසුරුම්',['ඇසුරුම','ප්‍රමාණය','සටහන'],(r.p||[]).map(x=>[E(mN(x[0])),E(nf(x[1])),E(x[2]||'')])),
+         T('පියවර',['පියවර'],(r.s||[]).map((x,i)=>[E((i+1)+'. '+(Array.isArray(x)?x[1]:x))]))]}),
+    lmfd:r=>({kv:[['මල්ල',E(r.no||'')],['MFD','<b>'+dT(r.mfd)+'</b>']],t:[]}),
+    wcnt:r=>({kv:[r.w?['වෙලාව',E(WHEN[r.w]||r.w)]:null,r.nt?['සටහන',E(r.nt)]:null],t:[T('කුඩු',['භාණ්ඩය','kg'],(r.it||[]).map(x=>[E(x[0]),E(kgT(x[1]))]))]}),
+    sach:r=>({kv:[['මොකද',r.t==='c'?'🔢 sachet ගණන් කළා':'🥡 sachet හැදුවා'],['Sachet','<b>'+E(nf(r.n))+'</b>'],r.w?['වෙලාව',E(WHEN[r.w]||r.w)]:null,r.nt?['සටහන',E(r.nt)]:null],t:[]}),
+    gmpd:r=>({kv:[r.nt?['සටහන',E(r.nt)]:null],t:[]}),
+    bsp:r=>{const done=num(r.o)>0;return {kv:[['Batch',E(r.no||'')],['භාණ්ඩය',E(r.fam||'')],['අංශය',E(SN[r.s]||r.s||'')],num(r.i)>0?['දාපු',E(kgT(r.i))]:null,
+        ['හැදුණු',done?E(kgT(r.o))+(r.w===0?' (≈)':' ⚖️'):'▶️ පටන් ගත්තා විතරයි'],r.sd?['පටන් ගත්තේ',dT(r.sd)]:null,done&&r.d?['ඉවර වුණේ',dT(r.d)]:null,
+        Array.isArray(r.wk)&&r.wk.length?['සේවකයෝ',E(r.wk.join(', '))]:null,r.n?['සටහන',E(r.n)]:null],
+        t:[T('සටහන්',['දිනය','සටහන'],(Array.isArray(r.lg)?r.lg:[]).map(x=>[dT(x[0]),E(x[1]||'')]))]};},
+    ladj:r=>({kv:[['මල්ල',E(r.no||'')],['ඇත්තටම තියෙන්නේ','<b>'+E(mQ(lotMat(r.no),r.q))+'</b>'],r.why?['හේතුව',E(r.why)]:null],t:[]}),
+    mout:r=>({kv:[['ද්‍රව්‍යය',E(mN(r.n))],['ප්‍රමාණය','<b>'+E(mQ(r.n,r.q))+'</b>'],['හේතුව',E(WHY[r.why]||r.why||'')],['මල්ල',r.lot?E(r.lot):'🤖 පරණම මල්ලෙන්'],r.nt?['සටහන',E(r.nt)]:null],t:[]}),
+    kgone:r=>({kv:[['Batch',E(r.no||'')],['කුඩු','<b>'+E(gT(r.g))+'</b>'],['හේතුව',E(WHY[r.why]||r.why||'')],r.to?['අලුත් batch',E(bNo(r.to)||'—')]:null,r.nt?['සටහන',E(r.nt)]:null],t:[]}),
+    g47:r=>{const st=!!r.staff;return {kv:[['කොහෙටද',st?'👷 සේවකයෙක් ගත්තා':E(TO[r.to]||r.to||'')],['කොහෙන්ද',r.src==='lorry'?'🚚 ලොරියෙන්':'🏭 කම්හලෙන්'],
+        st?['සේවකයා','<b>'+E(r.staff)+'</b>']:null,st?['ගෙවීම',r.pay==='cash'?'💵 සල්ලි දුන්නා':'👷 පඩියෙන් අඩු වෙනවා']:null,r.note?['සටහන',E(r.note)]:null],
+        t:[T('බඩු',['භාණ්ඩය','ගණන'],(r.it||[]).map(x=>[E(pN(x[0],r)),E(nf(x[1]))])),
+           T('අමු ද්‍රව්‍ය',['ද්‍රව්‍යය','ප්‍රමාණය','මල්ල'],(r.rw||[]).map(x=>{const id=x[3]||x[0];return [E(mN(x[3]&&mOf(x[3])?x[3]:x[0])),E(mQ(id,x[1])),x[2]?E(x[2]):'🤖 පරණම'];}))]};},
+    fdw:r=>({kv:[['සේවකයා','<b>'+E(r.emp||'')+'</b>'],['ගාණ',E(rs(r.amt))],r.s?['අංශය',E(SN[r.s]||r.s)]:null],t:[]}),
+    fcs:r=>{const kv=[['කළේ',E(OPN[r.op]||r.op||'')]];if(r.pid)kv.push(['භාණ්ඩය',E(pN(r.pid,r))]);if(r.op==='sw')kv.push(['දැන්',r.w==='m'?'✏️ මගේ cost':'🤖 system cost']);
+      return {kv,t:r.op==='est'?[T('දළ මිල',['ද්‍රව්‍යය','මිල'],(r.L||[]).map(x=>[E(mN(x[0])),E(m2(x[1]))]))]:[]};},
+    fcc:r=>{const c=r.c&&typeof r.c==='object'?r.c:{};return {kv:[['කළේ',E(OPN[r.op]||r.op||'')],c.n?['ගණනය',E(c.n)]:null,c.pid?['භාණ්ඩය',E(pN(c.pid,r))]:null,yes(r.ap)?['','✏️ භාණ්ඩයේ cost එකට දාන්න']:null],t:[]};},
+    acal:r=>({kv:[['තරාදිය',E(asN(r.a)||'—')],['පරීක්ෂා බර',E(nf(r.std))],['පෙන්නපු අගය',E(nf(r.rd))],['ප්‍රතිඵලය',yes(r.ok)?'✅ හරි':'❌ වැරදියි'],r.nt?['සටහන',E(r.nt)]:null],t:[]}),
+    amnt:r=>r.kd==='down'?{kv:[['යන්ත්‍රය',E(asN(r.a)||'—')],['','⛔ නැවතුණා'],['පැය',E(nf(r.h))],r.w?['හේතුව',E(r.w)]:null],t:[]}:
+      {kv:[['යන්ත්‍රය',E(asN(r.a)||'—')],['කළ දේ',E(r.w||'')],num(r.amt)>0?['වියදම',E(rs(r.amt))]:null,r.nx?['ඊළඟ service',dT(r.nx)]:null],t:[]},
+    faerr:r=>({kv:[],t:[]}),back:r=>({kv:[],t:[]}),bfull:r=>({kv:[],t:[]})};
+  const kName=k=>NM[k]||'📝 වෙනත්',kShort=k=>kName(k).replace(/\s*\([^)]*\)\s*$/,'');
+  const NOSPEC=new Set();
+  /* ---------- tables (same look as before · full rows · 15 then “තව”) ---------- */
+  const OPEN={};let LAST=null;const WR=new Set(['සටහන','තත්ත්වය','කොහොමද','ද්‍රව්‍යය','ඇසුරුම','බිල','පියවර','මල්ල']);
+  function tblH(uid,i,[title,H,R]){if(!R||!R.length)return '';const id=uid+'|'+i,more=R.length>15&&!OPEN[id],RR=more?R.slice(0,15):R;
+    return `<div class="cs65h">${E(title)} (${R.length})</div><table class="cs65t p102t"><thead><tr>${H.map(h=>`<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${RR.map(r=>`<tr>${H.map((h,j)=>`<td${WR.has(h)?' class="w"':''}>${r[j]===undefined||r[j]===null?'':r[j]}</td>`).join('')}</tr>`).join('')}</tbody></table>${more?`<button class="btn light block" onclick="p102All('${E(id)}')">තව ${R.length-15}ක් ›</button>`:''}`;}
+  window.p102All=function(id){OPEN[id]=1;if(LAST)LAST();};
+  const kvH=L=>`<div class="hx66kv">${L.filter(x=>x&&x[1]!==''&&x[1]!==undefined&&x[1]!==null).map(([k,v])=>`<div><span>${E(k)}</span><b>${v}</b></div>`).join('')}</div>`;
+  /* ---------- the detail sheet ---------- */
+  window.sh66Det=function(uid){try{LAST=()=>sh66Det(uid);const x=(S.sent||[]).find(s=>s.uid===uid);if(!x)return;const k=String(x.k||''),r=x.rec&&typeof x.rec==='object'?x.rec:{};
+      let s={kv:[],t:[]};const f=SP[k];
+      if(f){try{s=f(r)||s;}catch(e){h14E(e,1021);s={kv:[],t:[]};}}else if(!NOSPEC.has(k)){NOSPEC.add(k);try{h14E(new Error('102 no detail spec: '+k),1020);}catch(e){}}
+      const head=[['වර්ගය',E(kName(k))],['දිනය',dT(x.d||r.d||'')],['යැව්වේ',E(fmtAt(x.at,true))],['☁️ ගියේ',x.up?E(fmtAt(x.up,true)):'']];
+      sheet(`<h3>${E(x.label||kName(k))}</h3>${kvH(head.concat(s.kv||[]))}${(s.t||[]).map((t,i)=>tblH(uid,i,t)).join('')}${f?'':'<div class="small muted" style="margin-top:8px">මේ වර්ගයට වැඩි විස්තර නැහැ — උඩ තියෙන නම බලන්න.</div>'}<button class="btn ghost block" onclick="sheet()">වහන්න</button>`);
+      try{const p=document.querySelector('#sheetX .panel');if(p)p.scrollTop=0;}catch(e){}}catch(e){h14E(e,1022);}};
+  /* ---------- 📜 list chips: the same names ---------- */
+  {const _rh=renderHistory;renderHistory=function(){const r=_rh.apply(this,arguments);try{document.querySelectorAll('#historyBody .hxs66c .chip').forEach(c=>{const m=/sh66K\('([^']*)'\)/.exec(c.getAttribute('onclick')||'');if(!m||!m[1])return;const n=/\((\d+)\)\s*$/.exec(c.textContent);c.textContent=kShort(m[1])+(n?' ('+n[1]+')':'');});}catch(e){h14E(e,1023);}return r;};}
+  try{const st=document.createElement('style');st.textContent='.p102t td.w{white-space:normal}.p102t td .muted{font-size:12px}';document.head.appendChild(st);}catch(e){}
+  window.p102={NM,SP,kName,gT,mQ,nf};
+})();
+</script>
+
+<script>
+/* ================= app 6.6.2 · 104 🐞 පොඩි වැරදි වටය (owner 11 Dec 19:14 “thava thiyana bug hoyala hadanna” · 19:15 “ganan mila ekathuva … hariyata ganata visthra okkoma thiyanna oni”) =================
+   Found with a copy of the real data (t104: every screen · every 📜 කලින් bill · phone ↔ PC figures):
+   ① 📜 කලින් → 🧾 කඩ බිල: the bill's round-off / paper-slip difference (වට කිරීම) was not shown, so lines − Discount − Return ≠ බිලේ ගාණ
+      (9 of 336 real bills: −2 · −10 · −125 · +483.75 …). Now one row: “✂️ වට කිරීම” (−) or “✍️ කොළේ ගාණට” (+) — worked out from the PC's own numbers.
+   ② 📜 යැව්ව ඒවා → 🧾 බිල (6.6.1): Discount and round-off rows (est = lines − Discount − වට කිරීම, as billCalc).
+   ③ Codes shown as words: cash / cheque / bank · factory / lorry · dshop / dad / fdamage / home … → Sinhala (📜 කලින් payments, 📤 ගිය බඩු, pick lists).
+   ④ System bill numbers: “#247 BILL-20261210-003” → “#247” · “#17 F-20261210-001” → “#17” · a bill with no book number → “🧾 10.12” ·
+      OLD-DEBT-… → “📒 පරණ පොතේ ණය” · OLD-DEBT-CHQ-… → “🏦 පරණ චෙක් ණය”.
+   ⑤ Ages “101d” → “දින 101” (📒 කඩ ණය · 💰 ණය ගෙවීම බිල් ලැයිස්තුව).
+   ⑥ “10,649 ගණන” → “10,649 ක්” (ගණන unit after a number).
+   ⑦ Detail sheets: a “මිල” column that is “—” on every row is hidden (📤 ගිය බඩු) · a table with no rows says so instead of an empty header.
+   Display only: nothing that is sent, saved or counted changes — text nodes are reworded after they are drawn (inputs / textareas / scripts never touched). */
+(function(){
+  const XD=/^\d{4}-\d{2}-\d{2}/;
+  /* ---------- words: a whole text node that is only a code ---------- */
+  const W={cash:'💵 Cash',cheque:'🏦 චෙක්',bank:'🏧 බැංකු',credit:'📒 ණයට',part:'💵 කොටසක්',salary:'👷 පඩියෙන්',factory:'🏭 කම්හල',lorry:'🚚 ලොරිය',
+    dshop:'🏪 කඩේට',dad:'👤 තාත්තාට',home:'🏠 ගෙදරට',sample:'🎁 නියැදි / තෑගි',fdamage:'⚠️ Damage / කල් ඉකුත්',waste:'🗑️ නාස්ති / කුණු',spill:'💧 හැලුණා',
+    exchange:'🔄 මාරු කර දුන්නා',staff:'👷 සේවකයෙක්',shop:'🏪 කඩේට',owner:'👤 මම ගත්තා',supplier:'🏪 සැපයුම්කරුට',wage:'👷 පඩි / අත්තිකාරම්'};
+  const CODE=new RegExp('^(\\s*)(?:(\\S{1,3})\\s)?('+Object.keys(W).join('|')+')(\\s*)$');
+  const LEAD=/^(cash|cheque|bank)(\s·\s)/;
+  const dm=(y,m,d)=>d+'.'+m;
+  function words(t,inAge){let s=t;
+    const m=CODE.exec(s);if(m&&(!m[2]||/[^\w\s]/.test(m[2])))return m[1]+W[m[3]]+m[4];
+    s=s.replace(LEAD,(a,c,sep)=>W[c]+sep);
+    s=s.replace(/\bOLD-DEBT-CHQ-[A-Za-z0-9-]+/g,'🏦 පරණ චෙක් ණය').replace(/\bOLD-DEBT-[A-Za-z0-9-]+/g,'📒 පරණ පොතේ ණය');
+    s=s.replace(/(#\d+)\s+(?:BILL-|F-)?\d{8}-\d{2,}\b/g,'$1');
+    s=s.replace(/\b(?:BILL-|F-)(\d{4})(\d{2})(\d{2})-\d{2,}\b/g,(a,y,mo,d)=>'🧾 '+dm(y,mo,d));
+    s=s.replace(/^(\s*)(\d{4})(\d{2})(\d{2})-\d{2,}(\s*)$/,(a,p,y,mo,d,q)=>p+'🧾 '+dm(y,mo,d)+q);
+    if(inAge)s=s.replace(/\b(\d{1,4})d\b/g,'දින $1');
+    s=s.replace(/(\d)\s?ගණන(?=$|[\s·,—|)\]])/g,'$1 ක්');
+    return s;}
+  const SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|SVG|PATH)$/;
+  function fixText(root){try{if(!root)return;if(root.nodeType===3){const p=root.parentElement;if(!p||SKIP.test(p.tagName)||p.isContentEditable)return;const a=root.nodeValue,b=words(a,!!p.closest('.sdl,.v463t'));if(b!==a)root.nodeValue=b;return;}
+      if(root.nodeType!==1||SKIP.test(root.tagName)||root.isContentEditable)return;
+      const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||SKIP.test(p.tagName)||p.isContentEditable?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
+      const L=[];while(tw.nextNode())L.push(tw.currentNode);
+      L.forEach(n=>{const a=n.nodeValue;if(!a||!a.trim())return;const b=words(a,!!n.parentElement.closest('.sdl,.v463t'));if(b!==a)n.nodeValue=b;});}catch(e){h14E(e,1041);}}
+  /* ---------- ⑦ sheet tables ---------- */
+  function fixTables(root){try{if(!root||root.nodeType!==1)return;const inS=!!(root.closest&&root.closest('#sheetX')),box=inS?root:(root.querySelector&&root.querySelector('#sheetX'));if(!box)return;
+      const TT=(box.matches&&box.matches('table')?[box]:[]).concat([...box.querySelectorAll('table')]).filter(t=>!t.hasAttribute('data-p104'));
+      TT.forEach(t=>{t.setAttribute('data-p104','1');const H=[...t.querySelectorAll('thead th')],R=[...t.querySelectorAll('tbody tr')];
+        if(H.length&&!R.length){const hd=H.map(h=>h.textContent.trim()).filter(Boolean).slice(0,2).join(' · ');t.insertAdjacentHTML('afterend',`<div class="small muted" style="margin:4px 2px">${esc(hd)} — තාම නැහැ</div>`);t.style.display='none';return;}
+        H.forEach((h,j)=>{if(j===0||h.textContent.trim()!=='මිල')return;if(R.length&&R.every(r=>r.children[j]&&/^[—–-]?$/.test(r.children[j].textContent.trim()))){h.style.display='none';R.forEach(r=>{if(r.children[j])r.children[j].style.display='none';});}});});}catch(e){h14E(e,1042);}}
+  let Q=[],busy=false;
+  function flush(){busy=false;const L=Q;Q=[];L.forEach(n=>{if(!n.isConnected)return;fixText(n);if(n.nodeType===1)fixTables(n);});}
+  try{new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>Q.push(n)));if(!busy&&Q.length){busy=true;Promise.resolve().then(flush);}}).observe(document.body,{childList:true,subtree:true});}catch(e){h14E(e,1043);}
+  setTimeout(()=>{fixText(document.body);},0);
+  /* ---------- ① 📜 කලින් → 🧾 කඩ බිල: the round-off row ---------- */
+  const f2=n=>(Math.round(num(n)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function roRow(lines,disc,ret,net){const g=lines.reduce((t,v)=>t+num(v),0),ro=Math.round((g-num(disc)-num(ret)-num(net))*100)/100;if(Math.abs(ro)<0.005)return null;
+    return ro>0?['✂️ වට කිරීම (අඩු කළා)','− '+f2(ro)]:['✍️ කොළේ ගාණට (එකතු කළා)','+ '+f2(-ro)];}
+  function addKv(label,val,afterRx){const p=document.querySelector('#sheetX .panel .hx66kv');if(!p||p.querySelector('.p104ro'))return;
+    const d=document.createElement('div');d.className='p104ro';d.innerHTML=`<span>${esc(label)}</span><b>${esc(val)}</b>`;
+    const rows=[...p.children];let at=null;rows.forEach(r=>{const s=r.querySelector('span');if(s&&afterRx.test(s.textContent))at=r;});if(at)at.after(d);else p.appendChild(d);}
+  {const _d=window.hx66Det;if(typeof _d==='function')window.hx66Det=function(id){const r=_d.apply(this,arguments);
+    try{if(!/^B/.test(String(id))||!window.fa66||typeof fa66.hx!=='function')return r;const head=document.querySelector('#sheetX .panel h3');
+      fa66.hx('shop').then(c=>{try{if(!c||!c.o)return;const R=fa66.rows('shop',c.o),x=R&&R.L.find(z=>z.id===id);if(!x||x.pay||x.adj||!Array.isArray(x.r))return;
+        const cur=document.querySelector('#sheetX .panel h3');if(!cur||cur!==head)return;/* another sheet is open now */
+        const b=x.r,rr=roRow((b[8]||[]).map(i=>i[4]),b[9],b[10],b[5]);if(rr)addKv(rr[0],rr[1],/^(Return අඩු කළා|Discount|බිලේ ගාණ)$/);}catch(e){h14E(e,1044);}}).catch(()=>{});}catch(e){h14E(e,1045);}return r;};}
+  /* ---------- ② 📜 යැව්ව ඒවා → 🧾 බිල (6.6.1 spec): Discount / වට කිරීම ---------- */
+  try{if(window.p102&&p102.SP&&p102.SP.bill){const SB=p102.SP.bill,SF=p102.SP.fix;
+    const extra=r=>{try{const it=Array.isArray(r.it)?r.it:[];if(!it.length||!isNum(r.est))return [];const rmy0=v=>Math.round(num(v)*100)/100;let g=0,base=0;
+        it.forEach(x=>{const v=rmy0(num(x[1])*num(x[3]));g+=v;let p=null;try{p=P().find(y=>y[0]===x[0]);}catch(e){}if(!(p&&(p[4]||isW(p))))base+=v;});g=rmy0(g);
+        const diff=rmy0(g-num(r.est));if(Math.abs(diff)<0.005)return [];let pct=0;try{const c=r.c?cust(r.c):null;pct=c?Math.max(0,Math.min(4,num(c[6]))):0;}catch(e){}
+        const disc=rmy0(base*pct/100),ro=rmy0(diff-disc);const L=[];
+        if(pct>0&&disc>0&&disc<=diff+0.005&&Math.abs(ro)<=Math.max(100,g*0.05)){L.push(['Discount ('+pct+'%)','− '+f2(disc)]);if(Math.abs(ro)>=0.005)L.push([ro>0?'✂️ වට කිරීම':'✍️ කොළේ ගාණට',(ro>0?'− ':'+ ')+f2(Math.abs(ro))]);}
+        else L.push([diff>0?'Discount / වට කිරීම':'✍️ කොළේ ගාණට',(diff>0?'− ':'+ ')+f2(Math.abs(diff))]);
+        L.unshift(['බඩු වල එකතුව',f2(g)]);return L;}catch(e){h14E(e,1046);return [];}};
+    const isNum=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&Number.isFinite(Number(v));
+    const put=(o,r)=>{const L=extra(r);if(!L.length)return o;const i=o.kv.findIndex(x=>x&&/බිලේ එකතුව$/.test(x[0]));if(i<0)return o;const pre=o.kv[i][0].replace('බිලේ එකතුව','');o.kv.splice(i,0,...L.map(x=>[pre+x[0],esc(x[1])]));return o;};
+    p102.SP.bill=r=>put(SB(r),r);
+    p102.SP.fix=r=>{const o=SF(r);if(r&&r.nb&&typeof r.nb==='object'){const L=extra(r.nb);if(L.length){const i=o.kv.findIndex(x=>x&&x[0]==='අලුත් · බිලේ එකතුව');if(i>=0)o.kv.splice(i,0,...L.map(x=>['අලුත් · '+x[0],esc(x[1])]));}}return o;};}}catch(e){h14E(e,1047);}
+  window.p104={words,roRow};
+})();
+</script>
+
 </body>
 </html>
