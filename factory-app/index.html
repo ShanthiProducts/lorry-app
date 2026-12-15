@@ -888,6 +888,9 @@ function dmy(d){return d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';}
 function addMonths(d,m){const y=+d.slice(0,4),mo=+d.slice(5,7)-1+Math.round(num(m)),dd=+d.slice(8,10),t=new Date(Date.UTC(y,mo,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(dd,last));return t.toISOString().slice(0,10);}
 function daysTo(d){const a=Date.parse(today()+'T00:00:00Z'),b=Date.parse(String(d||'')+'T00:00:00Z');return Number.isFinite(b)?Math.round((b-a)/864e5):null;}
 function myB(){if(!Array.isArray(S.myB))S.myB=[];return S.myB;}
+/* 6.7.0 · 117 #5 / #7b — bDay = the day it was packed (not packed yet / සෝයා → the batch day) · bLast = the last day packets were added */
+function bDay(b){const p=String(b&&b.pk||'');return /^\d{4}-\d{2}-\d{2}$/.test(p)?p:String(b&&b.d||'');}
+function bLast(b){let d=bDay(b);try{if(window.m0Lp){const x=window.m0Lp(b);if(x>d)d=x;}}catch(e){h14E(e,940)}return d;}
 function myL(){if(!Array.isArray(S.myL))S.myL=[];return S.myL;}
 function lotVoid(no){return ((S.cfg&&S.cfg.lv)||[]).includes(no);}/* ❌ voided on the PC */
 function knownNos(){const s=new Set((S.cfg&&S.cfg.bn)||[]);myB().forEach(b=>s.add(b.no));return s;}
@@ -918,14 +921,14 @@ async function pullBatches(){/* out/fbat: what changed (or everything, in parts)
   if(p.stk)S.stk=p.stk;S.fbatAt=at;S.bsync=p.ts;S.bcount=BT.size;save();
   await send('back',{ts:p.ts},'',true);}
 /* ---------- home tiles ---------- */
-function batchTiles(){if(!bOn())return '';const todayB=myB().filter(b=>b.d===workDay()).length;
+function batchTiles(){if(!bOn())return '';const todayB=myB().filter(b=>bDay(b)===workDay()).length;
   return `<div class="grid2"><button class="tile" onclick="go('batches')"><span>🏷️</span>අද නිෂ්පාදනය<small>Batch අංකය ඉබේම${todayB?' · අද '+todayB:''}</small></button>
    <button class="tile" onclick="newDraft('raw');go('raw')"><span>🌶️</span>අමු ද්‍රව්‍ය ලැබුණා<small>Lot අංකය (R-…)</small></button>
    <button class="tile" onclick="go('scan')"><span>📷</span>Scan<small>Batch / මල්ල / barcode</small></button>
    <button class="tile" onclick="go('loadl')"><span>🚚</span>අද ලොරිය<small>භාර ගැනීම බලන්න</small></button>
    <button class="tile" onclick="go('stock')"><span>📦</span>තොගය<small>${S.stk&&S.stk.at?'අන්තිමට '+esc(fmtAt(S.stk.at,true)):'PC එකෙන් තවම ආවේ නැහැ'}</small></button></div>`;}
 /* ---------- 🏷️ today's batches ---------- */
-function renderBatches(){const d=workDay(),mine=myB().filter(b=>b.d>=addDays(d,-2)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+function renderBatches(){const d=workDay(),mine=myB().filter(b=>bLast(b)>=addDays(d,-2)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   $('batchesBody').innerHTML=`<button class="btn primary block big" onclick="bNew()">＋ අලුත් Batch එකක්</button>
    ${mine.length?mine.map(b=>{const f=bfOf(b.fam),tot=b.sz.reduce((s,x)=>s+num(x[1]),0);return `<div class="card"><div class="bno">${esc(b.no)}</div><div><strong>${esc(b.fam)}</strong> · ${esc(b.d)} · ${BST[b.st]||''}</div><div class="small muted">${b.sz.filter(x=>num(x[1])>0).map(x=>esc(sizeOfPid(b.fam,x[0]))+' × '+x[1]).join(' · ')||'පැකට් ගණන තවම නැහැ'}${tot?' · එකතුව '+tot:''}</div>${window.v471BW?v471BW(b):''}
      <div class="hbtns"><button class="btn sm light" onclick="bShow('${esc(b.bid)}')">🔢 අංකය / QR</button><button class="btn sm light" onclick="bEdit('${esc(b.bid)}')">✏️ ${b.st==='making'?'පැකට් ගණන දාන්න':'වෙනස් කරන්න'}</button><button class="btn sm light" onclick="bWa('${esc(b.bid)}')">💬 සේවකයන්ට</button></div>${outbox(b.uidLast)?'<div class="small bad">📤 තවම PC එකට ගියේ නැහැ</div>':''}</div>`;}).join(''):'<div class="card empty">අද batch නැහැ</div>'}
@@ -973,7 +976,7 @@ function bShow(bid){const b=myB().find(x=>x.bid===bid);if(!b)return;const qr=boo
   sheet(`<div class="bigno">${esc(bStamp(b.no))}</div><div class="center"><strong>${esc(b.fam)}</strong><br>B.No : ${esc(b.no)} / MFD : ${dmy(b.d)}${b.pk?' / PKD : '+dmy(b.pk):''} / EXP : ${dmy(b.exp)}</div><div class="qrbox">${SBPQR.svg(qr,'M',{quiet:2,minVersion:2})}</div><div class="small muted center">Stamp එකට: <strong>${esc(bStamp(b.no))}</strong> · Stickers PC එකෙන් රෑ print කරන්න</div><button class="btn light block" onclick="bWa('${esc(b.bid)}')">💬 සේවකයන්ට WhatsApp</button><button class="btn primary block" onclick="sheet();go('batches')">හරි</button>`);}
 function bWaText(list){return `🏷️ *අද batch අංක* — ${dmy(workDay())}\n\n`+list.map(b=>`• *${b.fam}* — B.No : *${bStamp(b.no)}*\n  MFD : ${dmy(b.d)}${b.pk?' / PKD : '+dmy(b.pk):''} / EXP : ${dmy(b.exp)}`).join('\n\n')+'\n\nපැකට් වලට stamp එකෙන් මේ අංකයම ගහන්න.';}
 function bWa(bid){const b=myB().find(x=>x.bid===bid);if(b)window.open('https://wa.me/?text='+encodeURIComponent(bWaText([b])),'_blank');}
-function bWaAll(){const l=myB().filter(b=>b.d===workDay());if(!l.length){toast('අද batch නැහැ','warn');return;}window.open('https://wa.me/?text='+encodeURIComponent(bWaText(l)),'_blank');}
+function bWaAll(){const l=myB().filter(b=>bDay(b)===workDay());if(!l.length){toast('අද batch නැහැ','warn');return;}window.open('https://wa.me/?text='+encodeURIComponent(bWaText(l)),'_blank');}
 /* ---------- 🌶️ raw material received ---------- */
 function renderRaw(){const d=D('raw'),sp=(S.cfg&&S.cfg.sp)||[],sup=sp.find(s=>s[0]===d.sup),mats=[...new Set(((S.cfg&&S.cfg.rl)||[]).map(l=>l[1]).concat(myL().map(l=>l.mat)))].slice(0,40);
   $('rawBody').innerHTML=`<div class="card">${dateField('raw')}<div class="field"><label>සැපයුම්කරු</label><input type="search" placeholder="🔎 නම" value="${esc(sup?sup[1]:d.sn||'')}" oninput="rawSup(this.value)" id="rawSupQ"><div id="rawSupList" class="chips" style="margin-top:6px">${rawSupChips(sup?sup[1]:'')}</div></div>
@@ -1268,7 +1271,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='6.6.2';
+const FA_VER='6.7.0';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -3720,7 +3723,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   /* finished = ✅ all packed here or on the PC, or done / void */
   function h2Done(b){if(!b||b.st==='void')return true;if(window.m0Auto&&m0Auto(b)){const t=tupOf(b);return m0Hid(b)||!!(t&&(t.s==='void'||t.s==='done'));}/* 5.43 M0: 📦 / 🧩 — the ✅ was ticked by the phone itself */const x=bxOf(b.bid);if(x&&x.pd)return true;const t=tupOf(b);return !!(t&&(t.pd||t.s==='done'||t.s==='void'));}
   function h2IsHm(b){if(!b)return false;const h=H2()[b.bid];if(h&&h.hm!==undefined)return !!h.hm;const t=tupOf(b);return !!(t&&t.hm);}
-  window.h2Open=function(fam,excl){const d=workDay(),from=addDays(d,-H2D);return myB().filter(b=>b&&b.fam===fam&&b.bid!==excl&&b.d>=from&&b.d<=d&&!h2Done(b)).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.at).localeCompare(String(a.at)));};
+  window.h2Open=function(fam,excl){const d=workDay(),from=addDays(d,-H2D);return myB().filter(b=>b&&b.fam===fam&&b.bid!==excl&&bLast(b)>=from&&b.d<=d&&!h2Done(b)).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.at).localeCompare(String(a.at)));};
   function way(fam){try{const W=S.cfg&&S.cfg.rw;return W&&typeof W==='object'&&W[fam]||'g';}catch(e){return 'g';}}/* = wayOf (4.75 — inside its own block) */
   function verb(fam){return ({g:'අඹරපු',r:'අඹරපු',c:'කැඩු',k:'හදපු'})[way(fam)]||'හදපු';}
   function ago(d){const n=Math.round((new Date(workDay()+'T12:00:00Z')-new Date(d+'T12:00:00Z'))/864e5);return n<=0?'අද':n===1?'ඊයේ':'දවස් '+n+'කට කලින්';}
@@ -3730,7 +3733,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     <div class="hbtns">${tot>0?`<button class="btn sm primary" onclick="bMore('${esc(b.bid)}')">➕ තව පැක් කළා</button>`:''}<button class="btn sm ${tot>0?'light':'primary'}" onclick="bEdit('${esc(b.bid)}')">✏️ ${b.st==='making'?'පැකට් ගණන දාන්න':'වෙනස් කරන්න'}</button></div></div>`;}
   const _rl=renderBatches;renderBatches=function(){const r=_rl.apply(this,arguments);try{const box=$('batchesBody');if(!box)return r;const d=workDay(),cut=addDays(d,-2),from=addDays(d,-H2D);
       box.querySelectorAll('button[onclick^="bEdit("]').forEach(btn=>{const m=/bEdit\('([^']+)'\)/.exec(btn.getAttribute('onclick')||''),b=m&&myB().find(x=>x.bid===m[1]);if(b&&h2IsHm(b)){const c=btn.closest('.card');if(c&&!c.querySelector('.h2hmTag'))c.querySelector('.hbtns').insertAdjacentHTML('beforebegin','<div class="small h2hmTag">🏠 කලින් අඹරපු / පරණ තොගයෙන්</div>');}});
-      const old=myB().filter(b=>b&&b.d<cut&&b.d>=from&&!h2Done(b)).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+      const old=myB().filter(b=>b&&bLast(b)<cut&&bLast(b)>=from&&!h2Done(b)).sort((a,b)=>bLast(b).localeCompare(bLast(a)));
       if(old.length){const wa=box.querySelector('button[onclick="bWaAll()"]'),h=`<details class="card" id="h2old"${window._h2oldOpen?' open':''}><summary style="cursor:pointer;font-weight:700;min-height:32px">🔎 පරණ batch — පැක් කරලා ඉවර නැති <b>${old.length}</b> <span class="small muted">(දවස් ${H2D} දක්වා)</span></summary><div class="small muted" style="margin:4px 0 8px">එකම batch එක දවස් කීපයකට පැක් කරනවා නම් “➕ තව පැක් කළා”. ඔක්කොම පැක් කරලා ඉවර නම් ✏️ → “✅ … ඔක්කොම පැක් කළා”.</div>${old.map(oldCard).join('')}</details>`;
         if(wa)wa.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('beforeend',h);const dt=$('h2old');if(dt)dt.addEventListener('toggle',()=>{window._h2oldOpen=dt.open;});}}catch(e){console.warn('5.13 list',e);}return r;};
   /* ---------- H-6 ② a new batch of a product that still has an unfinished one → “එකටම පැක් කරනවද?” ---------- */
@@ -3763,7 +3766,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   const _sd=send;send=async function(k,body,label,quiet){
     if(k!=='batch'||!body||!body.bid)return _sd.apply(this,arguments);
     const H=H2(),was=H[body.bid],mine=!!bd&&(bd.bid===body.bid||!bd.bid),hm=mine&&!!bd.hm;/* only the batch on the screen (bSave) — never a batch sent from somewhere else */
-    try{body.pdy=workDay();if(hm){body.hm=1;body.raw=[];delete body.u;}else if(mine&&was&&was.hm)body.hm=0;}catch(e){h14E(e,163)}
+    try{body.pdy=(window.b117Pdy&&window.b117Pdy(body))||workDay();/* 6.7.0 · 117: the day tapped, not the day typed in */if(hm){body.hm=1;body.raw=[];delete body.u;}else if(mine&&was&&was.hm)body.hm=0;}catch(e){h14E(e,163)}
     const keep=window._b5L,keepU=bd?bd.u:null;if(hm){window._b5L=[];if(bd)bd.u={};}/* ⚡ phone stock: packaging only, no raw */
     let ok;try{ok=await _sd.apply(this,arguments);}finally{if(hm){window._b5L=keep;if(bd&&keepU)bd.u=keepU;}}
     try{if(ok&&mine&&(hm||was)){H[body.bid]={hm:hm?1:0};const ks=Object.keys(H);if(ks.length>300)ks.slice(0,ks.length-300).forEach(i=>delete H[i]);save();}}catch(e){h14E(e,164)}
@@ -4857,6 +4860,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   window.m0Hid=function(b){const x=b&&X41()[b.bid];return !!(x&&x.x);};
   function tup(b){try{return b&&BT.get(b.no)||null;}catch(e){return null;}}
   function lpOf(b){let d=String(b.pk||b.d||'').slice(0,10);const x=X41()[b.bid];if(x&&x.lp&&x.lp>d)d=x.lp;const t=tup(b);if(t&&t.lp&&t.lp>d)d=t.lp;return d;}
+  window.m0Lp=lpOf;/* 6.7.0 */
   function agoT(d){const n=Math.round((new Date(workDay()+'T12:00:00Z')-new Date(d+'T12:00:00Z'))/864e5);return n<=0?'අද':n===1?'ඊයේ':'දවස් '+n+'කට කලින්';}
   function trimX(){const X=X41(),ks=Object.keys(X);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete X[k]);}
   window.m0Hide=function(bid,on){const X=X41(),x=X[bid]||{};if(on)x.x=1;else delete x.x;X[bid]=x;trimX();save();toast(on?'✅ ලැයිස්තුවෙන් අයින් කළා (ගණන් / PC වෙනස් නැහැ)':'↩️ ආයේ ලැයිස්තුවට');render();};
@@ -4877,7 +4881,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
         if(cards.length>=5&&fams.length>1){const sm=dt.querySelector('summary'),hint=sm&&sm.nextElementSibling;(hint||sm).insertAdjacentHTML('afterend',`<div class="chips m0f" style="margin:0 0 8px">${fams.map(x=>`<button class="chip ${x===f?'ok':''}" onclick="m0F(${esc(JSON.stringify(x))})">${esc(x)}</button>`).join('')}</div>`);}
         if(f)cards.forEach(c=>{if(c.dataset.fam&&c.dataset.fam!==f)c.style.display='none';});}
       /* ✅ finished in the last 14 days — to see / change (a finished one is not lost any more) */
-      const fin=myB().filter(b=>b&&b.st!=='void'&&b.d<cut&&b.d>=from&&!open.has(b.bid)).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.at).localeCompare(String(a.at)));
+      const fin=myB().filter(b=>b&&b.st!=='void'&&bLast(b)<cut&&bLast(b)>=from&&!open.has(b.bid)).sort((a,b)=>bLast(b).localeCompare(bLast(a))||String(b.at).localeCompare(String(a.at)));
       if(fin.length){const h=`<details class="card" id="m0fin"${window._m0finOpen?' open':''}><summary style="cursor:pointer;font-weight:700;min-height:32px">✅ මෑතදී ඉවර කළ batch <b>${fin.length}</b> <span class="small muted">(දවස් ${D14} · බලන්න / වෙනස් කරන්න)</span></summary>${fin.slice(0,40).map(doneCard).join('')}</details>`;
         const wa=box.querySelector('button[onclick="bWaAll()"]');if(dt)dt.insertAdjacentHTML('afterend',h);else if(wa)wa.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('beforeend',h);
         const x=$('m0fin');if(x)x.addEventListener('toggle',()=>{window._m0finOpen=x.open;});}}catch(e){h14E(e,341)}return r;};
@@ -5342,13 +5346,13 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   function rtTxt(rt){return rt.split('').map(k=>k==='W'?'🏬':SN[k][0]).join(' → ');}
 
   /* ---------- lists of one section ---------- */
-  function live(){const d30=addDays(workDay(),-30),SP=S.sp||{};return myB().filter(b=>b&&b.st!=='void'&&b.st!=='done'&&(String(b.d)>=d30||SP[b.bid]));}
+  function live(){const d30=addDays(workDay(),-30),SP=S.sp||{};return myB().filter(b=>b&&b.st!=='void'&&b.st!=='done'&&(bLast(b)>=d30||SP[b.bid]));}
   function lists(k){const R={on:[],wait:[],done:[],pk:[],more:[]},d3=addDays(workDay(),-3),d14=addDays(workDay(),-14),X=XL();
     live().forEach(b=>{const T=T_(b);if(!T)return;const p=pkd(b);
-      if(k==='X'){if(b.st==='making'&&!T.cur&&!p&&!X[b.bid])R.pk.push({b,T});else if(b.st!=='making'&&p&&!((bxOf(b.bid)||{}).pd)&&String(b.d)>=d14)R.more.push({b,T});return;}
+      if(k==='X'){if(b.st==='making'&&!T.cur&&!p&&!X[b.bid])R.pk.push({b,T});else if(b.st!=='making'&&p&&!((bxOf(b.bid)||{}).pd)&&bLast(b)>=d14)R.more.push({b,T});return;}
       if(b.st==='making'&&T.cur&&T.cur.k===k)R[T.cur.st==='on'?'on':'wait'].push({b,T,o:T.cur});
       const o=T.L.find(x=>x.k===k);if(o&&o.st==='done'&&o.has&&!o.sk&&o.o>0&&String(o.e||'')>=d3)R.done.push({b,T,o});});
-    const by=(a,c)=>String(a.b.d).localeCompare(String(c.b.d))||String(a.b.at).localeCompare(String(c.b.at));R.on.sort(by);R.wait.sort(by);R.pk.sort(by);R.done.sort((a,c)=>String(c.o.e).localeCompare(String(a.o.e)));R.more.sort((a,c)=>String(c.b.d).localeCompare(String(a.b.d)));R.more=R.more.slice(0,8);return R;}
+    const by=(a,c)=>String(a.b.d).localeCompare(String(c.b.d))||String(a.b.at).localeCompare(String(c.b.at));R.on.sort(by);R.wait.sort(by);R.pk.sort(by);R.done.sort((a,c)=>String(c.o.e).localeCompare(String(a.o.e)));R.more.sort((a,c)=>bLast(c.b).localeCompare(bLast(a.b))||String(c.b.d).localeCompare(String(a.b.d)));R.more=R.more.slice(0,8);return R;}
   function secs(){const u=new Set();try{BF().forEach(f=>{const r=famRt(f[0]);if(r)r.slice(1,-1).split('').forEach(k=>u.add(k));});const R=(S.cfg.stp&&S.cfg.stp.r)||{};Object.keys(R).forEach(id=>{const r=R[id];if(typeof r==='string'&&RT.test(r))r.slice(1,-1).split('').forEach(k=>u.add(k));});}catch(e){h14E(e,400)}return ['K','G','P'].filter(k=>u.has(k)).concat(['X']);}
   function counts(){const c={};secs().forEach(k=>{const L=lists(k);c[k]=k==='X'?L.pk.length:L.on.length+L.wait.length;});return c;}
   window.mk51Counts=counts;
@@ -5384,8 +5388,8 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
       h+=`<div class="card"><h3>➕ අලුත් — ${nm(k)} එකෙන් පටන් ගන්න</h3>${c.L.length?`<div class="chips">${c.L.join('')}</div>`:'<div class="small muted">මේ අංශයෙන් පටන් ගන්න භාණ්ඩ නැහැ</div>'}${c.H.length?`<details class="mk51hid"><summary class="small muted">▾ හංගපු recipe (${c.H.length})</summary><div class="chips">${c.H.join('')}</div></details>`:''}<div class="small muted" style="margin-top:6px">tap → recipe එකෙන් ද්‍රව්‍ය ගණන් පිරෙනවා → වැරදි එක හදලා 💾. Batch අංකය 📦 පැක් කරද්දී.</div></div>`;
       if(L.done.length)h+=`<div class="card"><h3>✅ මෑතදී ඉවර කළා <span class="small muted">(දින 3 · ✏️ හදන්න)</span></h3>${L.done.map(x=>row(x.b,`${kg(x.o.i)} → ${x.o.w?'⚖️':'≈'} ${kg(x.o.o)} · ${dd(x.o.e)}${x.o.n?' · '+esc(x.o.n):''}`,`<button class="btn sm light" onclick="stpMore&&stpMore('${esc(x.b.bid)}','${k}')">➕ තව</button><button class="btn sm light" onclick="stpOpen('${esc(x.b.bid)}','${k}')">✏️</button>`)).join('')}</div>`;}
     else{
-      h+=`<div class="card"><h3>⏳ පැක් කරන්න තියෙන</h3>${L.pk.length?L.pk.map(x=>{const l=x.T.L[x.T.L.length-1];return row(x.b,`🍳 ${dd(x.b.d)} · ${l&&l.o>0?(l.w?'⚖️ ':'≈ ')+kg(l.o)+(l.e?' · '+dd(l.e):''):(num(x.b.kg)>0?'දාපු '+kg(x.b.kg):'')} · ${rtTxt(x.T.rt)}`,`<button class="btn sm primary" onclick="mk51Pack('${esc(x.b.bid)}')">📦 පැක් කළා</button><button class="btn sm light" title="පැක් කරන්න දෙයක් නැහැ" onclick="mk51SkipAsk('${esc(x.b.bid)}')">✕</button>`);}).join(''):'<div class="small muted">නැහැ</div>'}<div class="small muted" style="margin-top:6px">📦 පැක් කළා → පැකට් ගණන් → 💾 → batch අංකය + MFD (අද) එතනම.</div></div>`;
-      if(L.more.length)h+=`<div class="card"><h3>🟢 තව පැක් කරන්න පුළුවන් <span class="small muted">(එකම batch අංකය · දින 14)</span></h3>${L.more.map(x=>row(x.b,`${dd(x.b.d)} · පැකට් ${x.b.sz.reduce((s,y)=>s+num(y[1]),0)}${x.b.pk?' · MFD '+dd(x.b.pk):''}`,`<button class="btn sm light" onclick="bMore('${esc(x.b.bid)}')">➕ තව පැක් කළා</button>`)).join('')}</div>`;
+      h+=`<div class="card"><h3>⏳ පැක් කරන්න තියෙන</h3>${L.pk.length?L.pk.map(x=>{const l=x.T.L[x.T.L.length-1];return row(x.b,`🍳 ${dd(x.b.d)} · ${l&&l.o>0?(l.w?'⚖️ ':'≈ ')+kg(l.o)+(l.e?' · '+dd(l.e):''):(num(x.b.kg)>0?'දාපු '+kg(x.b.kg):'')} · ${rtTxt(x.T.rt)}`,`<button class="btn sm primary" onclick="mk51Pack('${esc(x.b.bid)}')">📦 පැක් කළා</button><button class="btn sm light" title="පැක් කරන්න දෙයක් නැහැ" onclick="mk51SkipAsk('${esc(x.b.bid)}')">✕</button>`);}).join(''):'<div class="small muted">නැහැ</div>'}<div class="small muted" style="margin-top:6px">📦 පැක් කළා → පැකට් ගණන් → පැක් කළ දවස → 💾 → batch අංකය + MFD ඒ දවසෙන්.</div></div>`;
+      if(L.more.length)h+=`<div class="card"><h3>🟢 තව පැක් කරන්න පුළුවන් <span class="small muted">(අන්තිමට පැක් කරලා දින 14)</span></h3>${L.more.map(x=>row(x.b,`${dd(x.b.d)} · පැකට් ${x.b.sz.reduce((s,y)=>s+num(y[1]),0)}${x.b.pk?' · MFD '+dd(x.b.pk):''}`,`<button class="btn sm light" onclick="bMore('${esc(x.b.bid)}')">➕ තව පැක් කළා</button>`)).join('')}</div>`;
       const sf=soyFam();if(sf)h+=`<div class="card"><h3>🍗 සෝයා</h3><div class="small muted" style="margin-bottom:6px">① 🍳 මස් කරි (🍳 කුස්සිය ➕) → ② 🥡 කරි sachet → ③ සෝයා පැක් + batch</div><div class="grid2"><button class="btn light" onclick="mk51Sach()">🥡 කරි sachet හැදුවා</button><button class="btn primary" onclick="mk51New(${esc(JSON.stringify(sf))},'')">🍗 සෝයා පැක් කළා</button></div></div>`;
       const c=chips('X');if(c.L.length||c.H.length)h+=`<div class="card"><h3>➕ අලුත් — 📦 එකෙන්ම (පිරිසිදු කරලා / ගෙනාපු)</h3><div class="chips">${c.L.join('')}</div>${c.H.length?`<details class="mk51hid"><summary class="small muted">▾ හංගපු recipe (${c.H.length})</summary><div class="chips">${c.H.join('')}</div></details>`:''}<div class="small muted" style="margin-top:6px">ද්‍රව්‍ය + පැකට් එකම කොළයේ → batch අංකය එතනම.</div></div>`;}
     const lf=left();if(lf.length)h+=`<div class="card"><h3>🟡 තොගයේ — පැක් නොකළ</h3>${lf.map(y=>`<div class="hist"><div class="grow"><strong>${esc(y.fam)}</strong> ${y.est?'≈ ':''}${kg(y.g/1000)}<div class="small muted">${y.n>1?'හැදීම් '+y.n+' · ':''}පරණම ${dd(y.old)}${daysTo(y.old)!==null?(daysTo(y.old)===0?' (අද)':' ('+(-daysTo(y.old))+' දවසක්)'):''}</div></div></div>`).join('')}<div class="small muted">කුඩු වෙන භාණ්ඩයකට (චිලි පේස්ට් · sachet) ගද්දී පරණම එක ඉබේම.</div></div>`;
@@ -5462,7 +5466,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     return r;};}
   /* a renamed making: its old provisional tuple may still come in a PC list sent before the rename → never kept */
   function prune(){try{let ch=0;BT.forEach(t=>{if(!t||!t.pv||!t.fx)return;const b=myB().find(x=>isMk(x)&&x.bid===t.fx&&x.no===t.pv);if(!b)return;b.pno=t.pv;b.no=t.n;b.sz=(t.sz||[]).filter(x=>num(x[2])>0).map(x=>[x[0],num(x[2]),x[5]==='B'?'B':'A']);if(t.s&&t.s!=='making')b.st=t.s;if(XD.test(t.pk||''))b.pk=t.pk;ch=1;});if(ch)save();
-    const P=new Set(myB().map(b=>b&&b.pno).filter(Boolean));if(!P.size)return;const gone=[];P.forEach(no=>{if(BT.has(no)&&!myB().some(b=>b.no===no)){BT.delete(no);gone.push({n:no,s:'void'});}});if(gone.length)idbPut(gone);}catch(e){h14E(e,416)}}
+    const P=new Set(myB().map(b=>b&&b.pno).filter(Boolean));if(!P.size)return;const gone=[];P.forEach(no=>{if(BT.has(no)&&!(BT.get(no)||{}).c86/* 6.7.0 · 117: KR-AL03 → KR-AL02 */&&!myB().some(b=>b.no===no)){BT.delete(no);gone.push({n:no,s:'void'});}});if(gone.length)idbPut(gone);}catch(e){h14E(e,416)}}
   {const _pb=pullBatches;pullBatches=async function(){const r=await _pb.apply(this,arguments);prune();return r;};}
   setTimeout(prune,3000);
   /* a making waits days for packing — not a “packets not entered yet” reminder */
@@ -5470,7 +5474,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
   /* no number to show / stamp for a making */
   {const _sh=bShow;bShow=function(bid){try{const b=myB().find(x=>x.bid===bid),S5=window._mk51S;if(X3()&&(isMk(b)||(S5&&S5.bid===bid&&b&&!pkd(b)&&!oldPkd(bid)))){toast('🍳 හැදීමක් — batch අංකය 📦 පැක් කරද්දී','warn');return;}}catch(e){h14E(e,600)}return _sh.apply(this,arguments);};}
   {const _wt=bWaText;bWaText=function(list){try{if(X3()&&Array.isArray(list))arguments[0]=list.filter(b=>!isMk(b));}catch(e){h14E(e,601)}return _wt.apply(this,arguments);};}
-  {const _wa=bWaAll;bWaAll=function(){try{if(X3()){const l=myB().filter(b=>b.d===workDay()&&!isMk(b));if(!l.length){toast('අද batch අංක නැහැ (🍳 හැදීම් වලට අංකය පැක් කරද්දී)','warn');return;}window.open('https://wa.me/?text='+encodeURIComponent(bWaText(l)),'_blank');return;}}catch(e){h14E(e,413)}return _wa.apply(this,arguments);};}
+  {const _wa=bWaAll;bWaAll=function(){try{if(X3()){const l=myB().filter(b=>bDay(b)===workDay()&&!isMk(b));if(!l.length){toast('අද batch අංක නැහැ (🍳 හැදීම් වලට අංකය පැක් කරද්දී)','warn');return;}window.open('https://wa.me/?text='+encodeURIComponent(bWaText(l)),'_blank');return;}}catch(e){h14E(e,413)}return _wa.apply(this,arguments);};}
   /* the provisional number never shows: 🍳 28.11 in its place (lists, cards) */
   function mask(root){if(!root)return;const L=myB().filter(isMk);if(!L.length&&!myB().some(b=>b&&b.pno))return;const map=new Map();L.forEach(b=>{if(b.no)map.set(String(b.no),lbl(b));});myB().forEach(b=>{if(b&&b.pno&&b.pno!==b.no&&!myB().some(x=>x.no===b.pno))map.set(String(b.pno),'🍳 '+dd(b.d));});if(!map.size)return;
     const src='(?<![A-Z0-9-])('+[...map.keys()].map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![-\\d])',re=new RegExp(src,'g'),re1=new RegExp(src);
@@ -6057,18 +6061,18 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
 (function(){
   const XD=/^\d{4}-\d{2}-\d{2}$/;
   const dd5=d=>d.slice(8,10)+'.'+d.slice(5,7);
-  function range(d0){const t=today();const s=XD.test(d0||'')&&d0<t?d0:t;const L=[];let x=t;for(let i=0;i<7;i++){L.unshift(x);if(x<=s)break;x=addDays(x,-1);}return {L,more:s<L[0],min:s};}
-  function chips(id,d0,sel,fn,title){const R=range(d0);return `<div class="card small c86c" id="${id}"><b>${title}</b><div class="chips" style="margin-top:6px">${R.L.map(d=>`<button type="button" class="chip ${sel===d?'ok':''}" onclick="${fn}('${d}')">${d===today()?'අද '+dd5(d):dd5(d)}</button>`).join('')}</div>${R.more?`<div class="small muted" style="margin-top:4px">ඊට කලින් නම් 📅 <input type="date" min="${R.min}" max="${today()}" value="${sel&&sel<R.L[0]?sel:''}" onchange="if(this.value)${fn}(this.value)" style="width:auto;display:inline-block"></div>`:''}${sel?`<div class="small" style="margin-top:4px">✅ ${dmy(sel)}</div>`:'<div class="small bad" style="margin-top:4px">⬆️ දවසක් tap කරන්න</div>'}</div>`;}
+  function range(d0,end){const t=end||today();const s=XD.test(d0||'')&&d0<t?d0:t;const L=[];let x=t;for(let i=0;i<7;i++){L.unshift(x);if(x<=s)break;x=addDays(x,-1);}return {L,more:s<L[0],min:s};}
+  function chips(id,d0,sel,fn,title,end,warn){const R=range(d0,end);return `<div class="card small c86c" id="${id}"><b>${title}</b><div class="chips" style="margin-top:6px">${R.L.map(d=>`<button type="button" class="chip ${sel===d?'ok':''}" onclick="${fn}('${d}')">${d===(end||today())?'අද '+dd5(d):dd5(d)}</button>`).join('')}</div>${R.more?`<div class="small muted" style="margin-top:4px">ඊට කලින් නම් 📅 <input type="date" min="${R.min}" max="${end||today()}" value="${sel&&sel<R.L[0]?sel:''}" onchange="if(this.value)${fn}(this.value)" style="width:auto;display:inline-block"></div>`:''}${sel?`<div class="small" style="margin-top:4px">✅ ${dmy(sel)}</div>`:'<div class="small bad" style="margin-top:4px">⬆️ දවසක් tap කරන්න</div>'}${warn||''}</div>`;}
   const pkts=()=>bd&&bd.fam?sizeLines(bd.fam).reduce((t,s)=>t+Math.max(0,Math.floor(num(bd.sz[s[3]]))),0):0;
   const oldOf=()=>bd&&bd.bid?myB().find(x=>x.bid===bd.bid)||null:null;
   /* ① the pack day */
-  function pkNeed(){try{if(!bd||!bd.fam||!XD.test(bd.d||'')||!(bd.d<today()))return false;const pi=$('bdPk');if(!pi||pi.disabled)return false;const f=pi.closest('.field');if(!f||!f.isConnected||f.offsetParent===null)return false;
+  function pkNeed(){try{if(!bd||!bd.fam||!XD.test(bd.d||'')||!(bd.d<workDay())||(bd.pf&&!bd.bid))return false;/* 6.7.0: made in this work day = not asked (00:40 too) · a 092 day batch was asked already */const pi=$('bdPk');if(!pi||pi.disabled)return false;const f=pi.closest('.field');if(!f||!f.isConnected||f.offsetParent===null)return false;
       if(!(pkts()>0))return false;const o=oldOf();return !(o&&(o.sz||[]).some(x=>num(x[1])>0));}catch(e){h14E(e,860);return false;}}
   const pkOk=()=>!!(bd&&XD.test(bd.pk||'')&&!bd.pkA);
   function pkPaint(){try{let el=$('c86pk');if(!pkNeed()){if(el)el.remove();return;}
       if(bd.pkA){bd.pk='';delete bd.pkA;}const pi=$('bdPk');if(pi&&document.activeElement!==pi)pi.value=bd.pk||'';
       if(!pkOk()){const tx=$('d4Txt');if(tx)tx.innerHTML='📦 <b>පැක් කළේ කවදද?</b> — පහළින් දවසක් tap කරන්න. <span class="muted">Stamp එකේ MFD + batch අංකය ඒ දවසෙන්.</span>';}
-      const h=chips('c86pk',bd.d,pkOk()?bd.pk:'','c86PkSet','📦 පැක් කළේ කවදද?');const f=pi.closest('.field');
+      const h=chips('c86pk',bd.d,pkOk()?bd.pk:'','c86PkSet','📦 පැක් කළේ කවදද?',workDay(),window.b117WarnHtml?window.b117WarnHtml():'');const f=pi.closest('.field');
       if(el)el.outerHTML=h;else f.insertAdjacentHTML('beforebegin',h);}catch(e){h14E(e,861)}}
   window.c86PkSet=function(d){try{if(!bd||!XD.test(d)||d>today())return;if(XD.test(bd.d||'')&&d<bd.d){toast('📦 පටන් ගත්ත දවසට කලින් බැහැ','err');return;}bd.pk=d;delete bd.pkA;const pi=$('bdPk');if(pi)pi.value=d;save();try{if(window.d4Paint)window.d4Paint();}catch(e){h14E(e,862)}pkPaint();}catch(e){h14E(e,863)}};
   /* ② the day the made kg was finished */
@@ -6077,10 +6081,14 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
   function okPaint(){try{let el=$('c86od');if(!okNeed()){if(el)el.remove();return;}const h=chips('c86od',bd.d,XD.test(bd.od||'')?bd.od:'','c86OdSet','✅ හැදුණු kg — ඇඹරුම / හැදීම ඉවර වුණේ කවදද?');
       if(el)el.outerHTML=h;else okField().insertAdjacentHTML('afterend',h);}catch(e){h14E(e,865)}}
   window.c86OdSet=function(d){try{if(!bd||!XD.test(d)||d>today())return;if(XD.test(bd.d||'')&&d<bd.d){toast('පටන් ගත්ත දවසට කලින් බැහැ','err');return;}bd.od=d;save();okPaint();}catch(e){h14E(e,866)}};
+  /* 6.7.0 · 115 #1: typing packets on a saved making did not redraw the screen, so the buttons never came and 💾 took today */
+  function pkDraw(){try{if(bd&&bd.fam&&window.d4Paint){const has=!!($('bdPk')&&$('bdPk').isConnected);if((pkts()>0)!==has)window.d4Paint();}pkPaint();}catch(e){h14E(e,874)}}
+  window.c86PkDraw=pkDraw;
+  document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('#bnewBody')&&/bd\.sz\[/.test(String(t.getAttribute('oninput')||'')))setTimeout(pkDraw,60);});
   function paintAll(){pkPaint();okPaint();}
   {const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);paintAll();return r;};}
   {const _fp=faPaint;faPaint=function(){const r=_fp.apply(this,arguments);paintAll();return r;};}
-  {const _bs=bSave;bSave=async function(){try{if(pkNeed()&&!pkOk()){pkPaint();toast('📦 පැක් කළේ කවදද? — දවසක් tap කරන්න','warn');const e=$('c86pk');if(e)e.scrollIntoView({block:'center'});return;}
+  {const _bs=bSave;bSave=async function(){try{pkDraw();if(pkNeed()&&!pkOk()){pkPaint();toast('📦 පැක් කළේ කවදද? — දවසක් tap කරන්න','warn');const e=$('c86pk');if(e)e.scrollIntoView({block:'center'});return;}
       if(okNeed()&&num(bd.okg)>0&&!XD.test(bd.od||'')){okPaint();toast('✅ ඉවර වුණේ කවදද? — දවසක් tap කරන්න','warn');const e=$('c86od');if(e){const dt=e.closest('details');if(dt)dt.open=true;e.scrollIntoView({block:'center'});}return;}}catch(e){h14E(e,867)}
     return _bs.apply(this,arguments);};}
   {const _sd=send;send=async function(k,body){try{if(k==='batch'&&body&&bd&&body.bid===bd.bid&&XD.test(bd.od||'')&&num(bd.okg)>0)body.od=bd.od;}catch(e){h14E(e,868)}return _sd.apply(this,arguments);};}
@@ -6096,7 +6104,7 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
     if(ch){save();try{if(typeof screen==='string'&&screen!=='bnew')render();}catch(e){h14E(e,872)}}}catch(e){h14E(e,873)}}
   {const _pb=pullBatches;pullBatches=async function(){const r=await _pb.apply(this,arguments);sync();return r;};}
   setTimeout(sync,3500);
-  window.c86fa={range,pkNeed,okNeed,sync};
+  window.c86fa={range,pkNeed,okNeed,sync,pkOk,pkts};
 })();
 </script>
 
@@ -6169,6 +6177,9 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
   function can(fam){return way(fam)!=='a';}
   function pre(fam){const f=bfOf(fam);return (f?f[1]:'XX')+'-'+bYMD(workDay());}
   function sameDay(b){const p=pre(b.fam),n=String(b.no||'').toUpperCase();return n===p||n.indexOf(p+'-')===0;}
+  /* 6.7.0 · 117 #2: “today's batch” = packed today (its pack day — a batch with no pack day: its number / day) */
+  function isToday(b){const p=String(b.pk||'');return /^\d{4}-\d{2}-\d{2}$/.test(p)?p===workDay():sameDay(b);}
+  window.p92Day=b=>{const p=String(b&&b.pk||'');return /^\d{4}-\d{2}-\d{2}$/.test(p)?p:String(b&&b.d||'');};window.p92RootD=R=>rootD(R);
   function tup(no){try{return BT.get(no)||null;}catch(e){return null;}}
   function rootOf(b){if(!b)return '';const t=tup(b.no),pf=P()[b.bid]||(t&&t.pf)||'';return String(pf||b.no);}
   function rootD(R){const t=tup(R);if(t&&t.d)return String(t.d);const b=myB().find(x=>x.no===R);return b?String(b.d):'';}
@@ -6176,19 +6187,17 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
   window.p92Root=rootOf;
   /* ① ➕ තව පැක් කළා */
   const _m=bMore;
-  bMore=function(bid){try{const b=myB().find(x=>x.bid===bid);if(!b||!can(b.fam)||sameDay(b))return _m.apply(this,arguments);
-      const R=rootOf(b),T=myB().find(x=>x&&x.st!=='void'&&x.bid!==b.bid&&x.fam===b.fam&&sameDay(x)&&rootOf(x)===R&&bTot(x)>0);
-      if(T)return _m.call(this,T.bid);/* අද මේ කුඩු වලින් batch එකක් දැනටමත් → ඒකටම */
-      p92New(b,R);}catch(e){h14E(e,920);return _m.apply(this,arguments);}};
+  bMore=function(bid){try{const b=myB().find(x=>x.bid===bid);if(!b||!can(b.fam)||isToday(b))return _m.apply(this,arguments);
+      const R=rootOf(b);window.b117Ask(b.bid,R);}catch(e){h14E(e,920);return _m.apply(this,arguments);}};
   window.p92Old=function(bid){try{bd=null;}catch(e){}return _m.call(this,bid);};/* ↩️ කලින් විදිහට (ඒ batch එකටම) */
-  window.p92New=function(src,R){bNew();bd.fam=src.fam;let d=workDay();if(d>today())d=today();bd.d=d;bd.hm=1;bd.h2No=1;bd.pf=R;bd.p92src=src.bid;bd.raw=[];save();render();};
+  window.p92New=function(src,R,day){bNew();bd.fam=src.fam;let d=day&&/^\d{4}-\d{2}-\d{2}$/.test(day)?day:workDay();if(d>today())d=today();bd.d=d;bd.pk=d;/* 6.7.0: the day that was tapped = MFD + number */bd.hm=1;bd.h2No=1;bd.pf=R;bd.p92src=src.bid;bd.raw=[];save();render();};
   const _e=bEdit;bEdit=function(bid){const r=_e.apply(this,arguments);try{if(bd&&bd.bid===bid&&P()[bid])bd.pf=P()[bid];}catch(e){h14E(e,921)}return r;};
   /* ② the new-batch screen: 📦 from which powder · 🥣 left · ⚠️ old */
   const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);try{if(bd&&bd.pf){const box=$('bnewBody');if(box&&!$('p92top')){const R=String(bd.pf),t=tup(R),kl=t?num(t.kl):0,age=ageOf(R),no=bd.no||nextBatchNo(bd.fam,bd.d),src=bd.p92src&&!bd.bid?myB().find(x=>x.bid===bd.p92src):null;
-        box.insertAdjacentHTML('afterbegin',`<div class="card okbox" id="p92top">📦 <b>${esc(R)}</b> කුඩු වලින් ${bd.bid?'':'අද '}පැක් කරනවා → batch <b>${esc(no)}</b>${rootD(R)?` <span class="small">(හැදුවේ ${esc(dmy(rootD(R)).slice(0,5))})</span>`:''}
+        box.insertAdjacentHTML('afterbegin',`<div class="card okbox" id="p92top">📦 <b>${esc(R)}</b> කුඩු වලින් ${bd.bid?'':(bd.d===workDay()?'අද ':'<b>'+esc(dmy(bd.d).slice(0,5))+'</b> ')}පැක් ${!bd.bid&&bd.d!==workDay()?'කළා':'කරනවා'} → batch <b>${esc(no)}</b>${rootD(R)?` <span class="small">(හැදුවේ ${esc(dmy(rootD(R)).slice(0,5))})</span>`:''}
           <div class="small">${kl>0?'🥣 PC එකේ ඉතුරු ≈ <b>'+esc(gTxt(kl))+'</b> · ':''}අමු ද්‍රව්‍ය ආයේ අඩු වෙන්නේ නැහැ — පැකට් වල කුඩු ${esc(R)} එකෙන් අඩු වෙනවා.</div>
           ${age!==null&&age>=OLD?`<div class="warn small">⚠️ කුඩු දින <b>${age}</b>ක් පරණයි — පාට / සුවඳ බලලා පැක් කරන්න.</div>`:''}
-          ${src?`<div class="small" style="margin-top:4px"><a href="#" onclick="p92Old('${esc(src.bid)}');return false">↩️ නැහැ — ${esc(src.no)} එකටම එකතු කරන්න (කලින් විදිහ)</a></div>`:''}</div>`);}}}catch(e){h14E(e,922)}return r;};
+          ${src?`<div style="margin-top:6px"><button type="button" class="btn sm light" onclick="b117Ask('${esc(src.bid)}','${esc(R)}')">✏️ පැක් කළ දවස ${esc(dmy(bd.d).slice(0,5))} — වෙනස් කරන්න</button></div><div class="small" style="margin-top:4px"><a href="#" onclick="p92Old('${esc(src.bid)}');return false">↩️ නැහැ — ${esc(src.no)} එකටම එකතු කරන්න (කලින් විදිහ)</a></div>`:''}</div>`);}}}catch(e){h14E(e,922)}return r;};
   /* ③ the batch message: pf · 🏠 */
   const _sd=send;send=async function(k,body,label,quiet){
     if(k!=='batch'||!body||!body.bid||!bd||!bd.pf||(bd.bid&&bd.bid!==body.bid))return _sd.apply(this,arguments);
@@ -6198,7 +6207,7 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
     try{if(ok){const M=P();M[bid]=pf;const ks=Object.keys(M);if(ks.length>300)ks.slice(0,ks.length-300).forEach(i=>delete M[i]);save();}}catch(e){h14E(e,923)}return ok;};
   /* ④ lists: button = 📦 අද පැක් කළා · rows show 🥣 left + the day batches · a linked batch is shown under its making */
   function paint(){document.querySelectorAll('button[onclick^="bMore("]').forEach(btn=>{const m=/bMore\('([^']+)'\)/.exec(btn.getAttribute('onclick')||''),b=m&&myB().find(x=>x.bid===m[1]);if(!b||!can(b.fam)||btn.dataset.p92)return;btn.dataset.p92='1';
-      if(!sameDay(b)){btn.innerHTML='📦 අද පැක් කළා <small>(අද batch)</small>';btn.title='අද දවසේ අංකයෙන් අලුත් batch — කුඩු '+rootOf(b)+' එකෙන්';}});
+      if(!isToday(b)){btn.innerHTML='📦 තව පැක් කළා <small>(දවස අහනවා)</small>';btn.title='පැක් කළ දවසේ අංකයෙන් batch — කුඩු '+rootOf(b)+' එකෙන්';}});
     document.querySelectorAll('.mk51r[data-bid]').forEach(row=>{if(row.dataset.p92)return;const b=myB().find(x=>x.bid===row.dataset.bid);if(!b)return;row.dataset.p92='1';const inf=row.querySelector('.small.muted');if(!inf)return;
       const R=rootOf(b),t=tup(b.no);if(R!==b.no){inf.insertAdjacentHTML('beforeend',` · 🥣 කුඩු <b>${esc(R)}</b> එකෙන්`);return;}
       const pl=t&&Array.isArray(t.pl)?t.pl:[],mine=myB().filter(x=>x.bid!==b.bid&&P()[x.bid]===b.no&&!pl.some(p=>p[0]===x.no)).map(x=>[x.no]);const L=pl.concat(mine);
@@ -6476,5 +6485,113 @@ try{document.head.insertAdjacentHTML('beforeend',`<style id="fa555css">
 })();
 </script>
 
+<script>
+/* ================= app 6.7.0 (PC v6.12.0) · 117 — 🐞 batch වැරදි 7 (owner 15 Dec 08:20 · 08:28 · 08:38 “Ova okkoma hadanna oni” · 21:02 “hadamu”) =================
+   #1 📦 පැක් කළා: the “කවදද?” buttons come as soon as packets are typed (086 block — pkDraw) · 💾 waits for the tap.
+   #2 ➕ තව පැක් කළා on a batch that was not packed today → “පැක් කළේ කවදද?” first → that day's batch of the same powder (➕) or a new one with that day's number / MFD (092 block + b117Ask).
+   #3 a new batch typed in one go: number = the PACK day's number (was: the making day's).
+   #4 🍳 a making's hidden number is now MR-AL15-H1 (only with a PC that knows it — cfg stp.hn, PC v6.12.0) → it never takes a real number, so no false “-2”.
+   #5 · #7b lists go by the pack day (bDay / bLast next to myB).
+   #6 📝 what is typed on the batch screen is kept on this phone for 2 days (its own localStorage key — not sent, not in S) → “දිගටම / මකන්න”.
+   #7a ⚠️ pack day before the last section was finished · a section finished before the one before it → a warning, the second tap goes on.
+   pdy (the day packets were added, PC 📒 / ඇසුරුම්) = the tapped day. Nothing else in the batch message changed. */
+(function(){
+  const XD=/^\d{4}-\d{2}-\d{2}$/,dd5=d=>XD.test(String(d||''))?String(d).slice(8,10)+'.'+String(d).slice(5,7):'';
+  const C=()=>window.c86fa,pkts=()=>C().pkts(),packed=b=>!!(b&&(b.sz||[]).some(x=>num(x[1])>0)),bOf=bid=>myB().find(x=>x.bid===bid)||null;
+  const oldOf=()=>bd&&bd.bid?bOf(bd.bid):null,ruleOn=()=>{try{return !!(window.d4Rule&&window.d4Rule().on);}catch(e){return false;}};
+  const SEC={K:'🍳 කුස්සිය',G:'⚙️ ඇඹරුම',P:'🥞 පපඩම්'};
+  function OD(){if(!S.p117od||typeof S.p117od!=='object'||Array.isArray(S.p117od))S.p117od={};return S.p117od;}
+
+  /* ---------- #7a the last day a section (or the made kg) of a making was finished ---------- */
+  function fin(b){if(!b)return null;let r=null;const put=(d,t)=>{if(XD.test(String(d||''))&&(!r||d>r.d))r={d,t};};
+    const M=(S.sp&&S.sp[b.bid])||{};['K','G','P'].forEach(k=>{const s=M[k];if(s&&typeof s==='object'&&!s.sk&&num(s.o)>0)put(s.e,SEC[k]);});put(OD()[b.bid],'හැදීම');return r;}
+  function bad(){try{if(!bd||!bd.fam||bd.more)return null;let day='',b=null;
+      if(bd.pf&&!bd.bid){day=bd.d;b=myB().find(x=>x.no===String(bd.pf))||null;}
+      else{const o=oldOf();if(packed(o)||!(pkts()>0)||!ruleOn()||!XD.test(bd.pk||'')||bd.pkA)return null;day=bd.pk;b=o;}
+      let f=fin(b);if(XD.test(bd.od||'')&&num(bd.okg)>0&&(!f||bd.od>f.d))f={d:bd.od,t:'හැදීම'};
+      return f&&day<f.d?{day,f}:null;}catch(e){h14E(e,941);return null;}}
+  const badTxt=w=>`⚠️ ${w.f.t} ඉවර වුණේ ${dd5(w.f.d)} — ඊට කලින් ${dd5(w.day)} පැක් කළාද? හරි නම් ආයේ 💾 ඔබන්න`;
+  window.b117WarnHtml=()=>{const w=bad();return w?`<div class="warn small b117w" style="margin-top:4px">${esc(badTxt(w))}</div>`:'';};
+
+  /* ---------- #2 ➕ on another day: which day? ---------- */
+  function dayB(R,fam,day,src){const L=myB().filter(x=>x&&x.st!=='void'&&x.fam===fam&&packed(x)&&window.p92Root(x)===R&&window.p92Day(x)===day);return L.find(x=>x.bid===src)||L[0]||null;}
+  window.b117Ask=function(bid,R){try{const b=bOf(bid);if(!b)return;R=R||window.p92Root(b);const t=workDay(),d0=window.p92RootD(R)||b.d,G=C().range(d0,t),f=fin(myB().find(x=>x.no===R));window._b117={bid,R,ok:''};
+      const one=d=>{const T=dayB(R,b.fam,d,bid);return `<button type="button" class="btn ${d===t?'primary':'light'} b117d" data-d="${d}" onclick="b117Go('${d}')"><b>${d===t?'අද ':d===addDays(t,-1)?'ඊයේ ':''}${dd5(d)}</b><small>${f&&d<f.d?'⚠️ ':''}${T?'➕ '+esc(T.no)+' එකටම':'🆕 '+esc(nextBatchNo(b.fam,d))}</small></button>`;};
+      sheet(`<h3 style="margin:0 0 4px">📦 ${esc(b.fam)} — පැක් කළේ කවදද?</h3><div class="small muted">🥣 ${esc(R)} කුඩු වලින්${d0?' (හැදුවේ '+dd5(d0)+')':''} · Stamp එකේ MFD + batch අංකය ඒ දවසෙන්.</div>
+        <div class="grid2 b117g" style="margin-top:8px">${G.L.slice().reverse().map(one).join('')}</div>${G.more?`<div class="small muted" style="margin-top:6px">ඊට කලින් නම් 📅 <input type="date" min="${G.min}" max="${t}" onchange="if(this.value)b117Go(this.value)" style="width:auto;display:inline-block"></div>`:''}
+        <div id="b117m" class="small bad" style="min-height:1em;margin-top:6px"></div><button class="btn light block" onclick="sheet()">↩️ ආපහු</button>`);}catch(e){h14E(e,942)}};
+  window.b117Go=function(day){try{const X=window._b117,b=X&&bOf(X.bid);if(!b||!XD.test(day)||day>workDay())return;const d0=window.p92RootD(X.R)||b.d;if(d0&&day<d0){toast('📦 හැදුව දවසට ('+dd5(d0)+') කලින් බැහැ','warn');return;}
+      const f=fin(myB().find(x=>x.no===X.R));if(f&&day<f.d&&X.ok!==day){X.ok=day;const m=$('b117m'),t=`⚠️ ${f.t} ඉවර වුණේ ${dd5(f.d)} — ඊට කලින් ${dd5(day)} පැක් කළාද? හරි නම් ඒ දවසම ආයේ ඔබන්න.`;if(m){m.textContent=t;m.scrollIntoView({block:'nearest'});}else toast(t,'warn');return;}
+      const on=typeof screen==='string'&&screen==='bnew'&&bd&&((!bd.bid&&String(bd.pf||'')===X.R)||(bd.more&&bd.p117d)),keep=on?{n:{...(bd.more?bd.add:bd.sz)},rem:{...bd.rem}}:null,T=dayB(X.R,b.fam,day,b.bid);sheet();
+      if(T){window.p92Old(T.bid);if(!bd||bd.bid!==T.bid)return;bd.p117d=day;if(keep)Object.entries(keep.n).forEach(([pid,v])=>{const n=Math.floor(num(v));if(n>0){bd.add[pid]=String(n);bd.sz[pid]=num(bd.base[pid])+n;}});}
+      else{window.p92New(b,X.R,day);if(f)bd._w117=day+'|'+f.d;if(keep){bd.sz=keep.n;bd.rem=keep.rem;}}
+      baseDr();if(keep)B.t=1;render();if(keep)later();}catch(e){h14E(e,943)}};
+  window.b117Pdy=function(body){try{if(!bd||!body||!window._b117S||!(bd.bid===body.bid||!bd.bid))return '';const n=(body.sz||[]).reduce((s,x)=>s+num(x[1]),0),o=bOf(body.bid),was=o?bTot(o):0;if(!(n>was))return '';
+      if(bd.more)return XD.test(bd.p117d||'')&&bd.p117d<=today()?bd.p117d:'';return !(was>0)&&XD.test(body.pk||'')&&body.pk<=today()?body.pk:'';}catch(e){h14E(e,944);return '';}};
+
+  /* ---------- #3 · #4 the number ---------- */
+  const hn=()=>{try{return !!(window.mk51On&&window.mk51On()&&S.cfg.stp.hn);}catch(e){return false;}};
+  function mkNo(fam,d){const f=bfOf(fam),pre=(f?f[1]:'XX')+'-'+bYMD(d)+'-H';let n=0;const see=no=>{no=String(no||'').toUpperCase();if(no.startsWith(pre))n=Math.max(n,parseInt(no.slice(pre.length))||0);};knownNos().forEach(see);BT.forEach((x,no)=>see(no));myB().forEach(b=>see(b&&b.pno));return pre+(n+1);}
+  function noPaint(){try{const box=$('bnewBody');if(!box||!bd||!bd.fam||bd.bid||bd.no||bd.pf)return;const el=box.querySelector('.card .bno.sm');if(!el||el.style.display==='none')return;
+      const t=pkts()>0&&C().pkNeed()?(C().pkOk()?nextBatchNo(bd.fam,bd.pk):'📦 දවස?'):nextBatchNo(bd.fam,bd.d);if(el.textContent!==t)el.textContent=t;}catch(e){h14E(e,945)}}
+  {const _bs=bSave;bSave=async function(){let tmp=0;
+    try{if(bd&&bd.fam){window.c86PkDraw();noPaint();
+        if(!(C().pkNeed()&&!C().pkOk())){const w=bad();if(w&&bd._w117!==w.day+'|'+w.f.d){bd._w117=w.day+'|'+w.f.d;const el=$('c86pk')||$('p92top');if(el){if(!el.querySelector('.b117w'))el.insertAdjacentHTML('beforeend',window.b117WarnHtml());el.scrollIntoView({block:'center'});}toast(badTxt(w),'warn');return;}
+          if(!bd.bid&&!bd.no){const d=($('bdDate')||{}).value||bd.d;
+            if(pkts()>0){if(ruleOn()&&XD.test(bd.pk||'')&&!bd.pkA&&bd.pk>d){bd.no=nextBatchNo(bd.fam,bd.pk);tmp=1;}}
+            else if(bd.nb&&hn()){bd.no=mkNo(bd.fam,d);tmp=1;}}}}}catch(e){h14E(e,946)}
+    window._b117S=1;try{return await _bs.apply(this,arguments);}finally{window._b117S=0;if(tmp&&bd&&!bd.bid)delete bd.no;}};}
+
+  /* ---------- #7a a section finished before the one before it ---------- */
+  {const _s=window.stpSave;if(_s)window.stpSave=function(bid,k,done){try{const b=bOf(bid),T=b&&window.stpOf(b),o=T&&T.L.find(x=>x.k===k),d=String(($('stpD')||{}).value||'');
+      if(o&&XD.test(d)&&d<=today()&&d>=String(b.d)){const ok=x=>x.st==='done'&&!x.sk&&XD.test(x.e||''),p=T.L.slice(0,o.ix).reverse().find(ok),n=T.L.slice(o.ix+1).find(ok);let t='';
+        if(p&&d<p.e)t=`⚠️ ${SEC[p.k]} ඉවර වුණේ ${dd5(p.e)} — ${SEC[k]} ඊට කලින් ${dd5(d)}ද?`;else if(done&&n&&d>n.e)t=`⚠️ ${SEC[n.k]} ඉවර වුණේ ${dd5(n.e)} — ${SEC[k]} ඊට පස්සේ ${dd5(d)}ද?`;else if(done&&packed(b)&&XD.test(b.pk||'')&&d>b.pk)t=`⚠️ පැක් කළේ ${dd5(b.pk)} — ${SEC[k]} ඊට පස්සේ ${dd5(d)}ද?`;
+        const key=bid+k+d+(done?1:0);if(t&&window._w117s!==key){window._w117s=key;t+=' හරි නම් ආයේ ඔබන්න';const m=$('stpMsg');if(m)m.textContent=t;else toast(t,'warn');return;}}}catch(e){h14E(e,947)}return _s.apply(this,arguments);};}
+
+  /* ---------- #6 📝 drafts of the batch screen (this phone only · 2 days) ---------- */
+  const DK='sbpFactoryBdDraft',DAY2=2*864e5,SES=Date.now().toString(36)+Math.random().toString(36).slice(2,6);let B={ref:null,j:'',t:0},tm=0;
+  function all(){let A={};try{A=JSON.parse(localStorage.getItem(DK)||'{}')||{};}catch(e){A={};}if(typeof A!=='object'||Array.isArray(A))A={};Object.keys(A).forEach(k=>{if(!A[k]||!(Date.now()-num(A[k].at)<DAY2))delete A[k];});return A;}
+  function put(A){try{if(Object.keys(A).length)localStorage.setItem(DK,JSON.stringify(A));else localStorage.removeItem(DK);}catch(e){h14E(e,948)}}
+  const keyOf=x=>x.bid?x.bid+(x.more?'+':''):'N';
+  const nz=m=>Object.fromEntries(Object.entries(m||{}).filter(([,v])=>Math.floor(num(v))>0).map(([k,v])=>[k,Math.floor(num(v))]));
+  function typed(x){const o={sz:x.more?nz(x.add):nz(x.sz),pk:x.pkA||(x.pf&&!x.bid)?'':x.pk||'',kg:x.kgA?'':String(x.kg||''),hm:x.hm?1:0,pd:x.pd?1:0,sm:x.sm?1:0};
+    ['d','x','od','okg','w','nt','rt','hg','rc'].forEach(k=>{o[k]=String(x[k]||'');});o.rem=Object.fromEntries(Object.entries(x.rem||{}).filter(([,v])=>v==='B'));['u','lg','lb','rs','pa','qc'].forEach(k=>{const v=x[k];if(v&&typeof v==='object'&&Object.keys(v).length)o[k]=v;});if(x.rawEd)o.raw=x.raw;return o;}
+  function label(x){const n=x.more?x.add:x.sz,L=sizeLines(x.fam).filter(s=>Math.floor(num((n||{})[s[3]]))>0).map(s=>`${s[0]} × ${Math.floor(num(n[s[3]]))}`);if(!x.kgA&&num(x.kg)>0&&!x.bid)L.push(num(x.kg)+' kg');if(num(x.okg)>0&&!L.length)L.push('හැදුණු '+num(x.okg)+' kg');return L.join(' · ');}
+  function baseDr(){B={ref:bd,j:bd?JSON.stringify(typed(bd)):'',t:0};}
+  function snap(){clearTimeout(tm);tm=0;try{if(!bd||!bd.fam||B.ref!==bd||!B.t)return;const A=all(),k=keyOf(bd),j=JSON.stringify(typed(bd));
+      if(j===B.j){if(A[k]&&A[k].ses===SES){delete A[k];put(A);}return;}
+      const c=JSON.parse(JSON.stringify(bd));['no','base','_w117','_noKg'].forEach(f=>delete c[f]);const o=oldOf();
+      A[k]={at:Date.now(),ses:SES,fam:bd.fam,nb:bd.nb?1:0,pf:String(bd.pf||''),p0:packed(o)?1:0,c86:String(o&&o.c86at||''),txt:label(bd),bd:c};put(A);const el=$('b117dr');if(el)el.remove();}catch(e){h14E(e,949)}}
+  function later(){clearTimeout(tm);tm=setTimeout(snap,350);}
+  const ev=e=>{try{const t=e.target;if(!bd||typeof screen!=='string'||screen!=='bnew'||!t||!t.closest||!(t.closest('#bnewBody')||t.closest('#sheetX'))||t.closest('#b117dr')||B.ref!==bd)return;/* B.ref!==bd: the old form's box losing focus while a new form is drawn */B.t=1;later();}catch(x){h14E(x,950)}};
+  ['input','change','click'].forEach(n=>document.addEventListener(n,ev,true));/* capture: before the field's own code changes bd */
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snap();});window.addEventListener('pagehide',snap);
+  function drCard(){const el=$('b117dr');if(el)el.remove();const box=$('bnewBody');if(!box||!bd)return;const A=all(),k=keyOf(bd),x=A[k];if(!x||!x.bd||(x.ses===SES&&B.ref===bd&&B.t))return;const o=oldOf();
+    if(bd.bid){if((x.p0?1:0)!==(packed(o)?1:0)||(!bd.more&&x.p0&&x.c86!==String(o&&o.c86at||''))){delete A[k];put(A);return;}}/* the batch changed since */
+    else if(bd.fam&&(x.fam!==bd.fam||x.nb!==(bd.nb?1:0)||x.pf!==String(bd.pf||'')))return;
+    const t=new Date(num(x.at)),hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),dy=(()=>{try{return t.toDateString()===new Date().toDateString()?'':String(t.getDate()).padStart(2,'0')+'.'+String(t.getMonth()+1).padStart(2,'0')+' ';}catch(e){return '';}})();
+    box.insertAdjacentHTML('afterbegin',`<div class="card warnbox" id="b117dr">📝 <b>කලින් දාපු ගණන් තියෙනවා</b> <span class="small">(${dy}${hm} · PC එකට යැව්වේ නැහැ)</span><div style="margin:4px 0;overflow-wrap:anywhere">${bd.fam?'':'<b>'+esc(x.fam)+'</b> · '}${esc(x.txt||'kg / ද්‍රව්‍ය / සටහන්')}${x.pf&&XD.test(x.bd.d||'')?' · 📦 '+dd5(x.bd.d):XD.test(x.bd.pk||'')&&!x.bd.pkA&&!x.p0?' · 📦 '+dd5(x.bd.pk):''}</div><div class="grid2"><button type="button" class="btn primary" onclick="b117DrGo()">▶️ දිගටම</button><button type="button" class="btn light" onclick="b117DrDel()">🗑️ මකන්න</button></div></div>`);}
+  window.b117DrDel=function(){try{const A=all();delete A[keyOf(bd)];put(A);const el=$('b117dr');if(el)el.remove();toast('🗑️ කලින් දාපු ගණන් මැකුවා');}catch(e){h14E(e,951)}};
+  window.b117DrGo=function(){try{const A=all(),x=A[keyOf(bd)];if(!x)return;let c=JSON.parse(JSON.stringify(x.bd));
+      if(bd.bid){const o=oldOf();if(x.c86!==String(o&&o.c86at||''))c={sz:c.sz,add:c.add,rem:c.rem};bd=Object.assign({},bd,c,{bid:bd.bid,no:bd.no,fam:bd.fam,st:bd.st,rv:bd.rv,base:bd.base,more:bd.more});
+        if(bd.more){const ad=nz(c.add);bd.add=Object.fromEntries(Object.entries(ad).map(([p,n])=>[p,String(n)]));bd.sz={...bd.base};Object.entries(ad).forEach(([p,n])=>{bd.sz[p]=num(bd.base[p])+n;});}}
+      else{bd=Object.assign(c,{bid:''});
+        if(c.pf&&c.p92src&&bOf(c.p92src)&&dayB(String(c.pf),c.fam,c.d,c.p92src)){window._b117={bid:c.p92src,R:String(c.pf),ok:c.d};delete A.N;put(A);window.b117Go(c.d);return;}}/* that day's batch was made meanwhile → ➕ to it */
+      B={ref:bd,j:'*',t:1};x.ses=SES;put(A);render();window.c86PkDraw();noPaint();toast('📝 කලින් දාපු ගණන් ආවා — බලලා 💾 ඔබන්න');}catch(e){h14E(e,952)}};
+  /* sent → the draft is done · od is remembered for ⚠️ */
+  {const _sd=send;send=async function(k,body){const kk=k==='batch'&&window._b117S&&bd&&body&&(bd.bid===body.bid||!bd.bid)?keyOf(bd):'';const ok=await _sd.apply(this,arguments);
+    try{if(ok&&kk){clearTimeout(tm);tm=0;B.t=0;const A=all();if(A[kk]){delete A[kk];put(A);}if(XD.test(body.od||'')){const O=OD();O[body.bid]=body.od;const ks=Object.keys(O);if(ks.length>200)ks.slice(0,ks.length-200).forEach(i=>delete O[i]);save();}}}catch(e){h14E(e,953)}return ok;};}
+
+  /* ---------- the batch screen ---------- */
+  function top117(){const box=$('bnewBody');if(!box||!bd)return;
+    if(bd.pf&&!bd.bid){['bdDate','bdPk'].forEach(id=>{const i=$(id),f=i&&i.closest('.field');if(f)f.style.display='none';});const c=box.querySelector('.chips button[onclick^="v454SetBd("]'),r=c&&c.closest('.chips');if(r){r.style.display='none';const l=r.previousElementSibling;if(l&&/දිනය/.test(l.textContent)&&!l.querySelector('input'))l.style.display='none';}}/* the day is the tapped one — changed with ✏️ above */
+    if(bd.more&&XD.test(bd.p117d||'')&&!$('b117top'))box.insertAdjacentHTML('afterbegin',`<div class="card okbox" id="b117top">📦 <b>${bd.p117d===workDay()?'අද ':''}${dd5(bd.p117d)}</b> පැක් කළා → <b>${esc(bd.no)}</b> එකටම එකතු වෙනවා <span class="small">(අංකය / MFD එහෙමම)</span><div style="margin-top:6px"><button type="button" class="btn sm light" onclick="b117Ask('${esc(bd.bid)}')">✏️ පැක් කළ දවස වෙනස් කරන්න</button></div></div>`);}
+  {const _rn=renderBNew;renderBNew=function(){const r=_rn.apply(this,arguments);try{if(bd&&(B.ref!==bd||!B.t))baseDr();top117();noPaint();drCard();}catch(e){h14E(e,954)}return r;};}
+  {const _ps=window.c86PkSet;window.c86PkSet=function(){const r=_ps.apply(this,arguments);noPaint();return r;};}
+  document.addEventListener('input',e=>{const t=e.target;if(t&&t.closest&&t.closest('#bnewBody'))setTimeout(noPaint,90);});
+  try{document.head.insertAdjacentHTML('beforeend','<style id="b117css">.b117g .btn{min-height:56px;padding:6px 8px;line-height:1.25}.b117g small{display:block;font-weight:400;font-size:13px;overflow-wrap:anywhere}.b117w{font-weight:700}.toast.warn{color:#fff}</style>');}catch(e){h14E(e,955)}
+  window.b117={fin,bad,dayB,mkNo,snap,all};
+})();
+</script>
 </body>
 </html>
