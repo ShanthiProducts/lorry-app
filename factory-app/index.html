@@ -1271,7 +1271,7 @@ window.addEventListener('unhandledrejection',e=>{try{S.cloudErr='Sync වැර�
 
 
 /* ---------- v4.5.1 · 🔔 PC says a newer factory-app version exists → tell the user how to get it ---------- */
-const FA_VER='6.7.1';
+const FA_VER='6.7.2';
 /* v4.64 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v4.64.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuF',A='f',_f=window.fetch.bind(window);
@@ -1620,6 +1620,7 @@ function buyPkInfo(i){if(!i.n||!BUY_PU.includes(i.u))return null;const m=mtByNam
 function buyPkHtml(i,ix){const P=buyPkInfo(i);if(!P)return '';const q=num(i.q),r3=x=>Math.round(x*1000)/1000;
   if(P.v)return `<div class="small muted">📦 ${esc(i.u)} 1 = ${P.v} ${esc(P.big)}${q>0?` → <strong>${r3(q*P.v)} ${esc(P.big)}</strong>`:''}</div>`;
   return `<div class="field"><label>📦 ${esc(i.u)} 1 ක ${P.big==='ගණන'?'ගණන':esc(P.big)} කීයද? <span class="small muted">(එක පාරයි — PC එක මතක තියාගන්නවා)</span></label><input type="number" inputmode="decimal" min="0" value="${esc(i.pkv||'')}" onchange="buyX(${ix},'pkv',this.value);render()"></div>${num(i.pkv)>0&&q>0?`<div class="small muted">→ <strong>${r3(q*num(i.pkv))} ${esc(P.big)}</strong></div>`:''}`;}
+function buyNoName(n){const t=norm(String(n||'').trim());return !t||t.length<2||/^(no ?name|noname|none|unknown|n\/?a|na|test|-+|\?+|\.+|x+)$/.test(t)||/^නම\s*(නැහැ|නැති|නෑ)$/.test(String(n).trim());}
 function buyPkX(i){const P=buyPkInfo(i);return P&&!P.v&&num(i.pkv)>0?{pk:{u:i.u,v:num(i.pkv)}}:null;}
 function buyNew(){S.drafts.buy={d:workDay(),sup:'',sn:'',it:[{n:'',q:'',u:'kg',t:'',kd:'r'}],inv:'',note:'',pm:'credit',pa:'',cq:'',cd:''};save();}
 function BD(){if(!S.drafts.buy||!Array.isArray(S.drafts.buy.it))buyNew();return S.drafts.buy;}
@@ -1647,7 +1648,9 @@ function renderBuy(){const d=BD(),sp=(S.cfg&&S.cfg.sp)||[],sup=sp.find(s=>s[0]==
    <button class="btn primary block big" onclick="buySend()">✅ PC එකට යවන්න${d.it.some(i=>i.kd!=='p'&&i.n)?' + Lot අංක ගන්න':''}</button>
    ${myL().filter(l=>!lotVoid(l.no)).slice(0,5).map(l=>`<div class="hist"><div class="grow"><strong>${esc(l.no)}</strong> ${esc(l2Nm(l.mat))} ${esc(String(l.q))} ${esc(l.u)}<div class="small muted">${esc(l.sn||'')} · ${esc(l.d)}</div></div><button class="btn sm light" onclick="lotShow('${esc(l.no)}')">QR</button>${lotBtns(l.no)}</div>`).join('')}`;}
 let buySend=v47Busy(async function(){/* let: 4.91 (032 A2) wraps it */const d=BD(),sp=((S.cfg&&S.cfg.sp)||[]).find(s=>s[0]===d.sup);if(!sp&&!String(d.sn||'').trim()){toast('සැපයුම්කරු තෝරන්න','err');return;}
+  /* 6.7.2 · 128 #7 (107 S5): no made-up supplier (“No name” became a supplier on the PC) */if(!sp&&buyNoName(d.sn)){toast('ඇත්ත සැපයුම්කරු තෝරන්න — “'+String(d.sn).trim()+'” නමක් නෙවෙයි. දන්නේ නැත්නම් කඩේ / ගම්මානයේ නම දාන්න.','err');const q=$('buySupQ');if(q){q.focus();q.select&&q.select();}return;}
   const L=d.it.filter(i=>String(i.n||'').trim());if(!L.length){toast('ද්‍රව්‍යයක් දාන්න','err');return;}if(L.some(i=>!(num(i.q)>0))){toast('හැම ද්‍රව්‍යයකටම ප්‍රමාණය දාන්න','err');return;}
+  /* 6.7.2 · 128 #7: a box / sack / packet with no known size → ask once (“චිකන් පවුඩර් 6 පෙට්ටි · 960” became Rs 960 a kg) */{const bad=L.find(i=>{const P=buyPkInfo(i);return P&&!P.v&&!(num(i.pkv)>0);});if(bad){toast(`📦 ${bad.n} — ${bad.u} 1 ක ${buyPkInfo(bad).big==='ගණන'?'ගණන':buyPkInfo(bad).big} කීයද කියලා දාන්න (එක පාරයි)`,'err');return;}}
   const tot=buyTot(),pm=tot>0?d.pm:'credit',PX=pm==='credit'?[]:buyPx(),xs=r2(PX.reduce((s,x)=>s+x.amt,0)),pa=pm==='credit'?0:r2(d.pa===''?Math.max(0,tot-xs):num(d.pa));if(pm==='cheque'&&(!String(d.cq).trim()||!d.cd)){toast('චෙක් අංකය සහ දිනය දාන්න','err');return;}if(pm!=='credit'&&!(pa>0)&&!PX.length){toast('ගෙවපු මුදල දාන්න','err');return;}
   if(PX.some(x=>x.m==='cheque'&&(!x.no||!x.d))){toast('හැම චෙක් එකකටම අංකය සහ දිනය දාන්න','err');return;}if(PX.length&&pa+xs>tot+0.004){toast('ගෙවීම් එකතුව බිලට වඩා වැඩියි','err');return;}
   /* a lot number for every raw material (written on the sack; the sticker comes from the PC) */
@@ -5117,7 +5120,7 @@ function payNewHtml(d){const m=(d.pay&&d.pay.m)||'cash',seg=(v,l)=>`<button clas
     tiles.forEach(b=>{const k=v455Key(b);ALL.set(k,info(b));if(H.hide.includes(k)){b.remove();return;}const [t,i]=place(k);b.dataset.ft=t;b.dataset.o=String(i);});
     if(g.querySelector('[data-bm]')){const b=g.querySelector('[data-bm]');b.innerHTML='<span>👤</span>තාත්තාගේ ගිණුම<small>සල්ලි · කඩේට · ගෙව්වා · ඉතුරු</small>';}
     const tabI=t=>NEW.findIndex(x=>x[0]===t),live=[...g.querySelectorAll('button.tile')].sort((a,b)=>(tabI(a.dataset.ft)<0?9:tabI(a.dataset.ft))-(tabI(b.dataset.ft)<0?9:tabI(b.dataset.ft))||num(a.dataset.o)-num(b.dataset.o));live.forEach(b=>g.appendChild(b));
-    let more=null;if(T==='today'){const M=live.filter(b=>b.dataset.ft==='more');if(M.length){more=document.createElement('details');more.className='fa45more';more.innerHTML=`<summary>☰ තව (${M.length}) — සැකසුම් · Barcode · වැරදි · යැව්ව ඒවා · පැමිණිලි …</summary>`;const g2=document.createElement('div');g2.className='grid2 ftGrid';M.forEach(b=>{b.style.display='';g2.appendChild(b);});more.appendChild(g2);g.after(more);}}
+    let more=null;if(T==='today'){const M=live.filter(b=>b.dataset.ft==='more');if(M.length){more=document.createElement('details');more.className='fa45more';/* 6.7.2 · the header lists the tiles really inside (was a fixed text — said Barcode / වැරදි even when they were hidden) */more.innerHTML=`<summary>☰ තව (${M.length}) — ${M.slice(0,4).map(b=>esc(info(b).t)).join(' · ')}${M.length>4?' …':''}</summary>`;const g2=document.createElement('div');g2.className='grid2 ftGrid';M.forEach(b=>{b.style.display='';g2.appendChild(b);});more.appendChild(g2);g.after(more);}}
     live.forEach(b=>{if(b.parentNode!==g)return;b.style.display=b.dataset.ft===T?'':'none';});
     /* 📉 low stock → only on 📦 තොගය (it showed on every tab before) · 🧺 Product button (was on the old ☰ tab) → 📦 · 🔎 search (was on the old ☰ tab) → 🏠 අද, above ☰ තව */
     const lo=$('v471home');if(lo&&T!=='today')lo.style.display=T==='stock'?'':'none';

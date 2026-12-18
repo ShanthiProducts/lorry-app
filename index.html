@@ -60,7 +60,8 @@ textarea{min-height:150px;font:13px ui-monospace,monospace}
 .chip{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:#f1f5f9;color:var(--muted);white-space:nowrap}
 .chip.ok{background:#d1fae5;color:var(--ok)}.chip.bad{background:#fee2e2;color:var(--bad)}.chip.over{background:#fef3c7;color:var(--over)}
 .cnums{display:flex;gap:10px;margin:8px 0}.cnums>div{flex:1;background:#ffffffb0;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
-.cnums small{display:block;color:var(--muted);font-size:12px}.cnums b{font-size:22px}.cnums .parts{color:var(--ink);font-weight:700}
+.cnums small{display:block;color:var(--muted);font-size:12px}
+/* 6.1 · 114 L1 · L3 — details only on tap */.cnums>div.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;border-color:#94a3b8}.cnums>div.tap:active{background:#f1f5f9}.cnums .more{float:right;font-size:12px;font-weight:800;color:var(--muted)}.wtab{width:100%;border-collapse:collapse;font-size:16px}.wtab td{padding:7px 4px;border-bottom:1px solid #f1f5f9}.wtab td:last-child{text-align:right;font-weight:800;white-space:nowrap}.wtab tr.sum td{border-top:2px solid var(--line);font-weight:800}.wtab tr.big td{font-size:18px}.cnums b{font-size:22px}.cnums .parts{color:var(--ink);font-weight:700}
 .cin{display:flex;gap:8px}.cin input{flex:1;font-size:18px;font-weight:800;text-align:center}
 .dmg{margin-top:8px;font-size:13px;color:var(--muted)}.dmg summary{cursor:pointer}.dmg label{display:block;margin-top:6px}.dmg input{margin-top:4px}
 .filters{display:flex;gap:6px;margin-bottom:10px}.filters button{flex:1;border:1.5px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 6px;font-weight:800;font-size:13px;color:#475569}
@@ -367,20 +368,39 @@ function countAdd(id,mode){
 }
 function countUndo(id){const c=countDraft(),e=c.c[id];if(!e||!e.parts.length)return;e.parts.pop();if(!e.parts.length&&!e.dmg)delete c.c[id];save();redrawCountRow(id);countBar();}
 function countDmg(id,v){const c=countDraft();const e=c.c[id]||(c.c[id]={parts:[],dmg:0});e.dmg=Math.max(0,Math.floor(Number(v)||0));if(!e.parts.length&&!e.dmg)delete c.c[id];save();countBar();}
+/* 6.1 (2026-12-18) · 128 #3 / 114 L1 · L3 · L4 — after a row is counted: the gap in rupees + the full story on tap.
+   🙈 blind stays: before a row is counted nothing (no expected / taken / sold) is shown. Nothing new is sent or read. */
+function lpPrice(id){const p=products().find(x=>x[0]===id);return p&&Number(p[2])>0?Number(p[2]):0;}
+function lpRs(n){return 'රු. '+Math.round(Math.abs(n)).toLocaleString('en-US');}
+function cRs(id){const s=cState(id);return s.diff?s.diff*lpPrice(id):0;}
+function cGaps(){let bad=0,over=0,badRs=0,overRs=0;countIds().forEach(id=>{const s=cState(id);if(s.diff===null||!s.diff)return;const v=s.diff*lpPrice(id);if(s.diff>0){bad++;badRs+=v;}else{over++;overRs-=v;}});return {bad,over,badRs,overRs};}
+function countWhy(id){const s=cState(id),m=repRows()[id],e=countDraft().c[id],blind=S.rep&&S.rep.cfg&&S.rep.cfg.blind;if(blind&&s.t===null)return;
+  const n=v=>Number(v)||0,row=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td>${b}</td></tr>`;let h='';
+  if(m){const took=n(m.opening)+n(m.loaded);h+=`<table class="wtab">${row('🌅 ඊයේ ඉතිරි / උදේ තිබ්බ',n(m.opening))}${row('➕ පැටෙව්වා',n(m.loaded))}${row('🚚 ගෙනිච්චා',took,'sum')}${row('🧾 විකුණුවා (බිල්)','− '+n(m.sold))}${n(m.free)?row('🎁 Free','− '+n(m.free)):''}${n(m.unloaded)?row('↩️ කම්හලට බෑවා','− '+n(m.unloaded)):''}${row('📦 තියෙන්න ඕනේ',n(m.expected),'sum big')}${row('🔢 ගණන් කළා',s.t===null?'—':s.t+(e&&e.parts.length>1?` <small>(${e.parts.join(' + ')})</small>`:''),'big')}</table>`;}
+  else h+='<div class="warnbox">මේක Report එකේ නැහැ — ලොරියේ තිබ්බ අමතර එකක්.</div>';
+  if(s.t!==null&&s.diff){const pr=lpPrice(id);h+=`<div class="${s.diff>0?'warnbox':'infobox card'}" style="margin-top:10px"><b>${s.diff>0?'🔴 අඩුයි '+s.diff:'🟡 වැඩියි '+(-s.diff)}${pr?' · '+lpRs(s.diff*pr):''}</b>${pr?`<div class="small">තොග මිල ${pr} × ${Math.abs(s.diff)}</div>`:''}<div class="small" style="margin-top:6px">${s.diff>0?'බලන්න: ආයේ ගණන් කරලා · බිලක ගණන වැරදියට ගැහුවද · free / මාරු කරලා දුන්නද · damage ද · මැද පැටවීමක් දාන්න අමතක වුණාද':'බලන්න: ආයේ ගණන් කරලා · පැටවීමක් දාන්න අමතක වුණාද · බිලක ගණන වැඩියෙන් ගැහුවද'}</div></div>`;}
+  else if(s.t!==null)h+='<div class="okbox" style="margin-top:10px">✅ හරි — තියෙන්න ඕනේ ගණනමයි.</div>';
+  sheet('🔍 '+esc(pname(id)),h,[{t:'හරි',c:'primary',f:closeSheet}]);}
 function countRowHtml(id,label){
   const c=countDraft(),e=c.c[id],st=cState(id),blind=S.rep&&S.rep.cfg&&S.rep.cfg.blind,show=!blind||st.t!==null;
-  const chip=st.t===null?'<span class="chip">ගණන් කළේ නැහැ</span>':st.diff===0?'<span class="chip ok">✅ හරි</span>':st.diff>0?`<span class="chip bad">🔴 අඩුයි ${st.diff}</span>`:`<span class="chip over">🟡 වැඩියි ${-st.diff}</span>`;
+  const chip=st.t===null?'<span class="chip">ගණන් කළේ නැහැ</span>':st.diff===0?'<span class="chip ok">✅ හරි</span>':st.diff>0?`<span class="chip bad">🔴 අඩුයි ${st.diff}${lpPrice(id)?' · '+lpRs(st.diff*lpPrice(id)):''}</span>`:`<span class="chip over">🟡 වැඩියි ${-st.diff}${lpPrice(id)?' · '+lpRs(st.diff*lpPrice(id)):''}</span>`;
   return `<div class="crow ${st.t===null?'':st.diff===0?'ok':st.diff>0?'bad':'over'}" data-crow="${esc(id)}"><div class="ctop"><div class="lbl">${esc(label)}</div>${chip}</div>
-   <div class="cnums"><div><small>තියෙන්න ඕනේ</small><b>${show?st.exp:'🙈'}</b></div><div><small>ගණන් කළ</small><b>${st.t===null?'—':st.t}</b>${e&&e.parts.length>1?`<small class="parts">${e.parts.join(' + ')}</small>`:''}</div></div>
+   <div class="cnums"><div${st.t!==null?` class="tap" role="button" tabindex="0" aria-label="තියෙන්න ඕනේ — විස්තර" onclick="countWhy('${esc(id)}')"`:''}><small>තියෙන්න ඕනේ${st.t!==null?'<span class="more">විස්තර ›</span>':''}</small><b>${show?st.exp:'🙈'}</b></div><div><small>ගණන් කළ</small><b>${st.t===null?'—':st.t}</b>${e&&e.parts.length>1?`<small class="parts">${e.parts.join(' + ')}</small>`:''}</div></div>
    <div class="cin"><input type="number" inputmode="numeric" min="0" placeholder="ගණන" data-cin="${esc(id)}" onkeydown="if(event.key==='Enter')countAdd('${esc(id)}','add')"><button class="btn primary" onclick="countAdd('${esc(id)}','add')">＋ එකතු</button>${e&&e.parts.length?`<button class="btn light" onclick="countUndo('${esc(id)}')" title="අන්තිම එක අයින් කරන්න">↶</button>`:''}</div>
    <details class="dmg"${e&&e.dmg?' open':''}><summary>ලොරියේදී damage වුණාද?</summary><label>ලොරියේ Damage පැකට්<input type="number" inputmode="numeric" min="0" value="${e&&e.dmg?e.dmg:''}" placeholder="0" oninput="countDmg('${esc(id)}',this.value)"></label></details></div>`;
 }
 function redrawCountRow(id){const el=document.querySelector(`[data-crow="${CSS.escape(id)}"]`);if(!el)return renderCount();const sp=split(pname(id));el.outerHTML=countRowHtml(id,sp.size||sp.fam);}
-function countBar(){const ids=countIds(),c=countDraft();let done=0,bad=0,over=0;if(isLocked(c)){$('countBar').innerHTML=`<div class="grow"><div class="small">🔒 යැව්වා (සංශෝධනය ${c.sentRev})</div></div>`;return;}ids.forEach(id=>{const s=cState(id);if(s.t===null)return;done++;if(s.diff>0)bad++;if(s.diff<0)over++;});
-  $('countBar').innerHTML=`<div class="grow"><strong>${done}/${ids.length}</strong> ගණන් කළා${bad?` · <span class="tbad">අඩු ${bad}</span>`:''}${over?` · <span class="tover">වැඩි ${over}</span>`:''}${c.sentRev?`<div class="small">✅ යැව්වා (සංශෝධනය ${c.sentRev}) — වෙනස් කළොත් ආයෙත් යවන්න</div>`:''}</div><button class="btn primary" onclick="reviewCount()" ${done?'':'disabled'}>යවන්න ➜</button>`;}
+function countBar(){const ids=countIds(),c=countDraft();let done=0,bad=0,over=0;if(isLocked(c)){$('countBar').innerHTML=`<div class="grow"><div class="small">🔒 යැව්වා (සංශෝධනය ${c.sentRev})</div></div>`;return;}ids.forEach(id=>{const s=cState(id);if(s.t===null)return;done++;if(s.diff>0)bad++;if(s.diff<0)over++;});const G=cGaps();
+  $('countBar').innerHTML=`<div class="grow"><strong>${done}/${ids.length}</strong> ගණන් කළා${bad?` · <span class="tbad">අඩු ${bad}${G.badRs?' ('+lpRs(G.badRs)+')':''}</span>`:''}${over?` · <span class="tover">වැඩි ${over}${G.overRs?' ('+lpRs(G.overRs)+')':''}</span>`:''}${c.sentRev?`<div class="small">✅ යැව්වා (සංශෝධනය ${c.sentRev}) — වෙනස් කළොත් ආයෙත් යවන්න</div>`:''}</div><button class="btn primary" onclick="reviewCount()" ${done?'':'disabled'}>යවන්න ➜</button>`;}
+/* 6.1 · 114 L4 — is the Report fresh? (sold comes from the bills the PC had when the Report was made) */
+function lpDay(x){const z=new Date(x);return isNaN(z)?'':z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0');}
+function repFreshHtml(r){try{if(!r||!r.d)return '';const t=today(),ad=lpDay(r.at),z=new Date(r.at),days=Math.round((new Date(t+'T00:00:00')-new Date(r.d+'T00:00:00'))/864e5);let w='';
+  if(ad&&ad===r.d&&z.getHours()<17)w=`⚠️ Report එක හැදුවේ ගමන ඉවර වෙන්න කලින් (${String(z.getHours()).padStart(2,'0')}:${String(z.getMinutes()).padStart(2,'0')}). ඒ දවසේ බිල් ඔක්කොම PC එකේ නැති වෙන්න පුළුවන් — “විකුණුවා” අඩු නිසා බොරු 🟡 වැඩි පේන්න පුළුවන්. ගණන් කරලා තියන්න; PC එකේ බිල් දාලා අලුත් Report එකක් ආවම ආයේ ගැළපෙනවා.`;
+  else if(days>=2)w=`ℹ️ මේ Report එක ${esc(r.d)} ගමනට (දවස් ${days}කට කලින්). අද ගණන් කරන්නේ ඒ ගමනේ ඉතිරියටද බලන්න.`;
+  return w?`<div class="card warnbox">${w}</div>`:'';}catch(e){return '';}}
 function renderCount(){
   if(!S.cfg){go('inbox');return;}const r=S.rep,c=countDraft();
-  $('countHead').innerHTML=r?`<div class="card infobox"><strong>📅 ${esc(r.d)}</strong> Report එකට ගණන් කරනවා${r.route?' · '+esc(r.route):''}<div class="small">Report ආවේ: ${esc(fmtAt(r.at))}</div></div>`:`<div class="card warnbox">⚠️ තවම Report එකක් නැහැ. Report එක නැතුව ගණන් කළොත් “තියෙන්න ඕනේ” ප්‍රමාණ පේන්නේ නැහැ. <button class="btn light sm" onclick="go('inbox')">📥 Report දාන්න</button></div>`;
+  $('countHead').innerHTML=r?`<div class="card infobox"><strong>📅 ${esc(r.d)}</strong> Report එකට ගණන් කරනවා${r.route?' · '+esc(r.route):''}<div class="small">Report ආවේ: ${esc(fmtAt(r.at))}</div></div>${repFreshHtml(r)}`:`<div class="card warnbox">⚠️ තවම Report එකක් නැහැ. Report එක නැතුව ගණන් කළොත් “තියෙන්න ඕනේ” ප්‍රමාණ පේන්නේ නැහැ. <button class="btn light sm" onclick="go('inbox')">📥 Report දාන්න</button></div>`;
   $('countHead').innerHTML+=cntPreUnlHtml();
   const rd=(r&&r.rd)||[];
   $('countRD').innerHTML=rd.length?`<div class="card"><h3>↩ Factory එකට භාර දෙන්න (Return / Damage)</h3>${rd.map(x=>`<div class="rdrow"><span>${esc(pname(x[0]))}</span><span>${x[1]?'Return '+x[1]:''}${x[1]&&x[2]?' · ':''}${x[2]?'Damage '+x[2]:''}</span></div>`).join('')}<label class="check"><input type="checkbox" ${c.rd?'checked':''} onchange="countDraft().rd=this.checked;save()"> මේවා Factory එකට භාර දුන්නා</label></div>`:'';
@@ -401,7 +421,8 @@ function reviewCount(){
   const c=countDraft();c.note=$('countNote').value.trim();save();const ids=countIds(),todo=ids.filter(id=>cState(id).t===null&&repRows()[id]&&repRows()[id].expected>0),diff=ids.filter(id=>{const s=cState(id);return s.diff!==null&&s.diff!==0;});
   let h='';
   if(todo.length)h+=`<div class="warnbox">⚠️ ගණන් නොකළ භාණ්ඩ <strong>${todo.length}</strong>ක් තියෙනවා:<div class="small">${todo.slice(0,12).map(id=>esc(pname(id))).join(', ')}${todo.length>12?' …':''}</div></div>`;
-  if(diff.length)h+=`<div class="warnbox">🔍 අඩු / වැඩි <strong>${diff.length}</strong>ක් තියෙනවා. යවන්න කලින් ආයෙත් හොයලා බලන්න:<div class="small">${diff.slice(0,12).map(id=>{const s=cState(id);return `${esc(pname(id))} (${s.diff>0?'අඩු '+s.diff:'වැඩි '+(-s.diff)})`;}).join(', ')}</div></div>`;
+  if(diff.length){const G=cGaps(),ds=diff.slice().sort((a,b)=>Math.abs(cRs(b))-Math.abs(cRs(a))||Math.abs(cState(b).diff)-Math.abs(cState(a).diff));
+    h+=`<div class="warnbox">🔍 අඩු / වැඩි <strong>${diff.length}</strong>ක් තියෙනවා. යවන්න කලින් ආයෙත් හොයලා බලන්න:${G.bad?`<div><b>🔴 අඩු ${G.bad}${G.badRs?' · '+lpRs(G.badRs):''}</b></div>`:''}${G.over?`<div><b>🟡 වැඩි ${G.over}${G.overRs?' · '+lpRs(G.overRs):''}</b></div>`:''}<div class="small">${ds.slice(0,12).map(id=>{const s=cState(id),v=cRs(id);return `${esc(pname(id))} (${s.diff>0?'අඩු '+s.diff:'වැඩි '+(-s.diff)}${v?' · '+lpRs(v):''})`;}).join(', ')}${ds.length>12?' …':''}</div></div>`;}
   {const pu=cntPreUnl();if(pu)h+=`<div class="warnbox">⚠️ ගණන් කරන්න කලින් ලොරියෙන් අයින් කළ <strong>${pu.sum}</strong> තාම ගණනට එකතු කළේ නැහැ. <button class="btn light sm" onclick="closeSheet();cntPreUnlAdd()">➕ එකතු කරන්න</button></div>`;}
   if(!todo.length&&!diff.length)h+='<div class="okbox">🎉 ඔක්කොම හරි! යවන්න පුළුවන්.</div>';
   if(S.rep&&S.rep.rd&&S.rep.rd.length&&!c.rd)h+='<div class="warnbox">↩ Return / Damage Factory එකට භාර දුන්නා කියලා tick කරලා නැහැ.</div>';
@@ -883,7 +904,7 @@ function lrChip(k){const el=document.querySelector(`#loadList [data-lrow="${CSS.
 
 
 /* ================= v4.5.2 · 🕓 04:00 වැඩ දවස · 🔐 encrypt (lx) · 📋 කම්හලේ අලුත් ඇණවුම් + 🔴 hold live · 🔄 update තීරුව ================= */
-const LA_VER='6.0';
+const LA_VER='6.1';
 /* v5.1 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v5.1.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuL',A='l',_f=window.fetch.bind(window);
