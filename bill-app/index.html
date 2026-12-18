@@ -98,6 +98,15 @@ textarea{width:100%;min-height:110px;border:1.5px solid #cbd5e1;border-radius:12
 .plist .row{border-top:1px solid #f1f5f9}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+/* 2.1 · 🚫 ඉවර වුණ බඩු */
+#hOut{position:relative;background:#fff}#hOut .bd{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#172033;color:#fff;font-size:12px;font-weight:800;line-height:20px;padding:0 5px;text-align:center}#hOut .bd:empty{display:none}
+.otag{font-size:13px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:8px;padding:1px 8px;white-space:nowrap}.otag:empty{display:none}
+.of{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px 12px;margin-bottom:10px}.of b{display:block;font-size:16px;margin-bottom:8px;overflow-wrap:anywhere}.of div{display:flex;flex-wrap:wrap;gap:8px}
+.ob{min-height:46px;min-width:74px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;font-size:16px;padding:4px 12px;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.ob.on{background:#b91c1c;border-color:#b91c1c;color:#fff}
+#ask{position:fixed;inset:0;z-index:60;background:#0f172a80;display:flex;align-items:flex-end;justify-content:center}
+#ask .bx{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+#ask h3{margin:0 0 6px;font-size:20px;color:#b91c1c;overflow-wrap:anywhere}#ask p{margin:0 0 8px}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 6px}
 </style>
 </head>
@@ -106,6 +115,7 @@ textarea{width:100%;min-height:110px;border:1.5px solid #cbd5e1;border-radius:12
   <button class="hb" id="hBack" onclick="go('items')" aria-label="ආපහු" style="display:none">←</button>
   <button class="hb" id="hClr" onclick="clearHome()" aria-label="ගහපු ඔක්කොම මකන්න" title="ගහපු ඔක්කොම මකන්න" style="visibility:hidden">🗑️</button>
   <div class="grow"><h1 id="hTitle">🧾 කඩ බිල</h1><p id="hSub">Shanthi Food Products</p></div>
+  <button class="hb" id="hOut" onclick="go('out')" aria-label="ඉවර වුණ බඩු" title="ඉවර වුණ බඩු">🚫<span class="bd" id="hOutN"></span></button>
   <button class="hb" id="hSet" onclick="go('setup')" aria-label="සැකසුම්">⚙️</button>
 </header>
 <main>
@@ -120,6 +130,14 @@ textarea{width:100%;min-height:110px;border:1.5px solid #cbd5e1;border-radius:12
   <section class="screen" id="s-bill">
     <div class="bt" id="billTbl"></div>
     <p class="small muted" style="margin:10px 4px">වට්ටමක් නැත්නම් හිස්ව තියන්න. ගණනක් හරි නැත්නම් “ආපහු” ගිහින් හදන්න.</p>
+  </section>
+
+  <!-- 2.1 · 🚫 ලොරියේ ඉවර වුණ බඩු ලකුණු කරන තිරය -->
+  <section class="screen" id="s-out">
+    <p class="small muted" style="margin:0 4px 10px">ලොරියේ ඉවර වුණ එක ඔබන්න — රතු වෙනවා. බිලට දාන්න හැදුවොත් අනතුරු අඟවනවා. ආයේ ඔබුවම ලකුණ යනවා. හෙට ඉබේම මැකෙනවා.</p>
+    <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input type="search" id="oq" placeholder="භාණ්ඩය සොයන්න" aria-label="ඉවර වුණ භාණ්ඩය සොයන්න" autocomplete="off" oninput="OQ=this.value;drawOut()"><button class="x" id="oqx" aria-label="සෙවීම මකන්න" onclick="OQ='';$('oq').value='';drawOut()" style="display:none">✕</button></div>
+    <div id="olist"></div>
   </section>
 
   <section class="screen" id="s-setup">
@@ -147,7 +165,7 @@ if(SW_OK)try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
    Offline first (v1.8: the offline helper starts first and ⚙️ / the footer say whether this phone can open it without internet). The product list + wholesale prices come from the PC through Firebase (boxes/<box>/out/cfg · out/rep — the same
    messages the lorry app reads; the PC v4.7.3 sends a new one whenever a price changes). Also accepts a pasted WhatsApp message,
    and the lorry app's saved list on the same phone (read only). Nothing is ever sent anywhere. */
-const KEY='sbpBillApp_v1',LORRY_KEY='sbpLorryApp_v1',VER='2.0',QMAX=9999;
+const KEY='sbpBillApp_v1',LORRY_KEY='sbpLorryApp_v1',VER='2.1',QMAX=9999;
 const FS='https://firestore.googleapis.com/v1/projects/';
 const SIZE_RE=/^(\d+(?:\.\d+)?(?:g|kg|ml|l|P)|Card|Packet)$/i;
 const $=id=>document.getElementById(id);
@@ -170,7 +188,7 @@ function sbpDecodeAll(text){const out=[];const src=String(text||'');SBP_CODE_RE.
   if(!out.length&&/SBP1:/.test(src))out.push({type:'?',error:'cut'});return out;}
 
 /* ---- state ---- */
-function blank(){return {p:[],src:'',at:'',prices:{},cloud:null,pulledAt:'',cloudErr:'',fp:[],fpAt:'',fpErr:'',pm:{},bill:{q:{},pr:{},f:{},dt:'%',dv:''}};}
+function blank(){return {p:[],src:'',at:'',prices:{},cloud:null,pulledAt:'',cloudErr:'',fp:[],fpAt:'',fpErr:'',pm:{},out:{d:'',m:{}},bill:{q:{},pr:{},f:{},dt:'%',dv:''}};}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'){const b=blank(),bl=x.bill&&typeof x.bill==='object'?x.bill:{};
   return {...b,...x,p:Array.isArray(x.p)?x.p:[],prices:x.prices&&typeof x.prices==='object'?x.prices:{},bill:{...b.bill,...bl,q:bl.q&&typeof bl.q==='object'?bl.q:{},pr:bl.pr&&typeof bl.pr==='object'?bl.pr:{},f:bl.f&&typeof bl.f==='object'?bl.f:{},dt:bl.dt==='rs'?'rs':'%',dv:String(bl.dv??'')}};}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Phone එකේ save කරන්න බැරි වුණා');}}
@@ -293,10 +311,10 @@ function pctMax(){return num(S.dmax)>0?num(S.dmax):100;}
 function discount(t){if(typeof t==='number')t={sum:t,base:t};const v=num(S.bill.dv);if(!(v>0)||!(t.sum>0))return 0;const d=S.bill.dt==='%'?Math.round(r2(t.base*Math.min(v,pctMax())/100)):r2(v);return Math.min(d,t.sum);}
 
 /* ---- navigation ---- */
-const TITLES={items:'🧾 කඩ බිල',bill:'🧾 බිල',setup:'⚙️ සැකසුම්'};
+const TITLES={items:'🧾 කඩ බිල',bill:'🧾 බිල',out:'🚫 ඉවර වුණ බඩු',setup:'⚙️ සැකසුම්'};
 function go(n){if(n==='bill'&&!billIds().length)n='items';screen=n;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+n));$('hTitle').textContent=TITLES[n];
-  $('hBack').style.display=n==='items'?'none':'';$('hBack').style.visibility='visible';{const c=$('hClr');if(c)c.style.display=n==='items'?'':'none';}$('hSet').style.visibility=n==='setup'?'hidden':'visible';window.scrollTo(0,0);render();}
-function render(){({items:renderItems,bill:renderBill,setup:renderSetup})[screen]();}
+  $('hBack').style.display=n==='items'?'none':'';$('hBack').style.visibility='visible';{const c=$('hClr');if(c)c.style.display=n==='items'?'':'none';}$('hSet').style.visibility=n==='setup'?'hidden':'visible';$('hOut').style.display=n==='out'?'none':'';window.scrollTo(0,0);render();outBadge();}
+function render(){({items:renderItems,bill:renderBill,out:renderOut,setup:renderSetup})[screen]();}
 function renderCloud(){const el=$('cline');if(el&&screen==='items'){
     if(!S.p.length)el.innerHTML='';
     else if(!S.cloud)el.innerHTML=`<div class="cl bad"><span>⚠️</span><span class="grow">මිල ඉබේම අලුත් වෙන්නේ නැහැ — ⚙️ එකේ “📲 භාණ්ඩ ලැයිස්තුව” message එක එක පාරක් දාන්න</span></div>`;
@@ -309,9 +327,9 @@ function famSum(list){let pk=0,s=0,f=0;list.forEach(x=>{const n=qty(x.id);if(n){
 
 function chgOf(id){return hasOwn(id)&&price(id)!==basePrice(id);}
 function rowHtml(x){const n=qty(x.id),pr=price(x.id),chg=chgOf(x.id);
-  return `<div class="row ${n?'has':''}" data-r="${esc(x.id)}"><div class="l"><div class="t"><span class="sz">${esc(x.size)}${mrpOf(x.id)?`<span class="mrp"> · සිල්ලර ${money(mrpOf(x.id))}</span>`:''}</span><span class="amt">${n&&pr>0?'රු. '+money(line(x.id)):''}</span></div>
+  return `<div class="row ${n?'has':''}" data-r="${esc(x.id)}"><div class="l"><div class="t"><span class="sz">${esc(x.size)}${mrpOf(x.id)?`<span class="mrp"> · සිල්ලර ${money(mrpOf(x.id))}</span>`:''}</span><span class="amt">${n&&pr>0?'රු. '+money(line(x.id)):''}</span><span class="otag">${isOut(x.id)?'🚫 ලොරියේ ඉවරයි':''}</span></div>
    <div class="pr"><label class="${chg?'chg':''}">රු.<input type="text" inputmode="decimal" autocomplete="off" value="${pr>0||hasOwn(x.id)?esc(String(pr)):''}" placeholder="මිල" aria-label="${esc(x.name)} මිල" onfocus="this.select()" onchange="setPrice(this.closest('.row').dataset.r,this.value)"></label><span class="cm">${chg?'වෙනස් කළා':''}</span><span class="need">${!(pr>0)&&!hasOwn(x.id)?'මිල දාන්න':''}</span><span class="frw">${freeHtml(x.id)}</span>${noDisc(x.id)?'<span class="ndt">🚫 වට්ටම් නැහැ</span>':''}</div></div>
-   <div class="st"><button class="sb" aria-label="අඩු කරන්න" onclick="step(this.closest('.row').dataset.r,-1)">−</button><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${QMAX}" value="${n||''}" placeholder="0" aria-label="${esc(x.name)} ගණන" onfocus="this.select()" oninput="setQty(this.closest('.row').dataset.r,this.value)" onblur="if(this.value!==String(qty(this.closest('.row').dataset.r)||''))this.value=qty(this.closest('.row').dataset.r)||''"><button class="sb" aria-label="වැඩි කරන්න" onclick="step(this.closest('.row').dataset.r,1)">＋</button></div><div class="fedrow">${fedHtml(x.id)}</div></div>`;}
+   <div class="st"><button class="sb" aria-label="අඩු කරන්න" onclick="step(this.closest('.row').dataset.r,-1)">−</button><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${QMAX}" value="${n||''}" placeholder="0" aria-label="${esc(x.name)} ගණන" onfocus="if(outAsk(this.closest('.row').dataset.r,'type')){this.blur();return;}this.select()" oninput="setQty(this.closest('.row').dataset.r,this.value)" onblur="if(this.value!==String(qty(this.closest('.row').dataset.r)||''))this.value=qty(this.closest('.row').dataset.r)||''"><button class="sb" aria-label="වැඩි කරන්න" onclick="step(this.closest('.row').dataset.r,1)">＋</button></div><div class="fedrow">${fedHtml(x.id)}</div></div>`;}
 function renderItems(){const el=$('list');renderCloud();$('qx').style.display=Q?'':'none';
   $('foot').textContent=footTxt();
   if(!S.p.length){el.innerHTML=`<div class="card empty"><div style="font-size:40px">📲</div><p>භාණ්ඩ ලැයිස්තුව තවම නැහැ.</p><p class="small">PC එකේ <b>📱 Phone Apps</b> → 🧾 කඩ බිල → “📲 WhatsApp එකෙන් යවන්න” එකෙන් එන link එක open කරන්න.</p><button class="btn primary block" onclick="go('setup')">⚙️ භාණ්ඩ ලැයිස්තුව දාන්න</button></div>`;renderBar();return;}
@@ -319,7 +337,7 @@ function renderItems(){const el=$('list');renderCloud();$('qx').style.display=Q?
   /* every word typed must match the product name (anywhere) or the size (from its start): “50g” finds 50g, not 250g · “මිරිස් 100” works */
   const words=String(Q||'').trim().split(/\s+/).map(norm).filter(Boolean),hit=(fam,x)=>words.every(w=>norm(fam).includes(w)||norm(x.size).startsWith(w));
   F.forEach((list,fam)=>{const k=i++;const shown=words.length?list.filter(x=>hit(fam,x)):list;if(!shown.length)return;const open=q?true:OPEN===fam;
-    h+=`<div class="fam ${open?'open':''}" data-f="${k}"><button class="fh" aria-expanded="${open}" onclick="toggle(${k})"><span class="nm">${esc(fam)}</span><span class="chip">${famSum(list)}</span>${CHEV}</button>${open?shown.map(rowHtml).join(''):''}</div>`;});
+    h+=`<div class="fam ${open?'open':''}" data-f="${k}"><button class="fh" aria-expanded="${open}" onclick="toggle(${k})"><span class="nm">${esc(fam)}</span><span class="otag">${famOut(list)}</span><span class="chip">${famSum(list)}</span>${CHEV}</button>${open?shown.map(rowHtml).join(''):''}</div>`;});
   el.innerHTML=h||'<div class="card empty">භාණ්ඩ හම්බ වුණේ නැහැ</div>';renderBar();}
 function clearQ(){Q='';$('q').value='';renderItems();}
 function toggle(k){const fam=famKeys()[k];if(fam===undefined)return;if(Q){Q='';$('q').value='';OPEN=fam;}else OPEN=OPEN===fam?null:fam;renderItems();
@@ -332,7 +350,7 @@ function refreshRow(id){const r=rowEl(id),n=qty(id),pr=price(id),chg=chgOf(id);
     const f=r.closest('.fam');if(f){const fam=famKeys()[+f.dataset.f];if(fam!==undefined)f.querySelector('.chip').textContent=famSum(families().get(fam));}}
   renderBar();}
 function setQty(id,v){if(!prod(id))return;const n=Math.min(QMAX,Math.max(0,Math.floor(num(v))));if(n)S.bill.q[id]=n;else{delete S.bill.q[id];if(S.bill.f)delete S.bill.f[id];if(FE===id)FE=null;}save();refreshRow(id);}
-function step(id,dx){const n=Math.min(QMAX,Math.max(0,qty(id)+dx));setQty(id,n);const r=rowEl(id);if(r){const i=r.querySelector('.st input');if(i)i.value=n||'';}try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
+function step(id,dx){if(dx>0&&outAsk(id,'step'))return;const n=Math.min(QMAX,Math.max(0,qty(id)+dx));setQty(id,n);const r=rowEl(id);if(r){const i=r.querySelector('.st input');if(i)i.value=n||'';}try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
 /* a price typed in a bill: for an item with no saved / PC price it is remembered for every bill; otherwise it is for this bill only */
 function setPrice(id,v){if(!prod(id))return;const t=String(v??'').trim(),p=num(t),r=rowEl(id),inp=r&&r.querySelector('.pr input');
   if(t!==''&&(!/^[\d,]*\.?\d*$/.test(t)||!/\d/.test(t)||p<0||p>1e7)){toast('මිල හරියට දාන්න (ඉලක්කම් විතරයි)');if(inp)inp.value=price(id)>0||hasOwn(id)?String(price(id)):'';return;}
@@ -351,7 +369,7 @@ function okBill(){const a=document.activeElement;if(a&&a.blur)a.blur();const mis
 function renderBill(){const ids=billIds(),t=totals();
   if(!ids.length){$('billTbl').innerHTML='<div class="empty">බිලේ බඩු නැහැ</div>';renderBar();return;}
   $('billTbl').innerHTML=`<div class="r h"><div>භාණ්ඩය</div><div>ගණන</div><div>මිල</div><div>මුදල</div></div>`+
-   ids.map(id=>`<div class="r"><div class="n">${esc(prod(id)[1])}${noDisc(id)?'<div class="small muted">🚫 % වට්ටම් නැහැ</div>':''}</div><div class="q">${qty(id)}${freeOf(id)?`<div class="fq">+${freeOf(id)} 🎁${hasFreeOwn(id)?' ✋':''}</div>`:''}</div><div>${money(price(id))}</div><div class="a">${money(line(id))}</div></div>`).join('')+
+   ids.map(id=>`<div class="r"><div class="n">${esc(prod(id)[1])}${noDisc(id)?'<div class="small muted">🚫 % වට්ටම් නැහැ</div>':''}${isOut(id)&&S.bill.ok&&S.bill.ok[id]===1?'<div class="small" style="color:#b91c1c;font-weight:800">🚫 ලොරියේ ඉවරයි කියලා ලකුණු කළ එකක්</div>':''}</div><div class="q">${qty(id)}${freeOf(id)?`<div class="fq">+${freeOf(id)} 🎁${hasFreeOwn(id)?' ✋':''}</div>`:''}</div><div>${money(price(id))}</div><div class="a">${money(line(id))}</div></div>`).join('')+
    `<div class="sum"><div><div style="font-weight:800">එකතුව</div><div class="small muted">වර්ග ${t.types} · පැකට් ${t.pk}${t.free?` · 🎁 නොමිලේ ${t.free}`:''}</div></div><div style="font-size:20px;font-weight:800;text-align:right">රු. ${money(t.sum)}</div></div>
     <div class="disc"><div class="top"><div style="flex:1;font-weight:800">වට්ටම</div><div class="seg" role="group" aria-label="වට්ටම් වර්ගය"><button class="${S.bill.dt==='%'?'on':''}" aria-pressed="${S.bill.dt==='%'}" onclick="setDt('%')">%</button><button class="${S.bill.dt==='rs'?'on':''}" aria-pressed="${S.bill.dt==='rs'}" onclick="setDt('rs')">රු.</button></div>
      <input type="text" inputmode="decimal" autocomplete="off" id="dv" value="${esc(S.bill.dv)}" placeholder="0" aria-label="වට්ටම" onfocus="this.select()" oninput="setDv(this)"></div><div class="dl" id="dl"></div></div>
@@ -368,6 +386,31 @@ function clearHome(){const t=totals();if(!t.types&&!S.bill.dv)return;if(!confirm
 function undoBar(){let u=$('undoBar');if(!UNDO){if(u)u.remove();return;}if(!u){$('s-items').insertAdjacentHTML('afterbegin','<div id="undoBar" class="card" style="display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px"></div>');u=$('undoBar');}u.innerHTML='<div style="flex:1;font-weight:700">🗑️ මැකුවා</div><button class="btn light" onclick="undoClear()">↩️ ආපහු ගන්න</button>';clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{UNDO=null;undoBar();},15000);}
 function undoClear(){if(!UNDO)return;S.bill=UNDO;UNDO=null;save();undoBar();render();renderBar();toast('↩️ ආපහු ගත්තා');}
 function clearBill(){if(!confirm('මේ බිල මකලා අලුත් බිලක් පටන් ගන්නද?'))return;S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:''};OPEN=null;Q='';$('q').value='';save();toast('🆕 අලුත් බිලක්');go('items');}
+
+/* ================= 2.1 (2026-12-16) · 🚫 ඉවර වුණ බඩු =================
+   The person on the lorry marks what has run out; the bill then warns before that item can be added. Nothing else: no link to the ලොරි app,
+   nothing read or sent. Marks live on this phone and end with the day. */
+let OQ='';
+function outMap(){const d=dayLK();if(!S.out||typeof S.out!=='object'||S.out.d!==d||!S.out.m||typeof S.out.m!=='object')S.out={d,m:{}};return S.out.m;}
+function isOut(id){return !!outMap()[id];}
+function famOut(list){const n=list.filter(x=>isOut(x.id)).length;return n?(n===list.length?'🚫 ඉවරයි':'🚫 '+n):'';}
+function outN(){return Object.keys(outMap()).filter(id=>prod(id)).length;}
+function outBadge(){const b=$('hOutN');if(b)b.textContent=outN()||'';}
+function outTap(id){if(!prod(id))return;const m=outMap();if(m[id]){delete m[id];if(S.bill.ok)delete S.bill.ok[id];}else{m[id]=1;if(qty(id)){if(!S.bill.ok)S.bill.ok={};S.bill.ok[id]=2;}}/* already in the open bill = the last ones went to this shop → no warning for this bill */
+  save();outBadge();drawOut();try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}}
+function outClear(){const n=outN();if(!n||!confirm(`ලකුණු ${n}ම අයින් කරන්නද?`))return;S.out={d:dayLK(),m:{}};delete S.bill.ok;save();outBadge();drawOut();}
+function renderOut(){$('oq').value=OQ;drawOut();renderBar();}
+function drawOut(){$('oqx').style.display=OQ?'':'none';const words=String(OQ||'').trim().split(/\s+/).map(norm).filter(Boolean);let h='';
+  families().forEach((list,fam)=>{const l=list.filter(x=>words.every(w=>norm(fam).includes(w)||norm(x.size).startsWith(w)));if(!l.length)return;
+    h+=`<div class="of"><b>${esc(fam)}</b><div>${l.map(x=>`<button class="ob ${isOut(x.id)?'on':''}" data-o="${esc(x.id)}" aria-pressed="${isOut(x.id)}" aria-label="${esc(x.name)} ඉවරයි" onclick="outTap(this.dataset.o)">${isOut(x.id)?'✕ ':''}${esc(x.size)}</button>`).join('')}</div></div>`;});
+  $('olist').innerHTML=(h||'<div class="card empty">භාණ්ඩ හම්බ වුණේ නැහැ</div>')+(outN()?`<button class="btn light block" onclick="outClear()">↩️ ලකුණු ඔක්කොම අයින් කරන්න (${outN()})</button>`:'');}
+/* the warning. true = shown (nothing was added) · once per bill for an item */
+function outAsk(id,how){if(!isOut(id)||(S.bill.ok&&S.bill.ok[id]))return false;if($('ask'))return true;const p=prod(id),a=document.activeElement;if(a&&a.blur)a.blur();
+  const b=document.createElement('div');b.id='ask';b.dataset.id=id;b.dataset.how=how;b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');
+  b.innerHTML=`<div class="bx"><h3>🚫 ${esc(p?p[1]:'')}</h3><p style="font-size:18px;font-weight:700">ලොරියේ ඉවරයි!</p><button class="btn primary block" onclick="outAns(0)">හරි — දාන්නේ නැහැ</button><button class="btn light block" onclick="outAns(1)">ඒත් දාන්න</button></div>`;
+  b.addEventListener('click',e=>{if(e.target===b)outAns(0);});document.body.appendChild(b);try{navigator.vibrate&&navigator.vibrate([40,40,40]);}catch(e){}return true;}
+function outAns(v){const b=$('ask');if(!b)return;const id=b.dataset.id,how=b.dataset.how;b.remove();if(!v)return;if(!S.bill.ok)S.bill.ok={};S.bill.ok[id]=1;save();
+  if(screen!=='items')return;if(how==='step')step(id,1);else{const r=rowEl(id),i=r&&r.querySelector('.st input');if(i)i.focus();}}
 
 /* ---- settings: where the list comes from + saved prices ---- */
 function fpInfo(){if(!S.cloud)return '';const d=fpDiag(),bad=`style="color:#9a3412"`;
