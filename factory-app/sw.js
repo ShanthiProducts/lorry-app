@@ -1,3 +1,12 @@
+/* 6170v1 (142 ④ 🥡 📅 🪜): new page version only */
+/* 6160v1 (142 ③ 💲 ඇත්තද?): new page version only */
+/* 6150v1 (173 🛢️ · 🧂 ලීටර්): new page version only */
+/* 6140v1 (142 ① 💸 🧂): new page version only */
+/* 6130v1 (142 D1 📜 ණය ප්‍රකාශය): new page version only */
+/* 6120v1 (142 B6 🧾 ✏️ / ❌ / 📄): new page version only */
+/* 6110v1 (142 B5 📤 batch අංකයෙන්): new page version only */
+/* 6100v1 (142 B3 ⚖️ පැකට් 10 · ❓): new page version only */
+/* 690v1 (142 C1-2 💰 👷): new page version only */
 /* 676v1 (142 B2 🪜 අංශය ඇතුළේ පියවර kg): new page version only
    675v1 (142 B1 🚚 ගෙනාපු ගාස්තු): new page version only
    672v1 (🛒 No name සැපයුම්කරු නවතිනවා · පෙට්ටි 1 = ? අහනවා): new page version only
@@ -25,7 +34,7 @@
    550v1 (051): new page version only
    549v1 (049): new page version only · offline cache for the factory app (only its own old caches are removed — the factory app lives on the same site)
    546v1: a GitHub error page / a redirect is never saved as the offline page (the saved page opens instead) · the save finishes even if the phone closes the app */
-const CACHE='factory-app-676v1';
+const CACHE='factory-app-6170v1';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x.startsWith('factory-app-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});

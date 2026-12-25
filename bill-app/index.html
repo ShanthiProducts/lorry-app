@@ -113,6 +113,10 @@ textarea{width:100%;min-height:110px;border:1.5px solid #cbd5e1;border-radius:12
 .ltc.on{border-color:#1d4ed8;border-width:1.5px}.ltg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}.ltg div{background:#f1f5f9;border-radius:12px;padding:8px 6px;text-align:center}.ltg span{display:block;font-size:12px;color:#475569}.ltg b{font-size:22px}
 .ltw{color:#9a3412;font-weight:700;margin:4px 0}.ltb{display:flex;gap:8px;margin:8px 0}.ltb .btn{flex:1;font-size:15px;min-height:46px;padding:8px}
 .ltd{margin:6px 0}.ltd summary{font-weight:800;cursor:pointer;padding:6px 0}.ltr{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 0;border-top:1px solid #f1f5f9}.ltr .grow{flex:1}.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.row.low,.row.has.low{background:#fee2e2;box-shadow:inset 0 0 0 2px #dc2626;border-radius:12px}.row.low .st input{border:2px solid #dc2626;color:#b91c1c;background:#fff}.lowb{flex-basis:100%;background:#dc2626;color:#fff;font-weight:800;font-size:15px;line-height:1.35;border-radius:10px;padding:7px 10px;overflow-wrap:anywhere}.lowb:empty{display:none}
+.dgb input{width:108px}.payw{padding:0 14px 12px;background:#fff7d6;color:#b45309;font-weight:800;font-size:17px;text-align:right}.payw:empty{display:none}
+.dgc{border-color:#15803d;border-width:1.5px}.dgc h3{color:#14532d}.dgr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f1f5f9}.dgr .sz{flex:1;min-width:0}.dgr.has .sz{color:#15803d}.dgr .st input{border-color:#86efac}.of.dg b{margin-bottom:2px}.of.dg div.dgl{display:block}
+.bar .btn.gr{background:#15803d;color:#fff}
 .bar .btn.bd2{font-size:17px;line-height:1.15;padding:8px 10px}
 </style>
 </head>
@@ -140,8 +144,9 @@ textarea{width:100%;min-height:110px;border:1.5px solid #cbd5e1;border-radius:12
 
   <!-- 2.1 · 🚫 ලොරියේ ඉවර වුණ බඩු ලකුණු කරන තිරය -->
   <section class="screen" id="s-out">
+    <div id="dgc"></div>
     <div id="ltc"></div>
-    <p class="small muted" style="margin:0 4px 10px">ලොරියේ ඉවර වුණ එක ඔබන්න — රතු වෙනවා. බිලට දාන්න හැදුවොත් අනතුරු අඟවනවා. ආයේ ඔබුවම ලකුණ යනවා. හෙට ඉබේම මැකෙනවා.</p>
+    <p class="small muted" id="outP" style="margin:0 4px 10px">ලොරියේ ඉවර වුණ එක ඔබන්න — රතු වෙනවා. බිලට දාන්න හැදුවොත් අනතුරු අඟවනවා. ආයේ ඔබුවම ලකුණ යනවා. හෙට ඉබේම මැකෙනවා.</p>
     <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
       <input type="search" id="oq" placeholder="භාණ්ඩය සොයන්න" aria-label="ඉවර වුණ භාණ්ඩය සොයන්න" autocomplete="off" oninput="OQ=this.value;drawOut()"><button class="x" id="oqx" aria-label="සෙවීම මකන්න" onclick="OQ='';$('oq').value='';drawOut()" style="display:none">✕</button></div>
     <div id="olist"></div>
@@ -173,7 +178,7 @@ if(SW_OK)try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
    messages the lorry app reads; the PC v4.7.3 sends a new one whenever a price changes). Also accepts a pasted WhatsApp message,
    and the lorry app's saved list on the same phone (read only). Nothing is ever sent anywhere —
    except (2.2) the day's ✅ bills, and only on a day “🚚 ලොරි තොගය” is ON (out/bl-<day>, see the 2.2 block at the end). */
-const KEY='sbpBillApp_v1',LORRY_KEY='sbpLorryApp_v1',VER='2.2',QMAX=9999;
+const KEY='sbpBillApp_v1',LORRY_KEY='sbpLorryApp_v1',VER='2.3',QMAX=9999;
 const FS='https://firestore.googleapis.com/v1/projects/';
 const SIZE_RE=/^(\d+(?:\.\d+)?(?:g|kg|ml|l|P)|Card|Packet)$/i;
 const $=id=>document.getElementById(id);
@@ -196,9 +201,9 @@ function sbpDecodeAll(text){const out=[];const src=String(text||'');SBP_CODE_RE.
   if(!out.length&&/SBP1:/.test(src))out.push({type:'?',error:'cut'});return out;}
 
 /* ---- state ---- */
-function blank(){return {p:[],src:'',at:'',prices:{},cloud:null,pulledAt:'',cloudErr:'',fp:[],fpAt:'',fpErr:'',pm:{},out:{d:'',m:{}},bill:{q:{},pr:{},f:{},dt:'%',dv:''}};}
+function blank(){return {p:[],src:'',at:'',prices:{},cloud:null,pulledAt:'',cloudErr:'',fp:[],fpAt:'',fpErr:'',pm:{},out:{d:'',m:{}},bill:{q:{},pr:{},f:{},dt:'%',dv:'',dg:''}};}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'){const b=blank(),bl=x.bill&&typeof x.bill==='object'?x.bill:{};
-  return {...b,...x,p:Array.isArray(x.p)?x.p:[],prices:x.prices&&typeof x.prices==='object'?x.prices:{},bill:{...b.bill,...bl,q:bl.q&&typeof bl.q==='object'?bl.q:{},pr:bl.pr&&typeof bl.pr==='object'?bl.pr:{},f:bl.f&&typeof bl.f==='object'?bl.f:{},dt:bl.dt==='rs'?'rs':'%',dv:String(bl.dv??'')}};}}catch(e){}return blank();}
+  return {...b,...x,p:Array.isArray(x.p)?x.p:[],prices:x.prices&&typeof x.prices==='object'?x.prices:{},bill:{...b.bill,...bl,q:bl.q&&typeof bl.q==='object'?bl.q:{},pr:bl.pr&&typeof bl.pr==='object'?bl.pr:{},f:bl.f&&typeof bl.f==='object'?bl.f:{},dt:bl.dt==='rs'?'rs':'%',dv:String(bl.dv??''),dg:String(bl.dg??'')}};}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Phone එකේ save කරන්න බැරි වුණා');}}
 let S=load(),Q='',OPEN=null,screen='items',pendingRender=false;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
@@ -365,7 +370,7 @@ function setPrice(id,v){if(!prod(id))return;const t=String(v??'').trim(),p=num(t
   if(!basePrice(id)){if(p>0){S.prices[id]=r2(p);toast('💾 මිල මතක තියාගත්තා — ඊළඟ බිල් වලටත් වැටෙනවා');}delete S.bill.pr[id];}
   else if(t===''||r2(p)===basePrice(id))delete S.bill.pr[id];else S.bill.pr[id]=r2(p);
   save();if(inp)inp.value=price(id)>0||hasOwn(id)?String(price(id)):'';refreshRow(id);}
-function renderBar(){const b=$('bar');{const c=$('hClr');if(c)c.style.visibility=screen==='items'&&(billIds().length||S.bill.dv)?'visible':'hidden';}
+function renderBar(){const b=$('bar');{const c=$('hClr');if(c)c.style.visibility=screen==='items'&&(billIds().length||S.bill.dv||S.bill.dg)?'visible':'hidden';}
   if(screen==='items'){const t=totals();b.style.display=S.p.length?'flex':'none';
     b.innerHTML=`<div class="grow"><div class="cnt"><b>${t.types}</b> වර්ග · <b>${t.pk}</b> පැකට්${t.free?` · 🎁 <b>${t.free}</b>`:''}</div><div class="tot">රු. ${money(t.sum)}</div></div><button class="btn primary" onclick="okBill()" ${t.types?'':'disabled'}>✓ OK</button>`;}
   else if(screen==='bill'){b.style.display='flex';b.innerHTML=`<button class="btn light" style="flex:1" onclick="go('items')">← ආපහු</button><button class="btn primary" style="flex:1" onclick="clearBill()">🗑️ Clear</button>`;}
@@ -381,19 +386,23 @@ function renderBill(){const ids=billIds(),t=totals();
    `<div class="sum"><div><div style="font-weight:800">එකතුව</div><div class="small muted">වර්ග ${t.types} · පැකට් ${t.pk}${t.free?` · 🎁 නොමිලේ ${t.free}`:''}</div></div><div style="font-size:20px;font-weight:800;text-align:right">රු. ${money(t.sum)}</div></div>
     <div class="disc"><div class="top"><div style="flex:1;font-weight:800">වට්ටම</div><div class="seg" role="group" aria-label="වට්ටම් වර්ගය"><button class="${S.bill.dt==='%'?'on':''}" aria-pressed="${S.bill.dt==='%'}" onclick="setDt('%')">%</button><button class="${S.bill.dt==='rs'?'on':''}" aria-pressed="${S.bill.dt==='rs'}" onclick="setDt('rs')">රු.</button></div>
      <input type="text" inputmode="decimal" autocomplete="off" id="dv" value="${esc(S.bill.dv)}" placeholder="0" aria-label="වට්ටම" onfocus="this.select()" oninput="setDv(this)"></div><div class="dl" id="dl"></div></div>
-    <div class="pay"><div style="font-size:17px;font-weight:800">ගෙවිය යුතු මුදල</div><div class="v" id="payV"></div></div>`;
+    <div class="disc dgb"><div class="top"><div style="flex:1;font-weight:800">💥 Damage / Return රු.</div><input type="text" inputmode="decimal" autocomplete="off" id="dg" value="${esc(S.bill.dg||'')}" placeholder="0" aria-label="Damage / Return රු." onfocus="this.select()" oninput="setDg(this)"></div><div class="dl" id="dgl"></div></div>
+    <div class="pay"><div style="font-size:17px;font-weight:800">ගෙවිය යුතු මුදල</div><div class="v" id="payV"></div></div><div class="payw" id="payW"></div>`;
   drawPay();renderBar();}
 function drawPay(){const t=totals(),d=discount(t),v=num(S.bill.dv),pc=S.bill.dt==='%';if(!$('dl'))return;
   const cap=pc&&v>pctMax()?` (උපරිම ${pctMax()}%)`:'',on=pc&&t.nd>0?`<div class="small" style="width:100%;font-weight:600">රු. ${money(t.base)} ට — 🚫 වට්ටම් නැති භාණ්ඩ රු. ${money(t.nd)} හැර</div>`:'';
-  $('dl').innerHTML=d>0?`<span>${pc?esc(String(Math.min(v,pctMax())))+'% වට්ටම'+cap:'වට්ටම'}${!pc&&v>t.sum?' (එකතුවට වඩා වැඩියි)':''}</span><span>− රු. ${money(d)}</span>${on}`:(pc&&v>0&&t.base<=0?'<span>🚫 මේ බිලේ වට්ටම් දෙන භාණ්ඩ නැහැ</span>':'');$('payV').textContent='රු. '+money(t.sum-d);}
+  $('dl').innerHTML=d>0?`<span>${pc?esc(String(Math.min(v,pctMax())))+'% වට්ටම'+cap:'වට්ටම'}${!pc&&v>t.sum?' (එකතුවට වඩා වැඩියි)':''}</span><span>− රු. ${money(d)}</span>${on}`:(pc&&v>0&&t.base<=0?'<span>🚫 මේ බිලේ වට්ටම් දෙන භාණ්ඩ නැහැ</span>':'');const g=dmgRs(),p=r2(t.sum-d-g);$('dgl').innerHTML=g>0?`<span>💥 Damage / Return</span><span>− රු. ${money(g)}</span>`:'';$('payV').textContent='රු. '+money(Math.max(0,p));$('payW').textContent=p<0?`⚠️ කඩේට දෙන්න රු. ${money(-p)}`:'';}
 function setDt(t){S.bill.dt=t==='rs'?'rs':'%';save();renderBill();}
+/* 2.3: goods taken back, rupees only — off what the shop pays today; the discount does not touch it */
+function dmgRs(){const v=num(S.bill.dg);return v>0?r2(Math.min(v,1e7)):0;}
+function setDg(el){let v=String(el.value).replace(/[^\d.,]/g,'');const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/[.,]/g,'');if(v!==el.value)el.value=v;S.bill.dg=v;save();drawPay();}/* 1,500 = 1500 · 1,5 = 1.5 (num) */
 function setDv(el){let v=String(el.value).replace(/,/g,'.').replace(/[^\d.]/g,'');/* a phone keypad may give “,” for the decimal point */const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'');if(v!==el.value)el.value=v;S.bill.dv=v;save();drawPay();}
 /* v1.7 · 🗑️ home: OK නොකර වැරදුණොත් ගහපු ඔක්කොම එකපාර මකන්න (↩️ ආපහු ගන්නත් පුළුවන්) */
 let UNDO=null;
-function clearHome(){const t=totals();if(!t.types&&!S.bill.dv)return;if(!confirm(`ගහපු බඩු ${t.types} වර්ග (පැකට් ${t.pk}) ඔක්කොම මකන්නද?`))return;UNDO=JSON.parse(JSON.stringify(S.bill));S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:''};OPEN=null;Q='';$('q').value='';save();render();renderBar();undoBar();}
+function clearHome(){const t=totals();if(!t.types&&!S.bill.dv&&!S.bill.dg)return;if(!confirm(`ගහපු බඩු ${t.types} වර්ග (පැකට් ${t.pk}) ඔක්කොම මකන්නද?`))return;UNDO=JSON.parse(JSON.stringify(S.bill));S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:'',dg:''};OPEN=null;Q='';$('q').value='';save();render();renderBar();undoBar();}
 function undoBar(){let u=$('undoBar');if(!UNDO){if(u)u.remove();return;}if(!u){$('s-items').insertAdjacentHTML('afterbegin','<div id="undoBar" class="card" style="display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px"></div>');u=$('undoBar');}u.innerHTML='<div style="flex:1;font-weight:700">🗑️ මැකුවා</div><button class="btn light" onclick="undoClear()">↩️ ආපහු ගන්න</button>';clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{UNDO=null;undoBar();},15000);}
 function undoClear(){if(!UNDO)return;S.bill=UNDO;UNDO=null;save();undoBar();render();renderBar();toast('↩️ ආපහු ගත්තා');}
-function clearBill(){if(!confirm('මේ බිල මකලා අලුත් බිලක් පටන් ගන්නද?'))return;S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:''};OPEN=null;Q='';$('q').value='';save();toast('🆕 අලුත් බිලක්');go('items');}
+function clearBill(){if(!confirm('මේ බිල මකලා අලුත් බිලක් පටන් ගන්නද?'))return;S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:'',dg:''};OPEN=null;Q='';$('q').value='';save();toast('🆕 අලුත් බිලක්');go('items');}
 
 /* ================= 2.1 (2026-12-16) · 🚫 ඉවර වුණ බඩු =================
    The person on the lorry marks what has run out; the bill then warns before that item can be added. Nothing else: no link to the ලොරි app,
@@ -487,7 +496,7 @@ const LT_GAP=180000;let LTC=null,SOLD=null,ltBusy=false,ltLast=0,blBusy=false,UN
 function dayOfLK(iso){try{const d=new Date(iso);if(isNaN(d))return String(iso||'').slice(0,10);return d.toLocaleDateString('en-CA',{timeZone:'Asia/Colombo'});}catch(e){return String(iso||'').slice(0,10);}}
 function ltDev(){if(!S.dev||!/^[A-Za-z0-9_-]{6,40}$/.test(S.dev)){S.dev=(Math.random().toString(36).slice(2,12)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'');save();}return S.dev;}
 function ltS(){const d=dayLK();if(!S.lt||typeof S.lt!=='object'||S.lt.d!==d){S.lt={d,on:false};LTC=null;}return S.lt;}
-function blS(){const d=dayLK();if(!S.bl||typeof S.bl!=='object'||S.bl.d!==d||!Array.isArray(S.bl.mine)){S.bl={d,mine:[],fx:[],oth:{},dirty:false};SOLD=null;}if(!Array.isArray(S.bl.fx))S.bl.fx=[];return S.bl;}
+function blS(){const d=dayLK();if(!S.bl||typeof S.bl!=='object'||S.bl.d!==d||!Array.isArray(S.bl.mine)){S.bl={d,mine:[],fx:[],oth:{},dirty:false};SOLD=null;}if(!Array.isArray(S.bl.fx))S.bl.fx=[];if(!Array.isArray(S.bl.dg))S.bl.dg=[];/* 2.3 💥 */return S.bl;}
 function ltOn(){return !!ltS().on;}
 function nq(q){return num(Array.isArray(q)?q[0]:q);}
 function fsErr(st){return st===429?'Firebase අද සීමාව ඉවරයි':st===403?'Firebase අවසර නැහැ':'Firebase දෝෂය '+st;}
@@ -528,20 +537,25 @@ function ltCalc(){const L=ltS(),T=L.d,x=ltLocal();
   const em=[];ev.filter(e=>e.k==='u'&&e.all).forEach(e=>em.push(String(e.at)));if(pc&&pc.empty&&pc.at)em.push(String(pc.at));const E=em.sort().pop();
   if(E&&E>String(src==='pc'&&pc&&pc.empty?'':at)&&dayOfLK(E)<=T){base={};src='empty';at=E;stale=false;}
   const pre=ltPre(T,x,ord),moves=ev.filter(e=>(e.k==='l'||e.k==='u')&&!(src==='empty'&&String(e.at)<=at));
-  const tk={},add=(i,s)=>Object.entries(i||{}).forEach(([k,v])=>{const n=nq(v)*s;if(!n)return;tk[k]=(tk[k]||0)+n;});
-  add(base,1);add(pre,1);moves.forEach(e=>{add(e.i,e.k==='l'?1:-1);if(e.k==='u')Object.keys(tk).forEach(k=>{if(tk[k]<0)tk[k]=0;});});Object.keys(tk).forEach(k=>{if(!(tk[k]>0))delete tk[k];});
-  return {tk,sum:Object.values(tk).reduce((a,b)=>a+b,0),src,at,stale,pre:Object.values(pre).reduce((a,b)=>a+b,0),loads:moves.filter(e=>e.k==='l').length};}
+  const run=mv=>{const tk={},add=(i,s)=>Object.entries(i||{}).forEach(([k,v])=>{const n=nq(v)*s;if(!n)return;tk[k]=(tk[k]||0)+n;});
+  add(base,1);add(pre,1);mv.forEach(e=>{add(e.i,e.k==='u'?-1:1);if(e.k==='u')Object.keys(tk).forEach(k=>{if(tk[k]<0)tk[k]=0;});});Object.keys(tk).forEach(k=>{if(!(tk[k]>0))delete tk[k];});return tk;},tk=run(moves);
+  /* 2.3 💥 in time order with the loads / unloads: what was unloaded later is gone again · what was taken back before the 🔢 count of today is already inside that count */
+  const dg={};let g=dgEv();if(g.length){const seen=new Set();let cut='';if(src==='empty')cut=at;else if(src==='count'&&!stale){const f=(x&&Array.isArray(x.sent)?x.sent:[]).filter(s=>s&&s.uid===c.uid).map(s=>String(s.at)).sort()[0]||'';cut=f&&f<at?f:num(c.rev)>1?'':at;}
+    g=g.filter(e=>e.at>cut&&!seen.has(e.u)&&seen.add(e.u)).sort((a,b)=>a.at.localeCompare(b.at));const mv=moves.slice();g.forEach(e=>{let i=mv.findIndex(y=>y.k!=='g'&&String(y.at)>e.at);if(i<0)i=mv.length;mv.splice(i,0,{k:'g',at:e.at,i:{[ltKey(e.id)]:e.n}});});
+    const t2=run(mv);Object.keys(t2).forEach(k=>{const n=t2[k]-(tk[k]||0);if(n>0)dg[k]=n;});}
+  return {tk,dg,sum:Object.values(tk).reduce((a,b)=>a+b,0),src,at,stale,pre:Object.values(pre).reduce((a,b)=>a+b,0),loads:moves.filter(e=>e.k==='l').length};}
 function ltC(){if(!LTC)LTC=ltCalc();return LTC;}
 /* billed today on every කඩ බිල phone: [uid, at, total, [[id, qty, free]]] */
 function soldC(){if(SOLD)return SOLD;const B=blS(),s={},addB=b=>{((b&&b[3])||[]).forEach(r=>{if(!Array.isArray(r))return;const n=num(r[1])+num(r[2]);if(n>0)s[r[0]]=(s[r[0]]||0)+n;});};
   B.mine.forEach(addB);Object.values(B.oth||{}).forEach(o=>((o&&o.b)||[]).forEach(addB));SOLD=s;return s;}
 function blN(){const B=blS();return B.mine.length+Object.values(B.oth||{}).reduce((a,o)=>a+((o&&o.b)||[]).length,0);}
 function ltValid(){return ltOn()&&ltC().sum>0;}
-function ltLeft(id){return (ltC().tk[id]||0)-(soldC()[id]||0);}
+function ltLeft(id){return (ltC().tk[id]||0)-(soldC()[id]||0)+(dgC()[id]||0);}
 function ltAuto(id){return ltValid()&&ltLeft(id)<=0;}
-function ltDetail(id){const t=ltC().tk[id]||0,s=soldC()[id]||0;return `🚚 ගෙනිච්චා ${t} · බිල් කළා ${s} · ඉතුරු ≈ ${Math.max(0,t-s)}`;}
+function ltDetail(id){const t=ltC().tk[id]||0,s=soldC()[id]||0,g=dgC()[id]||0;return `🚚 ගෙනිච්චා ${t} · බිල් කළා ${s}${g?` · 💥 Damage +${g}`:''} · ඉතුරු ≈ ${Math.max(0,t-s+g)}`;}
 function needAfter(id,dx){const n=Math.min(QMAX,Math.max(0,qty(id)+dx));if(!n)return 0;if(hasFreeOwn(id)&&canFree(id))return n+Math.max(0,Math.floor(num(S.bill.f[id])));const r=ruleOf(id);return n+(r?Math.floor(n/r.per)*r.give:0);}
 function ltDirty(){LTC=null;SOLD=null;}
+function ltRest(){return Math.max(0,ltC().sum-Object.values(soldC()).reduce((a,b)=>a+b,0)+Object.values(dgC()).reduce((a,b)=>a+b,0));}
 
 /* ---- Firebase: read the lorry's day (only while ON) ---- */
 async function ltRefresh(manual){const L=ltS();if(!L.on)return;if(!S.cloud){L.err='Firebase සකසලා නැහැ';save();ltPaint();return;}if(ltBusy)return;ltBusy=true;ltLast=Date.now();ltPaint();let err='';
@@ -550,19 +564,19 @@ async function ltRefresh(manual){const L=ltS();if(!L.on)return;if(!S.cloud){L.er
       const g=await fsGet('out/'+k);if(g.err){err=g.err;break;}const d=fsCode(g.fields,k);
       L[k+'D']=d?(k==='ord'?{lr:d.lr||null,pre:d.pre||null,rj:d.rj||null}:{d:String(d.d||''),rows:(Array.isArray(d.rows)?d.rows:[]).map(r=>[r[0],r[6]])}):null;L.ix=L.ix||{};L.ix[k]=idx[k]||'';}
     if(!err){const g=await fsGet(`out/ld-${L.d}`);if(g.err)err=g.err;else{const ev=[];Object.entries(g.fields).forEach(([k,v])=>{if(!k.startsWith('k_'))return;try{const o=JSON.parse((v&&v.stringValue)||'{}');((o&&o.ev)||[]).forEach(e=>{if(e&&e.uid&&e.k)ev.push(e);});}catch(e){}});L.ev=ev;}}
-    if(!err){const g=await fsGet(`out/bl-${L.d}`);if(g.err)err=g.err;else{const B=blS(),me='b_'+ltDev(),o={};Object.entries(g.fields).forEach(([k,v])=>{if(!k.startsWith('b_')||k===me)return;try{const z=JSON.parse((v&&v.stringValue)||'{}');if(z&&Array.isArray(z.b)&&(!z.at||dayOfLK(z.at)===L.d))o[k]={at:String(z.at||''),on:z.on?1:0,b:z.b};}catch(e){}});B.oth=o;}}}
+    if(!err){const g=await fsGet(`out/bl-${L.d}`);if(g.err)err=g.err;else{const B=blS(),me='b_'+ltDev(),o={};Object.entries(g.fields).forEach(([k,v])=>{if(!k.startsWith('b_')||k===me)return;try{const z=JSON.parse((v&&v.stringValue)||'{}');if(z&&Array.isArray(z.b)&&(!z.at||dayOfLK(z.at)===L.d))o[k]={at:String(z.at||''),on:z.on?1:0,b:z.b,dg:Array.isArray(z.dg)?z.dg:[]};}catch(e){}});B.oth=o;}}}
   finally{ltBusy=false;}
   L.err=err;if(!err)L.at=new Date().toISOString();save();ltDirty();
-  if(manual&&!err)toast(ltC().sum>0?`🚚 ලොරි තොගය අලුත් කළා · ඉතුරු ≈ ${Math.max(0,ltC().sum-Object.values(soldC()).reduce((a,b)=>a+b,0))}`:'⚠️ ලොරි app එකෙන් අද ගණනක් / පැටවීමක් ආවේ නැහැ');
+  if(manual&&!err)toast(ltC().sum>0?`🚚 ලොරි තොගය අලුත් කළා · ඉතුරු ≈ ${ltRest()}`:'⚠️ ලොරි app එකෙන් අද ගණනක් / පැටවීමක් ආවේ නැහැ');
   else if(manual)toast('⚠️ '+err+' — අන්තිමට ගත්ත ගණනින්');
   await blPush();ltPaint(true);}
 /* ---- Firebase: this phone's ✅ bills (one field, one write) — only while ON (or once when switched off) ---- */
 async function blPush(force){const B=blS(),L=ltS();if(!S.cloud||blBusy)return;if(!L.on&&!force)return;if(!force&&!B.dirty&&B.pushedOn===(L.on?1:0))return;
-  if(navigator.onLine===false){B.pushErr='Internet නැහැ';save();return;}blBusy=true;const f='b_'+ltDev(),on=L.on?1:0;
+  if(navigator.onLine===false){B.pushErr='Internet නැහැ';save();return;}blBusy=true;const f='b_'+ltDev(),on=L.on?1:0,snt=JSON.stringify([B.mine,B.dg]);let more=false;
   try{const r=await fetch(`${FS}${S.cloud.p}/databases/(default)/documents/boxes/${S.cloud.b}/out/bl-${B.d}?updateMask.fieldPaths=code&updateMask.fieldPaths=${f}`,{method:'PATCH',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({fields:{code:{stringValue:'SBP1:bl:0:00000000'},[f]:{stringValue:JSON.stringify({v:1,at:new Date().toISOString(),on,b:B.mine})}}})});
-    if(r.ok){B.dirty=false;B.pushErr='';B.pushedOn=on;B.pushedAt=new Date().toISOString();}else B.pushErr=fsErr(r.status);}
-  catch(e){B.pushErr='Internet නැහැ';}finally{blBusy=false;save();}}
+      body:JSON.stringify({fields:{code:{stringValue:'SBP1:bl:0:00000000'},[f]:{stringValue:JSON.stringify({v:1,at:new Date().toISOString(),on,b:B.mine,...(B.dg.length?{dg:B.dg}:{})})}}})});
+    if(r.ok){more=B.dirty=JSON.stringify([B.mine,B.dg])!==snt;B.pushErr='';B.pushedOn=on;B.pushedAt=new Date().toISOString();}else B.pushErr=fsErr(r.status);}
+  catch(e){B.pushErr='Internet නැහැ';}finally{blBusy=false;save();}if(more&&S.bl===B)await blPush(force);}
 async function ltTake(){const L=ltS(),B=blS();if(!S.cloud){toast('මුලින්ම ⚙️ එකේ “📲 භාණ්ඩ ලැයිස්තුව” message එක දාන්න');return;}
   /* ✅ bills made today while OFF (e.g. at the factory): lorry bills or not? asked once */
   const ask=B.mine.filter(b=>!b[4]);if(ask.length){const lorry=confirm(`අද මේ phone එකේ කලින් ✅ කරපු බිල් ${ask.length}ක් තියෙනවා (රු. ${money(ask.reduce((a,b)=>a+num(b[2]),0))}).\nඒවා ලොරියේ බිල්ද?\n\nOK = ඔව් — ලොරි තොගෙන් අඩු කරන්න\nCancel = නැහැ (කම්හල් / වෙනත්) — අඩු කරන්න එපා`);
@@ -570,14 +584,14 @@ async function ltTake(){const L=ltS(),B=blS();if(!S.cloud){toast('මුලි�
   L.on=true;L.off=0;L.since=L.since||new Date().toISOString();B.dirty=true;SOLD=null;save();ltDirty();ltPaint();
   await ltRefresh(true);}
 function ltStop(){if(!confirm('අද ලොරි තොගය නවත්වන්නද?\n(ඉබේම 🚫 ලකුණු යනවා · අතින් දාපු ලකුණු එහෙමම)'))return;const L=ltS();L.on=false;L.off=1;save();ltDirty();blPush(true);ltPaint(true);toast('✕ ලොරි තොගය නැවැත්තුවා');}
-function ltPaint(full){try{outBadge();if(screen==='out')drawOut();else if(full&&screen==='items')softRender();else if(screen==='items')renderCloud();}catch(e){}}
+function ltPaint(full){try{outBadge();if(screen==='out'){if(DM&&typing())pendingRender=true;/* a count is being typed */else drawOut();}else if(full&&screen==='items')softRender();else if(screen==='items')renderCloud();}catch(e){}}
 
 /* ---- ✅ the bill was given → off the stock ---- */
 function blRecord(){const ids=billIds();if(!ids.length)return null;const t=totals(),d=discount(t);
-  const rec=[Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),new Date().toISOString(),r2(t.sum-d),ids.map(id=>[id,qty(id),freeOf(id)])];if(ltOn())rec.push(1);/* [4] = 1: a lorry bill (made while ON, or said so) */
+  const rec=[Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),new Date().toISOString(),r2(t.sum-d),ids.map(id=>[id,qty(id),freeOf(id)])];if(ltOn())rec.push(1);/* [4] = 1: a lorry bill (made while ON, or said so) */const g=dmgRs();if(g>0){if(rec.length<5)rec.push(0);rec.push(g);}/* 2.3 [5] = 💥 Damage / Return Rs. (never inside [2]) */
   const B=blS();B.mine.push(rec);B.dirty=true;SOLD=null;save();return rec;}
 function billDone(){const a=document.activeElement;if(a&&a.blur)a.blur();if(!billIds().length){go('items');return;}const keep=JSON.parse(JSON.stringify(S.bill)),rec=blRecord();
-  UNDO2={bill:keep,u:rec[0]};S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:''};OPEN=null;Q='';$('q').value='';save();go('items');doneBar();
+  UNDO2={bill:keep,u:rec[0]};S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:'',dg:''};OPEN=null;Q='';$('q').value='';save();go('items');doneBar();
   toast(ltOn()?`✅ තොගෙන් අඩු කළා · අද බිල් ${blN()}`:`✅ සටහන් කළා · අද බිල් ${blS().mine.length} — 🚚 ලොරි තොගය ගත්තොත් අඩු වෙනවා`);if(ltOn())blPush();}
 function doneBar(){let u=$('doneBar');if(!UNDO2){if(u)u.remove();return;}
   if(!u){$('s-items').insertAdjacentHTML('afterbegin','<div id="doneBar" class="card" style="display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px"></div>');u=$('doneBar');}
@@ -589,7 +603,7 @@ function blDel(u){const B=blS(),i=B.mine.findIndex(b=>b[0]===u);if(i<0)return;co
 /* ---- the bottom bar of the bill: [🗑️ Clear] [✅ තොගෙන් අඩු කරන්න] ---- */
 {const _rb=renderBar;renderBar=function(){_rb.apply(this,arguments);if(screen!=='bill')return;const b=$('bar');b.style.display='flex';
   b.innerHTML=`<button class="btn light" style="flex:1" onclick="clearBill()">🗑️ Clear</button><button class="btn primary bd2" style="flex:1.4" onclick="billDone()">✅ තොගෙන් අඩු කරන්න</button>`;};}
-clearBill=function(){if(!confirm('මේ බිල මකලා අලුත් බිලක් පටන් ගන්නද?\n(තොගෙන් අඩු වෙන්නේ නැහැ)'))return;S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:''};OPEN=null;Q='';$('q').value='';save();toast('🆕 අලුත් බිලක්');go('items');};
+clearBill=function(){if(!confirm('මේ බිල මකලා අලුත් බිලක් පටන් ගන්නද?\n(තොගෙන් අඩු වෙන්නේ නැහැ)'))return;S.bill={q:{},pr:{},f:{},dt:S.bill.dt||'%',dv:'',dg:''};OPEN=null;Q='';$('q').value='';save();toast('🆕 අලුත් බිලක්');go('items');};
 
 /* ---- 🚫: by hand (1) · by the lorry count (auto) · “✓ there are some” over an auto one (-1) ---- */
 isOut=function(id){const v=outMap()[id];if(v===1)return true;if(v===-1)return false;return ltAuto(id);};
@@ -608,15 +622,18 @@ function ltAskLow(id,how,left,need){if($('ask'))return true;const p=prod(id),a=d
   const b=document.createElement('div');b.id='ask';b.dataset.id=id;b.dataset.how=how;b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');
   b.innerHTML=`<div class="bx"><h3>🚚 ${esc(p?p[1]:'')}</h3><p style="font-size:18px;font-weight:700">ලොරියේ ≈ ${left}යි — මේ බිලට ${need}</p><p class="small muted ltdt">${ltDetail(id)}</p><button class="btn primary block" onclick="outAns(0)">හරි — දාන්නේ නැහැ</button><button class="btn light block" onclick="outAns(1)">ඒත් දාන්න</button></div>`;
   b.addEventListener('click',e=>{if(e.target===b)outAns(0);});document.body.appendChild(b);try{navigator.vibrate&&navigator.vibrate([40,40,40]);}catch(e){}return true;}
-/* typed more than is left → one short note per item per bill (typing is never interrupted) */
-{const _sq=setQty;setQty=function(id,v){_sq.apply(this,arguments);try{if(!ltValid()||!qty(id)||(S.bill.ok&&S.bill.ok[id]))return;const left=ltLeft(id);
-  if(qty(id)+freeOf(id)>left){S.bill.lw=S.bill.lw||{};if(!S.bill.lw[id]){S.bill.lw[id]=1;save();toast(`🚚 ${prod(id)[1]}: ලොරියේ ≈ ${Math.max(0,left)}යි`);}}}catch(e){}};}
+/* 2.3 · 147: more than is left → the row itself turns red and says it, from the first digit until the count is right again (typing is never stopped) */
+function lowTxt(id){try{if(!prod(id)||!ltValid()||!qty(id))return '';const left=Math.max(0,ltLeft(id)),f=freeOf(id),need=qty(id)+f;return need>left?`⚠️ ලොරියේ ≈ ${left}යි · ඔයා ${qty(id)}${f?` + 🎁 ${f}`:''}ක් දැම්මා (${need-left}ක් වැඩියි)`:'';}catch(e){return '';}}
+{const _rh=rowHtml;rowHtml=function(x){const h=_rh(x),w=lowTxt(x.id);return h.replace('<div class="row ',`<div class="row ${w?'low ':''}`).replace(/<\/div>$/,`<div class="lowb" role="alert">${esc(w)}</div></div>`);};
+ const _rr=refreshRow;refreshRow=function(id){_rr.apply(this,arguments);lowPaint(id);};}
+function lowPaint(id){const r=rowEl(id);if(!r)return;const w=lowTxt(id),b=r.querySelector('.lowb');r.classList.toggle('low',!!w);if(b&&b.textContent!==w)b.textContent=w;}
+{const _sq=setQty;setQty=function(id,v){const was=!!lowTxt(id);_sq.apply(this,arguments);try{if(!was&&lowTxt(id)&&navigator.vibrate)navigator.vibrate([40,40,40]);}catch(e){}};}
 /* bill screen: a red line under a row that takes more than is left */
 {const _rbl=renderBill;renderBill=function(){_rbl.apply(this,arguments);try{if(!ltValid())return;const ids=billIds(),rows=document.querySelectorAll('#billTbl .r:not(.h)');
   ids.forEach((id,i)=>{const r=rows[i],left=ltLeft(id);if(!r||!r.firstElementChild||qty(id)+freeOf(id)<=left)return;r.firstElementChild.insertAdjacentHTML('beforeend',`<div class="small" style="color:#b91c1c;font-weight:800">🚚 ලොරියේ ≈ ${Math.max(0,left)}යි</div>`);});}catch(e){}};}
 /* items screen: one short line while ON */
-{const _rc=renderCloud;renderCloud=function(){_rc.apply(this,arguments);try{const el=$('cline');if(!el||screen!=='items'||!ltOn()||!S.p.length)return;const c=ltC(),s=Object.values(soldC()).reduce((a,b)=>a+b,0);
-  el.insertAdjacentHTML('beforeend',`<div class="cl ${c.sum>0&&!ltS().err?'':'bad'}" onclick="go('out')" style="cursor:pointer"><span>🚚</span><span class="grow">ලොරි තොගය ON · ${c.sum>0?`ඉතුරු ≈ <b>${Math.max(0,c.sum-s)}</b> · 🚫 ${outN()}`:'ලොරි ගණනක් තාම නැහැ'}${ltS().err?' · ⚠️':''}</span></div>`);}catch(e){}};}
+{const _rc=renderCloud;renderCloud=function(){_rc.apply(this,arguments);try{const el=$('cline');if(!el||screen!=='items'||!ltOn()||!S.p.length)return;const c=ltC();
+  el.insertAdjacentHTML('beforeend',`<div class="cl ${c.sum>0&&!ltS().err?'':'bad'}" onclick="go('out')" style="cursor:pointer"><span>🚚</span><span class="grow">ලොරි තොගය ON · ${c.sum>0?`ඉතුරු ≈ <b>${ltRest()}</b> · 🚫 ${outN()}`:'ලොරි ගණනක් තාම නැහැ'}${ltS().err?' · ⚠️':''}</span></div>`);}catch(e){}};}
 
 /* ---- the 🚫 screen: 🚚 card + numbers on the buttons while ON ---- */
 function ltCard(){const el=$('ltc');if(!el)return;const L=ltS(),B=blS();
@@ -628,11 +645,11 @@ function ltCard(){const el=$('ltc');if(!el)return;const L=ltS(),B=blS();
   if(B.dirty&&B.pushErr)warn.push(`⏳ මේ phone එකේ බිල් තාම යැව්වේ නැහැ (${esc(B.pushErr)}) — signal ආවම ඉබේම යනවා`);
   const src=c.src==='count'?' · උදේ ගණන '+esc(hm(c.at)):c.src==='pc'?' · PC ගණන':c.src==='empty'?' · ලොරිය හිස් කළා '+esc(hm(c.at)):'';
   el.innerHTML=`<div class="card ltc on"><h3>🚚 ලොරි තොගය — ON</h3>
-    <div class="ltg"><div><span>ගෙනිච්චා</span><b>${c.sum}</b></div><div><span>බිල් කළා</span><b>${sold}</b></div><div><span>ඉතුරු ≈</span><b>${Math.max(0,c.sum-sold)}</b></div></div>
-    <p class="small muted">බිල් ${blN()} (මේ phone එකේ ${B.mine.length}${oth.length?` · අනිත් phone එකේ ${oth.reduce((a,o)=>a+((o&&o.b)||[]).length,0)}`:''})${L.at?' · අලුත් කළේ '+esc(hm(L.at)):''}${src}${c.pre?` · 🌙 ${c.pre}`:''}</p>
+    <div class="ltg"><div><span>ගෙනිච්චා</span><b>${c.sum}</b></div><div><span>බිල් කළා</span><b>${sold}</b></div><div><span>ඉතුරු ≈</span><b>${ltRest()}</b></div></div>
+    <p class="small muted">බිල් ${blN()} (මේ phone එකේ ${B.mine.length}${oth.length?` · අනිත් phone එකේ ${oth.reduce((a,o)=>a+((o&&o.b)||[]).length,0)}`:''})${L.at?' · අලුත් කළේ '+esc(hm(L.at)):''}${src}${c.pre?` · 🌙 ${c.pre}`:''}${(g=>g?` · 💥 Damage +${g}`:'')(Object.values(dgC()).reduce((a,b)=>a+b,0))}</p>
     ${warn.map(w=>`<p class="small ltw">${w}</p>`).join('')}
     <div class="ltb"><button class="btn light" onclick="ltRefresh(true)" ${ltBusy?'disabled':''}>${ltBusy?'⏳ බලනවා…':'🔄 අලුත් කරන්න'}</button><button class="btn light" onclick="ltStop()">✕ නවත්වන්න</button></div>
-    ${B.mine.length?`<details class="ltd"><summary>📜 මේ phone එකේ අද බිල් ${B.mine.length}</summary>${B.mine.slice().reverse().map(b=>`<div class="ltr"><span>${esc(hm(b[1]).split(', ').pop())}</span><span>පැකට් ${((b&&b[3])||[]).reduce((a,r)=>a+num(r[1])+num(r[2]),0)}</span><span class="grow" style="text-align:right">රු. ${money(b[2])}</span><button class="btn light sm" aria-label="බිල අයින් කරන්න" onclick="blDel('${esc(b[0])}')">✕</button></div>`).join('')}</details>`:''}
+    ${B.mine.length?`<details class="ltd"><summary>📜 මේ phone එකේ අද බිල් ${B.mine.length}</summary>${B.mine.slice().reverse().map(b=>`<div class="ltr"><span>${esc(hm(b[1]).split(', ').pop())}</span><span>පැකට් ${((b&&b[3])||[]).reduce((a,r)=>a+num(r[1])+num(r[2]),0)}</span><span class="grow" style="text-align:right">රු. ${money(b[2])}${num(b[5])>0?`<br><small style="color:#b91c1c;font-weight:700">💥 −${money(b[5])}</small>`:''}</span><button class="btn light sm" aria-label="බිල අයින් කරන්න" onclick="blDel('${esc(b[0])}')">✕</button></div>`).join('')}</details>`:''}
     <p class="small muted" style="margin-bottom:0">අංකය = ඉතුරු ≈ · <span style="color:#b91c1c;font-weight:800">ඉරි කොටුව</span> = ඉබේම ඉවරයි (ඇත්තටම තියෙනවා නම් ඔබන්න → ✓) · රතු = අතින් ලකුණු කළා</p></div>`;}
 drawOut=function(){ltCard();$('oqx').style.display=OQ?'':'none';const words=String(OQ||'').trim().split(/\s+/).map(norm).filter(Boolean),V=ltValid(),m=outMap();let h='';
   families().forEach((list,fam)=>{const l=list.filter(x=>words.every(w=>norm(fam).includes(w)||norm(x.size).startsWith(w)));if(!l.length)return;
@@ -641,6 +658,36 @@ drawOut=function(){ltCard();$('oqx').style.display=OQ?'':'none';const words=Stri
       return `<button class="ob ${cls}" data-o="${esc(x.id)}" aria-pressed="${o}" aria-label="${esc(x.name)} ${o?'ඉවරයි':''}" onclick="outTap(this.dataset.o)">${lab}</button>`;}).join('')}</div></div>`;});
   const mN=Object.keys(m).filter(id=>prod(id)).length;
   $('olist').innerHTML=(h||'<div class="card empty">භාණ්ඩ හම්බ වුණේ නැහැ</div>')+(mN?`<button class="btn light block" onclick="outClear()">↩️ අතින් දාපු ලකුණු ඔක්කොම අයින් කරන්න (${mN})</button>`:'');};
+
+/* ================= 2.3 (doc 151 · owner 21 Dec 11:29–11:31, “hadanna” 24 Dec) · 💥 Damage බඩු → ලොරි තොගයට +  =================
+   Bill screen: one figure, 💥 Damage / Return Rs. (dmgRs) — the bill itself never asks which goods.
+   🚫 screen, top, only while 🚚 is ON: the goods that came back and will be sold again are counted by item → “left ≈” goes up, an automatic / hand 🚫 goes away.
+   Kept in this phone's own field of out/bl-<day> (dg: [[uid, at, id, n]]) → every ON phone and the ලොරි app add them. Next day it is empty again. */
+let DM=false;
+function dgEv(){const B=blS(),L=[],put=(e,mine)=>{if(Array.isArray(e)&&e[0]&&e[2]&&num(e[3])>0)L.push({u:String(e[0]),at:String(e[1]||''),id:String(e[2]),n:Math.floor(num(e[3])),mine});};B.dg.forEach(e=>put(e,1));Object.values(B.oth||{}).forEach(o=>((o&&o.dg)||[]).forEach(e=>put(e,0)));return L;}
+function dgC(){return ltC().dg||{};}/* still on the lorry (ltCalc: in time order) */
+function dgQ(){const d=dayLK();if(!S.dgq||typeof S.dgq!=='object'||S.dgq.d!==d||!S.dgq.m)S.dgq={d,m:{}};return S.dgq.m;}
+function dgTot(){return Object.values(dgQ()).reduce((a,b)=>a+num(b),0);}
+function dgOpen(){if(!ltOn())return;DM=true;OQ='';$('oq').value='';drawOut();renderBar();window.scrollTo(0,0);}
+function dgClose(){S.dgq=null;DM=false;OQ='';$('oq').value='';save();drawOut();renderBar();window.scrollTo(0,0);}
+function dgSet(id,v){if(!prod(id))return;const m=dgQ(),n=Math.min(QMAX,Math.max(0,Math.floor(num(v))));if(n)m[id]=n;else delete m[id];save();const r=document.querySelector(`[data-g="${CSS.escape(id)}"]`);if(r)r.classList.toggle('has',!!n);renderBar();}
+function dgStep(id,dx){const n=Math.min(QMAX,Math.max(0,num(dgQ()[id])+dx));dgSet(id,n);const r=document.querySelector(`[data-g="${CSS.escape(id)}"] input`);if(r)r.value=n||'';try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
+function dgAdd(){const a=document.activeElement;if(a&&a.blur)a.blur();const m=dgQ(),ids=Object.keys(m).filter(id=>prod(id)&&num(m[id])>0);if(!ids.length){toast('ගණන දාන්න');return;}if(!ltOn()){toast('🚚 ලොරි තොගය ON නැහැ');return;}
+  const B=blS(),at=new Date().toISOString(),t=Date.now().toString(36).slice(-5);let n=0;ids.forEach((id,i)=>{B.dg.push(['g'+Math.random().toString(36).slice(2,9)+t+i,at,id,num(m[id])]);n+=num(m[id]);const o=outMap();if(o[id]===1){delete o[id];if(S.bill.ok)delete S.bill.ok[id];}});
+  B.dirty=true;LTC=null;S.dgq=null;DM=false;OQ='';$('oq').value='';save();outBadge();drawOut();renderBar();window.scrollTo(0,0);toast(`💥 පැකට් ${n} ලොරි තොගයට එකතු කළා`);blPush();}
+function dgDel(u){const B=blS(),i=B.dg.findIndex(e=>e[0]===u);if(i<0)return;const e=B.dg[i],p=prod(e[2]);if(!confirm(`${p?p[1]:''} × ${e[3]} අයින් කරන්නද?\n(ලොරි තොගෙන් ආයේ අඩු වෙනවා)`))return;B.dg.splice(i,1);B.dirty=true;LTC=null;save();outBadge();drawOut();if(ltOn())blPush();toast('✕ අයින් කළා');}
+function dgCard(){const el=$('dgc');if(!el)return;if(!ltOn()){el.innerHTML='';return;}if(DM){el.innerHTML='<div class="card dgc"><h3>💥 Damage — ලොරියට ආපහු ගත්ත ගණන</h3><p class="small muted" style="margin:0">ආයේ විකුණන්න පුළුවන් ඒවා විතරක්. ගණන දාලා යට “✅ එකතු කරන්න”.</p></div>';return;}
+  const L=dgEv().sort((a,b)=>b.at.localeCompare(a.at)),t=L.reduce((a,e)=>a+e.n,0);
+  el.innerHTML=`<div class="card dgc"><h3>💥 Damage → ලොරි තොගයට +</h3><button class="btn light block" style="margin-top:4px" onclick="dgOpen()">➕ Damage බඩු දාන්න${dgTot()?` (${dgTot()} — තාම එකතු කළේ නැහැ)`:''}</button>${L.length?`<details class="ltd"${L.length<5?' open':''}><summary>අද දාපු ඒවා · පැකට් ${t}</summary>${L.map(e=>{const p=prod(e.id);return `<div class="ltr"><span>${esc(hm(e.at).split(', ').pop())}</span><span class="grow">${esc(p?p[1]:'?')}${e.mine?'':' 📱'}</span><b>+${e.n}</b>${e.mine?`<button class="btn light sm" aria-label="අයින් කරන්න" onclick="dgDel('${esc(e.u)}')">✕</button>`:''}</div>`;}).join('')}</details>`:''}</div>`;}
+{const _do=drawOut;drawOut=function(){if(DM&&!ltOn())DM=false;dgCard();const p=$('outP');if(p)p.style.display=DM?'none':'';$('ltc').style.display=DM?'none':'';if(!DM)return _do.apply(this,arguments);
+  $('oqx').style.display=OQ?'':'none';const words=String(OQ||'').trim().split(/\s+/).map(norm).filter(Boolean),m=dgQ();let h='';
+  families().forEach((list,fam)=>{const l=list.filter(x=>words.every(w=>norm(fam).includes(w)||norm(x.size).startsWith(w)));if(!l.length)return;
+    h+=`<div class="of dg"><b>${esc(fam)}</b><div class="dgl">${l.map(x=>{const n=num(m[x.id]);return `<div class="dgr ${n?'has':''}" data-g="${esc(x.id)}" style="display:flex"><span class="sz">${esc(x.size)}</span><span class="st" style="display:flex"><button class="sb" aria-label="අඩු කරන්න" onclick="dgStep(this.closest('.dgr').dataset.g,-1)">−</button><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${QMAX}" value="${n||''}" placeholder="0" aria-label="${esc(x.name)} Damage ගණන" onfocus="this.select()" oninput="dgSet(this.closest('.dgr').dataset.g,this.value)" onblur="this.value=dgQ()[this.closest('.dgr').dataset.g]||''"><button class="sb" aria-label="වැඩි කරන්න" onclick="dgStep(this.closest('.dgr').dataset.g,1)">＋</button></span></div>`;}).join('')}</div></div>`;});
+  $('olist').innerHTML=h||'<div class="card empty">භාණ්ඩ හම්බ වුණේ නැහැ</div>';};
+ const _rb=renderBar;renderBar=function(){_rb.apply(this,arguments);if(screen!=='out'||!DM)return;const b=$('bar'),n=dgTot();b.style.display='flex';b.innerHTML=`<button class="btn light" style="flex:1" onclick="dgClose()">✕ අවලංගු</button><button class="btn gr bd2" style="flex:1.6" onclick="dgAdd()" ${n?'':'disabled'}>✅ එකතු කරන්න${n?` (${n})`:''}</button>`;};
+ const _go=go;go=function(n){if(n!=='out')DM=false;return _go.apply(this,arguments);};
+ /* the header ← inside 💥 goes back to the 🚫 list first (what was typed stays until ✕ / ✅) */
+ $('hBack').onclick=()=>{if(screen==='out'&&DM){DM=false;drawOut();renderBar();window.scrollTo(0,0);}else go('items');};}
 
 /* ---- start / wake / timers ---- */
 ltS();blS();
