@@ -1,3 +1,15 @@
+/* 6330v1 (219 G1-C 📋 ඇණවුමේ පේළියේ 🏭 තොගය + ගණන × මිල): new page version only */
+/* 6320v1 (218 G1-C 🧾 බිලේ පේළියේ 🏭 තොගය + ගණන × මිල): new page version only */
+/* 6310v1 (217 G1-B 🏪 ගෙවන්න තියෙන අය · 🏷️ මිල පවුල් පේළිය): new page version only */
+/* 6300v1 (216 G1 📤 මේ මාසේ එකතුව · එදාම දෙපාරක් ⚠️): new page version only */
+/* 6290v1 (215 G1-A 🏠 tiles පෙනුම · 🔥 නිතර යන ඒවා): new page version only */
+/* 6260v1 (208 🧾 පරණ cost තිර · 🔄 අලුත් size): new page version only */
+/* 6250v1 (⑥-5 ✂️ පැකට් කඩලා ආයේ පැක්): new page version only */
+/* 6240v1 (⑥-3 🏭 නිෂ්පාදනය එක තිරයකින්): new page version only */
+/* 6230v1 (⑥-1 🧾 Cost පත්‍රය): new page version only */
+/* 6220v1 (198 §2c 📒 වාර්තාව): new page version only */
+/* 6190v1 (142 ⑧ 💾 🔄): VER line for the in-app update · the new offline copy is never taken from the browser's 10-minute cache */
+/* 6180v1 (142 ⑥-0 📒 පොත් බොත්තම්): new page version only */
 /* 6170v1 (142 ④ 🥡 📅 🪜): new page version only */
 /* 6160v1 (142 ③ 💲 ඇත්තද?): new page version only */
 /* 6150v1 (173 🛢️ · 🧂 ලීටර්): new page version only */
@@ -34,9 +46,10 @@
    550v1 (051): new page version only
    549v1 (049): new page version only · offline cache for the factory app (only its own old caches are removed — the factory app lives on the same site)
    546v1: a GitHub error page / a redirect is never saved as the offline page (the saved page opens instead) · the save finishes even if the phone closes the app */
-const CACHE='factory-app-6170v1';
+const CACHE='factory-app-6330v1';
+const VER='6.33.0';/* the app reads this line to know what is on GitHub — always the same as FA_VER */
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x.startsWith('factory-app-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;

@@ -331,7 +331,7 @@ function sendLoad(){
 
 /* ---------------- COUNT ---------------- */
 let countQ='',countFilter='all';
-function repRows(){const r=S.rep;const m={};if(r)(r.rows||[]).forEach(x=>{m[x[0]]={id:x[0],opening:x[1],loaded:x[2],sold:x[3],free:x[4],unloaded:x[5],expected:x[6]};});return m;}
+function repRows(){const r=S.rep;const m={};if(r)(r.rows||[]).forEach(x=>{m[x[0]]={id:x[0],opening:x[1],loaded:x[2],sold:x[3],free:x[4],unloaded:x[5],expected:x[6],back:x[8]};});return m;}/* 6.4 (PC v6.12.39 · 142 ⑥): x[8] = 💥 good goods taken back from shops that day — already inside “expected” */
 /* v5.1.3: leftovers taken OFF the lorry before they were counted (morning: ➖ first, 🔢 after) — the count missed them.
    Unloads of today's trip that happened before today's first load and before this count → offer to add them into the count. */
 function cntPreUnl(){return null;}/* off since 9 Nov (v5.1.4) — use 🚛 "ලොරිය සම්පූර්ණයෙන් හිස් කළා" instead */
@@ -387,7 +387,7 @@ function cRs(id){const s=cState(id);return s.diff?s.diff*lpPrice(id):0;}
 function cGaps(){let bad=0,over=0,badRs=0,overRs=0;countIds().forEach(id=>{const s=cState(id);if(s.diff===null||!s.diff)return;const v=s.diff*lpPrice(id);if(s.diff>0){bad++;badRs+=v;}else{over++;overRs-=v;}});return {bad,over,badRs,overRs};}
 function countWhy(id){const s=cState(id),m=repRows()[id],e=countDraft().c[id],blind=S.rep&&S.rep.cfg&&S.rep.cfg.blind;if(blind&&s.t===null)return;
   const n=v=>Number(v)||0,row=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td>${b}</td></tr>`;let h='';
-  if(m){const took=n(m.opening)+n(m.loaded);h+=`<table class="wtab">${row('🌅 ඊයේ ඉතිරි / උදේ තිබ්බ',n(m.opening))}${row('➕ පැටෙව්වා',n(m.loaded))}${row('🚚 ගෙනිච්චා',took,'sum')}${row('🧾 විකුණුවා (බිල්)','− '+n(m.sold))}${n(m.free)?row('🎁 Free','− '+n(m.free)):''}${n(m.unloaded)?row('↩️ කම්හලට බෑවා','− '+n(m.unloaded)):''}${row('📦 තියෙන්න ඕනේ',n(m.expected),'sum big')}${row('🔢 ගණන් කළා',s.t===null?'—':s.t+(e&&e.parts.length>1?` <small>(${e.parts.join(' + ')})</small>`:''),'big')}</table>`;}
+  if(m){const took=n(m.opening)+n(m.loaded);h+=`<table class="wtab">${row('🌅 ඊයේ ඉතිරි / උදේ තිබ්බ',n(m.opening))}${row('➕ පැටෙව්වා',n(m.loaded))}${row('🚚 ගෙනිච්චා',took,'sum')}${row('🧾 විකුණුවා (බිල්)','− '+n(m.sold))}${n(m.free)?row('🎁 Free','− '+n(m.free)):''}${n(m.unloaded)?row('↩️ කම්හලට බෑවා','− '+n(m.unloaded)):''}${n(m.back)?row('💥 කඩ වලින් ආපහු ගත්තා (හොඳ)','+ '+n(m.back)):''}${row('📦 තියෙන්න ඕනේ',n(m.expected),'sum big')}${row('🔢 ගණන් කළා',s.t===null?'—':s.t+(e&&e.parts.length>1?` <small>(${e.parts.join(' + ')})</small>`:''),'big')}</table>`;}
   else h+='<div class="warnbox">මේක Report එකේ නැහැ — ලොරියේ තිබ්බ අමතර එකක්.</div>';
   if(s.t!==null&&s.diff){const pr=lpPrice(id);h+=`<div class="${s.diff>0?'warnbox':'infobox card'}" style="margin-top:10px"><b>${s.diff>0?'🔴 අඩුයි '+s.diff:'🟡 වැඩියි '+(-s.diff)}${pr?' · '+lpRs(s.diff*pr):''}</b>${pr?`<div class="small">තොග මිල ${pr} × ${Math.abs(s.diff)}</div>`:''}<div class="small" style="margin-top:6px">${s.diff>0?'බලන්න: ආයේ ගණන් කරලා · බිලක ගණන වැරදියට ගැහුවද · free / මාරු කරලා දුන්නද · damage ද · මැද පැටවීමක් දාන්න අමතක වුණාද':'බලන්න: ආයේ ගණන් කරලා · පැටවීමක් දාන්න අමතක වුණාද · බිලක ගණන වැඩියෙන් ගැහුවද'}</div></div>`;}
   else if(s.t!==null)h+='<div class="okbox" style="margin-top:10px">✅ හරි — තියෙන්න ඕනේ ගණනමයි.</div>';
@@ -462,11 +462,14 @@ function lorryNow(){
   return est;
 }
 function unloadDraft(){let d=S.drafts.unload;if(!d||d.sentRev&&d.d!==today()){d=S.drafts.unload={uid:uid(),d:today(),rev:0,sentRev:0,by:S.me,i:{},all:false,note:''};save();}return d;}
-function unloadAll(){const d=unloadDraft(),est=lorryNow();if(isLocked(d)){toast('🔒 යැව්වා — වෙනස් කරන්න බැහැ','warn');return;}if(!Object.keys(est).length){toast('ලොරියේ බඩු තියෙනවා කියලා දන්නේ නැහැ. අතින් දාන්න.','warn');return;}d.i={...est};d.all=true;save();renderUnload();toast('ලොරියේ තියෙන්න ඕනේ ඔක්කොම දැම්මා. බාපු ප්‍රමාණ හරියට බලන්න.');}
+/* 6.5: the evening of the trip itself, today's report already here with ALL of today's loads in it → its “should be left” (bills taken off), less what was unloaded since */
+function unlNow(){try{const T=today(),r=S.rep;if(r&&r.d===T){const st=lrState(T,'',1),L={},U={},R={};Object.entries(st.pre||{}).forEach(([k,v])=>{L[k]=(L[k]||0)+num(v);});st.moves.forEach(e=>Object.entries(e.i||{}).forEach(([k,v])=>{const m=e.k==='l'?L:U;m[k]=(m[k]||0)+num(v);}));(r.rows||[]).forEach(x=>{R[x[0]]=x;});
+    if([...new Set([...Object.keys(R),...Object.keys(L)])].every(k=>num((R[k]||[])[2])===num(L[k]))){const o={};Object.keys(R).forEach(k=>{const n=num(R[k][6])+num(R[k][5])-num(U[k]);if(n>0)o[k]=n;});return o;}}}catch(e){}return lorryNow();}
+function unloadAll(){const d=unloadDraft(),est=unlNow();if(isLocked(d)){toast('🔒 යැව්වා — වෙනස් කරන්න බැහැ','warn');return;}if(!Object.keys(est).length){toast('ලොරියේ බඩු තියෙනවා කියලා දන්නේ නැහැ. අතින් දාන්න.','warn');return;}d.i={...est};d.all=true;save();renderUnload();toast('ලොරියේ තියෙන්න ඕනේ ඔක්කොම දැම්මා. බාපු ප්‍රමාණ හරියට බලන්න.');}
 function unloadSet(id,v){const d=unloadDraft();const n=Math.max(0,Math.floor(Number(v)||0));if(n)d.i[id]=n;else delete d.i[id];save();unloadBar();}
 function unloadBar(){const d=unloadDraft(),v=Object.values(d.i);if(isLocked(d)){$('unloadBar').innerHTML=`<div class="grow"><strong>${v.reduce((a,b)=>a+b,0)}</strong> පැකට්<div class="small">🔒 යැව්වා (සංශෝධනය ${d.sentRev})</div></div>`;return;}$('unloadBar').innerHTML=`<div class="grow"><strong>${v.length}</strong> වර්ග · <strong>${v.reduce((a,b)=>a+b,0)}</strong> පැකට්${d.sentRev?'<div class="small">✅ යැව්වා (සංශෝධනය '+d.sentRev+')</div>':''}</div><button class="btn primary" onclick="sendUnload()" ${v.length?'':'disabled'}>යවන්න ➜</button>`;}
 function renderUnload(){
-  if(!S.cfg){go('inbox');return;}const d=unloadDraft(),est=lorryNow();$('unloadDate').value=d.d;$('unloadNote').value=d.note||'';
+  if(!S.cfg){go('inbox');return;}const d=unloadDraft(),est=unlNow();$('unloadDate').value=d.d;$('unloadNote').value=d.note||'';
   if(isLocked(d)){$('unloadList').innerHTML=lockHtml('unload',lockRows(d.i));unloadBar();return;}
   const ids=[...new Set([...Object.keys(est),...Object.keys(d.i)])];
   $('unloadList').innerHTML=`<div class="card ${d.all?'okbox':''}"><label class="check"><input type="checkbox" ${d.all?'checked':''} onchange="unloadDraft().all=this.checked;save();renderUnload()"> 🚛 <b>ලොරිය සම්පූර්ණයෙන් හිස් කළා</b> (ලොරියේ කිසිම බඩුවක් ඉතුරු නැහැ)</label>${d.all?'<div class="small">✅ ඊළඟට පටවනකම් ලොරිය = 0. උදේ පැටවීමට කලින් නම් ඊයේ ඉතිරිය = මේ බෑව ගණන — ආයේ ගණන් කරන්න ඕනේ නැහැ.</div>':''}</div>`+(d.sentRev&&d.unlock?`<div class="card warnbox">✏️ නිවැරදි කරනවා — හේතුව: “${esc(d.why||'')}”</div>`:'')+(ids.length?groupHtml(ids,(id,label)=>`<div class="row ${d.i[id]?'has':''}"><div class="lbl">${esc(label)}<small class="muted"> · ලොරියේ ${est[id]||0}</small></div><div class="stepper"><input type="number" inputmode="numeric" min="0" value="${d.i[id]||''}" placeholder="0" onfocus="this.select()" oninput="unloadSet('${esc(id)}',this.value)"></div></div>`):'<div class="empty">ලොරියේ බඩු ගැන දත්ත නැහැ. පහළින් භාණ්ඩයක් එකතු කරන්න.</div>');
@@ -820,7 +823,13 @@ function lrState(T,skipUid,noDg){T=T||today();const ev=lrEvents(T),rem={src:'',a
   const pcMap=()=>{const i={},dm={};(pc.i||[]).forEach(r=>{if(!Array.isArray(r))return;const k=lrKey(String(r[0]||''),r[3]);if(num(r[1])>0)i[k]=(i[k]||0)+num(r[1]);if(num(r[2])>0)dm[k]=(dm[k]||0)+num(r[2]);});return {i,dm};};
   /* v5.1.3: the PC knows a lorry day AFTER this count's trip (e.g. 🏭 all unloaded the next day) → the PC's figure wins */
   if(c&&pc&&pc.d&&c.d&&pc.d>c.d)c=null;
-  if(c){Object.assign(rem,{src:'count',at:c.at,by:c.by,d:c.d,i:{...c.i},dm:{...(c.dm||{})}});if(pc&&(pc.uid===c.uid||pc.d===c.d)&&pc.uid===c.uid){const x=pcMap();rem.i=x.i;rem.dm=x.dm;rem.ok=true;}}
+  /* 6.5 (185 · 12 → 15 Dec and 21 → 22 Dec): no count since the last trip, and the PC has sent that trip's report → what should be left after THAT trip (its loads and bills are in it),
+     not the older count: “ලොරිය හිස් කළා” filled in the figures of the morning before the trip (21 Dec: 26 goods, +340 packets too many into the factory). This phone's own count of that trip, if sent, still comes first. */
+  const rn=!c&&pc&&pc.d?[S.rep,...(S.reps||[])].filter(x=>x&&x.d&&x.d<T&&x.d>pc.d).sort((x,y)=>x.d<y.d?1:-1)[0]||null:null;
+  if(rn){const q=lastSent('count',rn.d),e0=S.lrEmpty&&S.lrEmpty.at&&dayOf(S.lrEmpty.at)===rn.d?String(S.lrEmpty.at):'';
+    if(q)Object.assign(rem,{src:'count',at:q.at,by:q.by||S.me,d:rn.d,i:{...q.i}});
+    else{(rn.rows||[]).forEach(x=>{if(num(x[6])>0)rem.i[x[0]]=num(x[6]);});Object.assign(rem,{src:'rep',nw:1,d:rn.d,stale:true,at:e0&&!S.sent.some(x=>x.t==='load'&&x.d===rn.d&&String(x.at)>e0&&!S.sent.some(y=>y.uid===x.uid&&String(y.at)<=e0))?'':new Date(rn.d+'T23:59:59').toISOString()});}}
+  else if(c){Object.assign(rem,{src:'count',at:c.at,by:c.by,d:c.d,i:{...c.i},dm:{...(c.dm||{})}});if(pc&&(pc.uid===c.uid||pc.d===c.d)&&pc.uid===c.uid){const x=pcMap();rem.i=x.i;rem.dm=x.dm;rem.ok=true;}}
   else if(pc&&pc.d){const x=pcMap();Object.assign(rem,{src:'pc',at:pc.at||'',by:pc.by||'',d:pc.d,i:x.i,dm:x.dm,ok:true,stale:dayOf(pc.at||pc.d)!==T});}
   else if(S.rep&&S.rep.d<T){(S.rep.rows||[]).forEach(x=>{if(num(x[6])>0)rem.i[x[0]]=num(x[6]);});rem.src=Object.keys(rem.i).length?'rep':'';rem.d=S.rep.d;rem.stale=true;}
   if(rem.src==='count'&&dayOf(rem.at)!==T)rem.stale=true;
@@ -906,7 +915,7 @@ function hoOther(d){if(d.pre||loadMode==='pre')return {};try{return lrState(d.d=
   const _hp=hoPayload;hoPayload=function(d){const p=_hp(d);if(!p)return p;const o=hoOther(d);if(Object.keys(o).length){p.rows=p.rows.map(r=>[r[0],Math.max(0,num(r[1])-(o[r[0]]||0)),Math.max(0,num(r[2])-(o[r[0]]||0)),r[3]]);p.all=1;}return p;};
 })();
 /* the unload screen's “ලොරියේ X” uses the shared lorry total too */
-(function(){const _ln=lorryNow;lorryNow=function(){try{const st=lrState(today());if(st.rem.src==='count'||st.rem.src==='pc'||st.moves.length)return {...st.tot};}catch(e){}return _ln.apply(this,arguments);};})();
+(function(){const _ln=lorryNow;lorryNow=function(){try{const st=lrState(today());if(st.rem.src==='count'||st.rem.src==='pc'||st.rem.src==='empty'||st.rem.nw||st.moves.length)return {...st.tot};}catch(e){}return _ln.apply(this,arguments);};})();
 
 /* under every product name: what is on the lorry now, and what it becomes with this load */
 function lrChip(k){const el=document.querySelector(`#loadList [data-lrow="${CSS.escape(k)}"]`);if(!el||!lr.cur)return;const lb=el.querySelector('.lbl');if(!lb)return;
@@ -917,7 +926,7 @@ function lrChip(k){const el=document.querySelector(`#loadList [data-lrow="${CSS.
 
 
 /* ================= v4.5.2 · 🕓 04:00 වැඩ දවස · 🔐 encrypt (lx) · 📋 කම්හලේ අලුත් ඇණවුම් + 🔴 hold live · 🔄 update තීරුව ================= */
-const LA_VER='6.3';
+const LA_VER='6.5';
 /* v5.1 · 📈 Firebase use of THIS phone today (reads / writes) — rides along on the messages it already sends (field "fu"), never its own write
    v5.1.1 · if Firestore rules reject the "fu" field (400/403) → resend once without it + no "fu" from this phone for the rest of the day */
 (function(){const K='sbpFuL',A='l',_f=window.fetch.bind(window);
