@@ -1,3 +1,4 @@
+/* 6370v1 (235 ⏳ = ✅ — PC එක තාම නොගත්ත දේවල් phone එකේ හරියට): new page version only */
 /* 6360v1 (142 ⑥-10 · 226 කොටස 2 ✅ පොතේ ලිව්වා · ⏪): new page version only */
 /* 6350v1 (142 ⑥-10 · 226 කොටස 1 📒 දෛනික වාර්තාව): new page version only */
 /* 6340v1 (142 ⑥-9 · 225 🧾 Cost පත්‍රයේ ④ ඇසුරුම්): new page version only */
@@ -49,8 +50,8 @@
    550v1 (051): new page version only
    549v1 (049): new page version only · offline cache for the factory app (only its own old caches are removed — the factory app lives on the same site)
    546v1: a GitHub error page / a redirect is never saved as the offline page (the saved page opens instead) · the save finishes even if the phone closes the app */
-const CACHE='factory-app-6360v1';
-const VER='6.36.0';/* the app reads this line to know what is on GitHub — always the same as FA_VER */
+const CACHE='factory-app-6370v1';
+const VER='6.37.0';/* the app reads this line to know what is on GitHub — always the same as FA_VER */
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x.startsWith('factory-app-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
